@@ -44,3 +44,5 @@ Decisiones que no estaban en la spec, o que se apartan de ella, con su motivo.
     "buscar clientes"). Ajustar sellos, eliminar clientes, exportar CSV y forzar el cooldown son solo del dueño.
 14. **Fuente del PNG para redes**: se usa la fuente por defecto de Pillow (`load_default(size)`), así no hay
     que empaquetar archivos TTF.
+15. **`lastUpdated` de PassKit en microsegundos.** Sigue siendo un timestamp entero, pero con precisión de
+    microsegundos, para no perder cambios que pasen en el mismo segundo que la última consulta del iPhone.
