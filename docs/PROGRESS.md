@@ -6,7 +6,7 @@ Fases de `docs/SPEC.md` §12.
 - [x] **Fase 1. Cuentas y negocio** — User por email, registro/login, Business, Membership, middleware tenant, wizard paso 1, equipo e invitaciones
 - [x] **Fase 2. Programa y editor** — LoyaltyProgram, defaults por categoría, íconos SVG, editor con vista previa en vivo, generador de cuadrícula
 - [x] **Fase 3. Inscripción y tarjeta web** — `/u/<slug>/`, Member, consentimiento, deduplicación, correo, tarjeta web PWA con QR
-- [ ] **Fase 4. Escáner y sellos** — services atómicos, cooldown, canje, escáner con cámara, búsqueda, clientes, ajuste manual, CSV
+- [x] **Fase 4. Escáner y sellos** — services atómicos, cooldown, canje, escáner con cámara, búsqueda, clientes, ajuste manual, CSV
 - [ ] **Fase 5. Apple Wallet** — builder .pkpass, imágenes, firma, web service, APNs, tareas
 - [ ] **Fase 6. Google Wallet** — clase, objeto, JWT de guardado, PATCH, mensajes
 - [ ] **Fase 7. Publicar** — póster PDF (carta, media carta, tent card), PNG redes, QR suelto
