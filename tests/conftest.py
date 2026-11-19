@@ -5,6 +5,14 @@ from .factories import MemberFactory, UserFactory, add_staff, make_business
 
 
 @pytest.fixture(autouse=True)
+def _run_on_commit_immediately(monkeypatch):
+    """Tests run inside a transaction that never commits; run enqueued tasks right away."""
+    from apps.core import tasks_util
+
+    monkeypatch.setattr(tasks_util.transaction, "on_commit", lambda fn, *a, **k: fn())
+
+
+@pytest.fixture(autouse=True)
 def _clear_cache():
     cache.clear()
     yield
