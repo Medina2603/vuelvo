@@ -63,6 +63,9 @@ class Business(TimeStampedModel):
     monthly_price = models.PositiveIntegerField("mensualidad (COP)", default=0)
     paid_until = models.DateField("pagado hasta", null=True, blank=True)
     billing_notes = models.CharField("notas de cobro", max_length=200, blank=True)
+    # Scheduled price change (e.g. promo: 2 months at $40.000, then $59.900)
+    price_after = models.PositiveIntegerField("precio después de la promo", null=True, blank=True)
+    price_change_on = models.DateField("cambia de precio el", null=True, blank=True)
 
     class Meta:
         ordering = ["name"]

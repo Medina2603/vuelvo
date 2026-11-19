@@ -164,3 +164,23 @@ def test_reminder_link_uses_business_phone(business):
     business.phone = "320 410 4359"
     business.paid_until = timezone.localdate() - timedelta(days=1)
     assert reminder_whatsapp_url(business).startswith("https://wa.me/573204104359?text=")
+
+
+def test_promo_price_switches_after_two_months(client, db):
+    from freezegun import freeze_time
+
+    c = staff_client(client)
+    c.post(reverse("platform:new"), NEW | {"monthly_price": "40000", "first_payment": ""})
+    b = Business.objects.get(name="Café Luna")
+    assert b.monthly_price == 40000 and b.price_after == 59900
+    change_on = b.price_change_on
+    assert change_on == add_months(timezone.localdate(), 2)
+    from apps.public.services import register_payment
+
+    register_payment(b, amount=40000)
+    b.refresh_from_db()
+    assert b.monthly_price == 40000  # still in promo
+    with freeze_time(f"{change_on.isoformat()} 15:00:00"):
+        register_payment(b, amount=59900)
+    b.refresh_from_db()
+    assert b.monthly_price == 59900 and b.price_after is None

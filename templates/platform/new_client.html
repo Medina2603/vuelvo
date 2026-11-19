@@ -23,12 +23,12 @@
   <div>
     {% field form.monthly_price inputmode="numeric" placeholder="Ej. 59900" %}
     <div class="mt-2 flex flex-wrap gap-1.5 text-xs">
-      <button type="button" class="chip bg-honey/30 px-2.5 py-1" onclick="document.getElementById('id_monthly_price').value=39900">Fundador $39.900</button>
+      <button type="button" class="chip bg-honey/30 px-2.5 py-1" onclick="document.getElementById('id_monthly_price').value=40000">Promo noviembre $40.000</button>
       <button type="button" class="chip bg-sand px-2.5 py-1" onclick="document.getElementById('id_monthly_price').value=59900">Mensual $59.900</button>
-      <button type="button" class="chip bg-sand px-2.5 py-1" onclick="document.getElementById('id_monthly_price').value=89900">Pro $89.900</button>
     </div>
   </div>
   <div class="self-end pb-3">{% field form.first_payment %}</div>
+  <p class="help sm:col-span-2">Promo de noviembre: con $40.000 la app programa sola el cambio a $59.900 a los 2 meses (lo ves en el Resumen).</p>
   <button class="btn-primary btn-lg sm:col-span-2">Crear cliente</button>
 </form>
 {% endblock %}

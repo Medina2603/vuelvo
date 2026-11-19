@@ -34,6 +34,15 @@
         {% empty %}<li class="py-4 text-ink-soft">Sin solicitudes nuevas.</li>{% endfor %}
       </ul>
     </div>
+    {% if price_changes %}
+    <div class="card" data-animate>
+      <h2 class="text-lg font-bold">Terminan la promo</h2>
+      <ul class="mt-2 divide-y divide-sand text-sm">
+        {% for b in price_changes %}<li class="flex justify-between gap-2 py-2.5"><a href="{% url 'platform:business' b.id %}" class="truncate hover:text-brand">{{ b.name }}</a><span class="shrink-0 text-ink-soft">{{ b.price_change_on|date:"j M" }} → ${{ b.price_after|intcomma }}</span></li>{% endfor %}
+      </ul>
+      <p class="help">El nuevo precio se aplica solo al registrar el pago desde esa fecha.</p>
+    </div>
+    {% endif %}
     <div class="card" data-animate>
       <div class="flex items-center justify-between"><h2 class="text-lg font-bold">Últimos pagos</h2><a href="{% url 'platform:payments' %}" class="text-sm font-semibold text-brand">Ver todos</a></div>
       <ul class="mt-2 divide-y divide-sand text-sm">

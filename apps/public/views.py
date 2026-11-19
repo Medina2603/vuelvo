@@ -65,23 +65,7 @@ STEPS = [
     },
 ]
 
-FOUNDER_SPOTS = 10
-
 PLANS = [
-    {
-        "key": "fundador",
-        "name": "Fundadores",
-        "price": "39.900",
-        "period": "/mes",
-        "tag": "Precio fijo para siempre",
-        "desc": "Solo para los primeros 10 negocios que confíen en nosotros.",
-        "features": [
-            "Todo lo del plan Mensual",
-            "Precio congelado mientras sigas activo",
-            "Acompañamiento directo por WhatsApp",
-        ],
-        "highlight": True,
-    },
     {
         "key": "mensual",
         "name": "Mensual",
@@ -91,10 +75,12 @@ PLANS = [
         "desc": "Todo para que tus clientes vuelvan.",
         "features": [
             "Tarjeta web y Google Wallet",
-            "Póster con QR y imagen para redes",
+            "Póster con QR e imagen para redes",
             "Escáner para tu equipo",
             "Métricas de visitas y regreso",
+            "Soporte por WhatsApp",
         ],
+        "highlight": True,
     },
     {
         "key": "anual",
@@ -109,22 +95,28 @@ PLANS = [
             "Prioridad en nuevas funciones",
         ],
     },
-    {
-        "key": "pro",
-        "name": "Pro",
-        "price": "89.900",
-        "period": "/mes",
-        "tag": "Próximamente · Apple Wallet",
-        "soon": True,
-        "desc": "Para negocios con más movimiento.",
-        "features": [
-            "Todo lo del plan Mensual",
-            "Apple Wallet con tu marca",
-            "Equipo con varias cajas",
-            "Soporte prioritario",
-        ],
-    },
 ]
+
+PROMO = {
+    "price": "40.000",
+    "months": 2,
+    "label": "noviembre",
+}
+
+
+def promo_active() -> bool:
+    from django.conf import settings
+    from django.utils import timezone
+
+    return bool(settings.PROMO_END) and timezone.localdate() <= settings.PROMO_END
+
+
+def promo_days_left() -> int:
+    from django.conf import settings
+    from django.utils import timezone
+
+    return (settings.PROMO_END - timezone.localdate()).days + 1 if promo_active() else 0
+
 
 FEATURES = [
     {
@@ -171,7 +163,7 @@ FAQS = [
     },
     {
         "q": "¿Cuánto cuesta?",
-        "a": "Desde $59.900 al mes, sin permanencia. Los primeros 10 negocios tienen precio de fundador: $39.900 al mes para siempre. Antes de decidir te visitamos o hacemos una videollamada gratis.",
+        "a": "$59.900 al mes sin permanencia, o $599.000 al año (2 meses gratis). Antes de decidir te visitamos o hacemos una videollamada gratis.",
     },
     {
         "q": "¿Cómo empiezo?",
@@ -179,12 +171,6 @@ FAQS = [
         "entregamos el acceso con tu usuario y contraseña.",
     },
 ]
-
-
-def founder_spots_left() -> int:
-    from apps.businesses.models import Business
-
-    return max(0, FOUNDER_SPOTS - Business.objects.count())
 
 
 def landing(request, form=None):
@@ -200,7 +186,8 @@ def landing(request, form=None):
         "faqs": FAQS,
         "lead_form": form or LeadForm(),
         "plans": PLANS,
-        "founder_left": founder_spots_left(),
+        "promo": PROMO if promo_active() else None,
+        "promo_days": promo_days_left(),
         "svgs": {"bread": svgs["bread"], "gift": svgs["gift"]},
     }
     return render(request, "public/landing.html", ctx)

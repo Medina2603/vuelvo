@@ -90,3 +90,7 @@ Decisiones que no estaban en la spec, o que se apartan de ella, con su motivo.
     `PAYMENT_LINK_URL` e instrucciones en `PAYMENT_INSTRUCTIONS`), además de un aviso cuando vence. El
     administrador registra el pago y puede recordar por WhatsApp. Cobro automático con tarjeta (Mercado Pago o
     Wompi) queda para una siguiente versión.
+31. **Planes**: Mensual ($59.900) y Anual ($599.000). Promo de lanzamiento hasta `PROMO_END` (30 de noviembre de
+    2026): 2 primeros meses a $40.000. Al crear un cliente con $40.000, la app programa el cambio a $59.900
+    (`price_after`, `price_change_on`), que se aplica al registrar el primer pago desde esa fecha. Se quitaron
+    Fundadores y Pro (Apple Wallet queda para después).

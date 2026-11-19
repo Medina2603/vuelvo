@@ -39,6 +39,24 @@ def add_months(day, months: int):
     )
 
 
+PROMO_PRICE = 40000
+PROMO_MONTHS = 2
+REGULAR_PRICE = 59900
+
+
+def apply_scheduled_price(business, today=None) -> bool:
+    """Switch to the after-promo price once its date arrives. Returns True if it changed."""
+    from django.utils import timezone
+
+    today = today or timezone.localdate()
+    if business.price_after and business.price_change_on and today >= business.price_change_on:
+        business.monthly_price = business.price_after
+        business.price_after = None
+        business.price_change_on = None
+        return True
+    return False
+
+
 def set_owner_password(user, password: str) -> None:
     """Platform owner sets a password; the owner is asked to change it on next login."""
     user.set_password(password)
@@ -53,6 +71,7 @@ def register_payment(business, *, amount: int, months: int = 1, note: str = "", 
     from apps.businesses.models import Payment
 
     today = timezone.localdate()
+    apply_scheduled_price(business, today)
     start = business.paid_until if business.paid_until and business.paid_until > today else today
     period_end = add_months(start, months)
     payment = Payment.objects.create(
@@ -60,7 +79,16 @@ def register_payment(business, *, amount: int, months: int = 1, note: str = "", 
     )
     business.paid_until = period_end
     business.is_active = True
-    business.save(update_fields=["paid_until", "is_active", "updated_at"])
+    business.save(
+        update_fields=[
+            "paid_until",
+            "is_active",
+            "monthly_price",
+            "price_after",
+            "price_change_on",
+            "updated_at",
+        ]
+    )
     return payment
 
 
@@ -137,8 +165,16 @@ def create_client(
         set_owner_password(user, password)
     business = create_business(user, name=business_name, category=category, city=city)
     if monthly_price:
+        from django.utils import timezone
+
         business.monthly_price = monthly_price
-        business.save(update_fields=["monthly_price"])
+        if monthly_price == PROMO_PRICE:
+            business.price_after = REGULAR_PRICE
+            business.price_change_on = add_months(timezone.localdate(), PROMO_MONTHS)
+            business.billing_notes = f"Promo: {PROMO_MONTHS} meses a $40.000, luego $59.900"
+        business.save(
+            update_fields=["monthly_price", "price_after", "price_change_on", "billing_notes"]
+        )
     if first_payment and monthly_price:
         register_payment(business, amount=monthly_price, months=1, note="Primer mes", by=by)
     url = password_setup_url(user)

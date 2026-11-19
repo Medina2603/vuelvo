@@ -66,6 +66,9 @@ def home(request):
         "attention": _with_reminders(attention),
         "leads": Lead.objects.filter(status="nuevo")[:5],
         "recent_payments": Payment.objects.select_related("business")[:6],
+        "price_changes": Business.objects.filter(price_change_on__isnull=False).order_by(
+            "price_change_on"
+        )[:8],
         "section": "home",
     }
     return render(request, "platform/home.html", ctx)
@@ -107,7 +110,7 @@ def new_client(request):
                 "category": lead.category,
                 "city": lead.city,
                 "lead": lead.pk,
-                "monthly_price": {"fundador": 39900, "mensual": 59900, "pro": 89900}.get(lead.plan),
+                "monthly_price": {"promo_noviembre": 40000, "mensual": 59900}.get(lead.plan),
             }
     form = NewClientForm(request.POST or None, initial=initial)
     created = None

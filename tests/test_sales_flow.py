@@ -135,16 +135,22 @@ def test_ensure_admin(db, settings, capsys):
     assert "ADMIN PASSWORD LINK" not in capsys.readouterr().out
 
 
-def test_landing_plans_and_founder_spots(client, db):
-    from tests.factories import make_business
-
+def test_landing_plans(client, db):
     html = client.get("/").content.decode()
-    assert 'id="planes"' in html and "39.900" in html and "Quedan 10 de 10 cupos" in html
-    make_business(name="Uno")
-    make_business(name="Dos")
-    assert "Quedan 8 de 10 cupos" in client.get("/").content.decode()
+    assert 'id="planes"' in html and "59.900" in html and "599.000" in html
+    assert "Fundadores" not in html and "89.900" not in html
 
 
 def test_demo_request_saves_plan(client, db):
-    client.post(reverse("public:demo"), LEAD | {"plan": "fundador"})
-    assert Lead.objects.get().plan == "fundador"
+    client.post(reverse("public:demo"), LEAD | {"plan": "promo_noviembre"})
+    assert Lead.objects.get().plan == "promo_noviembre"
+
+
+def test_promo_banner_only_until_end_date(client, db, settings):
+    from datetime import date
+
+    settings.PROMO_END = date(2099, 1, 1)
+    html = client.get("/").content.decode()
+    assert "2 primeros meses a $40.000" in html
+    settings.PROMO_END = date(2000, 1, 1)
+    assert "2 primeros meses a $40.000" not in client.get("/").content.decode()

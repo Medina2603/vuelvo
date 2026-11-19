@@ -212,6 +212,9 @@ BOOKING_URL = env("BOOKING_URL", default="")
 # Monthly subscription payments (manual for now): a payment link (Bold / Wompi / Mercado Pago)
 # and/or instructions (Nequi, Bre-B key, bank account) shown to business owners in "Mi plan".
 PAYMENT_LINK_URL = env("PAYMENT_LINK_URL", default="")
+# Launch promo shown on the landing page until this date (inclusive). Empty = no promo.
+_promo_end = env("PROMO_END", default="2026-11-30").strip()
+PROMO_END = __import__("datetime").date.fromisoformat(_promo_end) if _promo_end else None
 PAYMENT_INSTRUCTIONS = env("PAYMENT_INSTRUCTIONS", default="")
 # Platform admin created on startup by `manage.py ensure_admin` (see Dockerfile).
 ADMIN_EMAIL = env("ADMIN_EMAIL", default="")

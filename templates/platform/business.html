@@ -29,6 +29,7 @@
         <p>Dueño: <strong>{{ b.owner.first_name }}</strong> · {{ b.owner.email }}{% if b.phone %} · {{ b.phone }}{% endif %}</p>
         <p>Página de inscripción: <a class="font-semibold text-brand underline" href="{{ join_url }}" target="_blank">{{ join_url }}</a></p>
         {% if b.billing_notes %}<p class="text-ink-soft">Notas: {{ b.billing_notes }}</p>{% endif %}
+        {% if b.price_change_on %}<p><span class="chip bg-honey/30">Desde el {{ b.price_change_on|date:"j M Y" }} pasa a ${{ b.price_after|intcomma }}/mes</span></p>{% endif %}
       </div>
     </div>
 
