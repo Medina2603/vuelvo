@@ -3,7 +3,6 @@ from .base import env
 
 DEBUG = False
 SECRET_KEY = env("SECRET_KEY")  # required in production
-SERVE_MEDIA = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=True)
 SECURE_REDIRECT_EXEMPT = [r"^health/$"]
@@ -14,8 +13,16 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
+# Media storage: S3/R2 if a bucket is configured, local disk if MEDIA_BACKEND=disk (needs a
+# persistent volume), otherwise inside PostgreSQL (works on free hosts with no disk).
+MEDIA_BACKEND = env("MEDIA_BACKEND", default="db")
+SERVE_MEDIA = MEDIA_BACKEND == "disk"
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage"
+        if MEDIA_BACKEND == "disk"
+        else "apps.core.storage.DatabaseStorage"
+    },
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
 
@@ -31,4 +38,5 @@ if AWS_STORAGE_BUCKET_NAME:
     AWS_DEFAULT_ACL = None
     AWS_S3_FILE_OVERWRITE = True
     STORAGES["default"] = {"BACKEND": "storages.backends.s3.S3Storage"}
+    MEDIA_BACKEND = "s3"
     SERVE_MEDIA = False

@@ -14,7 +14,16 @@ SECRET_KEY = env("SECRET_KEY", default="dev-insecure-change-me")
 DEBUG = env.bool("DEBUG", default=False)
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
-SITE_URL = env("SITE_URL", default="http://localhost:8000").rstrip("/")
+# Render sets these automatically, so a free *.onrender.com deploy needs no extra config.
+RENDER_HOST = env("RENDER_EXTERNAL_HOSTNAME", default="")
+if RENDER_HOST:
+    ALLOWED_HOSTS.append(RENDER_HOST)
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_HOST}")
+SITE_URL = (
+    env("SITE_URL", default="") or env("RENDER_EXTERNAL_URL", default="") or "http://localhost:8000"
+).rstrip("/")
+# Secret for /cron/?key=... (periodic jobs on hosts without a Celery worker).
+CRON_SECRET = env("CRON_SECRET", default="")
 APP_NAME = "SelloClub"
 
 INSTALLED_APPS = [
@@ -137,6 +146,13 @@ RATELIMIT_VIEW = "apps.public.views.ratelimited"
 # Email
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="SelloClub <hola@selloclub.local>")
 EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
+# Plain SMTP (e.g. Gmail with an app password: smtp.gmail.com, 587, TLS). Free, no domain needed.
+EMAIL_HOST = env("EMAIL_HOST", default="localhost")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+EMAIL_TIMEOUT = 15
 ANYMAIL = {
     "RESEND_API_KEY": env("RESEND_API_KEY", default=""),
     "POSTMARK_SERVER_TOKEN": env("POSTMARK_SERVER_TOKEN", default=""),

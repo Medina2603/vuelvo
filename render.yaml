@@ -1,0 +1,36 @@
+# Render Blueprint: free web service. Database on Neon (free Postgres that does not expire).
+# Render → New → Blueprint → pick this repo. Then fill the variables marked sync: false.
+services:
+  - type: web
+    name: selloclub
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health/
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: DATABASE_URL          # Neon connection string (postgresql://...?sslmode=require)
+        sync: false
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: MEDIA_BACKEND         # logos and stamp images stored in Postgres (no disk needed)
+        value: db
+      - key: EMAIL_BACKEND
+        value: django.core.mail.backends.smtp.EmailBackend
+      - key: EMAIL_HOST
+        value: smtp.gmail.com
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_HOST_USER       # your Gmail address
+        sync: false
+      - key: EMAIL_HOST_PASSWORD   # Gmail app password (16 letters)
+        sync: false
+      - key: DEFAULT_FROM_EMAIL    # e.g. SelloClub <tucorreo@gmail.com>
+        sync: false
+      - key: GOOGLE_WALLET_ISSUER_ID
+        sync: false
+      - key: GOOGLE_WALLET_SA_JSON_B64
+        sync: false

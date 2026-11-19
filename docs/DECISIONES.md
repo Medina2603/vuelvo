@@ -55,3 +55,11 @@ Decisiones que no estaban en la spec, o que se apartan de ella, con su motivo.
     en el celular y no suma otra dependencia. La gráfica de visitas por semana sí usa Chart.js.
 19. **"Primera visita"** en la gráfica semanal = evento `stamp` cuya fecha coincide con `Member.first_visit_at`,
     que el servicio de sellos fija con el mismo timestamp del evento.
+20. **Hosting casi gratis** (pedido del dueño): Render Free (web, Docker) + Neon Free (Postgres) + Gmail SMTP +
+    cron-job.org. Sin Redis ni worker: las tareas corren inline. Los archivos (logos, imágenes de sellos)
+    se guardan en Postgres con `apps.core.storage.DatabaseStorage` y se sirven en `/media/`, porque el plan
+    gratis no tiene disco persistente y así no hace falta un bucket. El vencimiento de premios corre con
+    `/cron/?key=CRON_SECRET`. Railway queda como alternativa de pago.
+21. **Una tarjeta por persona y negocio**: la inscripción deduplica por correo dentro del programa. Apple
+    usa el `serialNumber` y Google el `objectId` del miembro, así que volver a agregarla reemplaza la misma
+    tarjeta en el Wallet en vez de duplicarla.

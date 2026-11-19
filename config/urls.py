@@ -2,11 +2,13 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 
+from apps.core import views as core_views
 from apps.public import views as public_views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", public_views.health, name="health"),
+    path("cron/", core_views.cron, name="cron"),
     path("cuenta/", include("apps.accounts.urls")),
     path("app/", include("apps.analytics.urls")),
     path("app/", include("apps.businesses.urls")),
@@ -27,6 +29,10 @@ if settings.DEBUG:
     from django.conf.urls.static import static
 
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+elif getattr(settings, "MEDIA_BACKEND", "") == "db":
+    from django.urls import re_path
+
+    urlpatterns += [re_path(r"^media/(?P<path>.+)$", core_views.media, name="media")]
 elif getattr(settings, "SERVE_MEDIA", False):
     # Production without S3/R2: serve uploaded logos and stamp strips from a Railway volume.
     from django.urls import re_path

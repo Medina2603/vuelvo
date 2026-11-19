@@ -82,8 +82,11 @@ Todas están en `.env.example`. Las más importantes:
 | `EMAIL_BACKEND`, `DEFAULT_FROM_EMAIL`, `RESEND_API_KEY` / `POSTMARK_SERVER_TOKEN` / `BREVO_API_KEY` | Correo vía django-anymail. P. ej. `EMAIL_BACKEND=anymail.backends.resend.EmailBackend`. |
 | `APPLE_*` | Apple Wallet (ver §4). |
 | `GOOGLE_WALLET_*` | Google Wallet (ver §4). |
-| `AWS_*` | Bucket S3 o Cloudflare R2 para logos e imágenes públicas. Recomendado en producción. |
-| `MEDIA_ROOT` | Si no usas S3/R2: carpeta de un volumen persistente (p. ej. `/data/media`). |
+| `MEDIA_BACKEND` | `db` (por defecto: archivos dentro de Postgres, ideal en hosting gratis), `disk` (volumen + `MEDIA_ROOT`). Si defines `AWS_STORAGE_BUCKET_NAME` se usa S3/R2. |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | SMTP, p. ej. Gmail con contraseña de aplicación. |
+| `CRON_SECRET` | Clave para `/cron/` (tareas periódicas sin worker). |
+| `AWS_*` | Bucket S3 o Cloudflare R2 (opcional). |
+| `MEDIA_ROOT` | Carpeta del volumen si `MEDIA_BACKEND=disk`. |
 
 ---
 
@@ -135,7 +138,40 @@ archivo.
 
 ---
 
-## 5. Despliegue en Railway (web + worker + Postgres + Redis)
+## 5. Despliegue casi gratis (recomendado para empezar)
+
+| Pieza | Servicio | Costo |
+|---|---|---|
+| App web | [Render](https://render.com) plan *Free* (Docker, HTTPS incluido en `*.onrender.com`) | $0 |
+| Base de datos | [Neon](https://neon.com) plan *Free* (Postgres, no vence) | $0 |
+| Logos e imágenes | Dentro de Postgres (`MEDIA_BACKEND=db`) | $0 |
+| Correo | Gmail con "contraseña de aplicación" (≈500 correos/día) | $0 |
+| Tareas periódicas | [cron-job.org](https://cron-job.org) llamando a `/cron/?key=...` | $0 |
+| Google Wallet | Cuenta de emisor | $0 |
+| Apple Wallet | Opcional: Apple Developer como persona natural | USD 99/año |
+
+No necesitas Redis ni worker: sin `REDIS_URL` las tareas corren dentro de la app.
+
+**Pasos:**
+1. Sube el repo a GitHub (privado está bien).
+2. **Neon:** crea un proyecto → copia la *connection string* (`postgresql://...?sslmode=require`).
+3. **Gmail:** activa la verificación en 2 pasos → [Contraseñas de aplicaciones](https://myaccount.google.com/apppasswords)
+   → crea una para "SelloClub" (16 letras).
+4. **Render:** New → **Blueprint** → elige el repo (usa `render.yaml`). Llena `DATABASE_URL` (Neon),
+   `EMAIL_HOST_USER` (tu Gmail), `EMAIL_HOST_PASSWORD` (la contraseña de aplicación),
+   `DEFAULT_FROM_EMAIL` (`SelloClub <tucorreo@gmail.com>`) y, cuando las tengas, las de Google Wallet.
+   `SECRET_KEY` y `CRON_SECRET` se generan solas. `SITE_URL` y `ALLOWED_HOSTS` se toman del dominio de Render.
+5. Cuando termine el deploy: Render → Shell → `python manage.py createsuperuser`.
+6. **cron-job.org** (gratis): crea dos tareas:
+   - cada 10 minutos: `https://<tu-app>.onrender.com/health/` → evita que el plan gratis se duerma
+     (si se duerme, la primera visita tarda ~1 minuto).
+   - cada día: `https://<tu-app>.onrender.com/cron/?key=<CRON_SECRET>` → vence premios.
+
+**Límites del plan gratis:** Render da 750 horas/mes (alcanza para 1 app 24/7) y ~5 GB de tráfico/mes; Neon
+da 1 GB de base de datos. Para un emprendimiento con decenas de negocios alcanza de sobra. Cuando crezca,
+Render Starter (USD 7/mes) quita el reposo y los límites.
+
+## 6. Despliegue en Railway (alternativa de pago, web + worker + Postgres + Redis)
 
 1. Sube el repositorio a GitHub.
 2. En Railway: **New Project → Deploy from GitHub repo**. Este primer servicio será **web** y usa
@@ -180,7 +216,7 @@ archivo.
 
 ---
 
-## 6. Estructura
+## 7. Estructura
 
 ```
 apps/
