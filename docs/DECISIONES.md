@@ -51,3 +51,7 @@ Decisiones que no estaban en la spec, o que se apartan de ella, con su motivo.
     ignora.
 17. **Logo de Google sin logo del negocio**: Google exige `programLogo`. Si el negocio no subió logo, se
     genera un ícono con el sello y el color del programa y se publica en el storage.
+18. **Mapa de calor en HTML** (tabla con celdas coloreadas) en lugar de un plugin de Chart.js: se lee mejor
+    en el celular y no suma otra dependencia. La gráfica de visitas por semana sí usa Chart.js.
+19. **"Primera visita"** en la gráfica semanal = evento `stamp` cuya fecha coincide con `Member.first_visit_at`,
+    que el servicio de sellos fija con el mismo timestamp del evento.

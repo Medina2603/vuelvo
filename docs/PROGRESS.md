@@ -10,5 +10,5 @@ Fases de `docs/SPEC.md` §12.
 - [x] **Fase 5. Apple Wallet** — builder .pkpass, imágenes, firma, web service, APNs, tareas
 - [x] **Fase 6. Google Wallet** — clase, objeto, JWT de guardado, PATCH, mensajes
 - [x] **Fase 7. Publicar** — póster PDF (carta, media carta, tent card), PNG redes, QR suelto
-- [ ] **Fase 8. Métricas** — queries + dashboard con tarjetas, gráficas, listas
+- [x] **Fase 8. Métricas** — queries + dashboard con tarjetas, gráficas, listas
 - [ ] **Fase 9. Pulido y deploy** — landing, `seed_demo`, páginas de error, README, Railway, settings prod
