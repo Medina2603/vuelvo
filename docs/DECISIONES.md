@@ -46,3 +46,8 @@ Decisiones que no estaban en la spec, o que se apartan de ella, con su motivo.
     que empaquetar archivos TTF.
 15. **`lastUpdated` de PassKit en microsegundos.** Sigue siendo un timestamp entero, pero con precisión de
     microsegundos, para no perder cambios que pasen en el mismo segundo que la última consulta del iPhone.
+16. **JWT de Google incluye también la clase** (`loyaltyClasses`) además del objeto. Así, si la clase todavía
+    no se ha sincronizado (por ejemplo, el worker estaba caído), Google la crea al guardar. Si ya existe, la
+    ignora.
+17. **Logo de Google sin logo del negocio**: Google exige `programLogo`. Si el negocio no subió logo, se
+    genera un ícono con el sello y el color del programa y se publica en el storage.
