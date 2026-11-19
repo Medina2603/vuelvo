@@ -55,6 +55,11 @@ class Member(TimeStampedModel):
     def __str__(self):
         return f"{self.name} ({self.short_code})"
 
+    def save(self, *args, **kwargs):
+        # Store phones as digits only so exact lookups work however they were typed.
+        self.phone = "".join(ch for ch in (self.phone or "") if ch.isdigit())[:30]
+        super().save(*args, **kwargs)
+
     @property
     def rewards_available(self) -> int:
         return self.current_stamps // self.program.stamps_required

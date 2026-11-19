@@ -35,9 +35,9 @@ TIMEZONE_CHOICES = [
 ]
 
 DEFAULT_CONSENT_TEXT = (
-    "Autorizo a {negocio} a tratar mis datos personales (nombre, correo y celular) para "
-    "administrar mi tarjeta de lealtad, conforme a la Ley 1581 de 2012 y su política de "
-    "tratamiento de datos."
+    "Autorizo a {plataforma} a tratar mis datos (nombre, correo y celular) para crear y "
+    "administrar mi tarjeta de lealtad de {negocio}, conforme a la Ley 1581 de 2012. "
+    "{negocio} solo verá mi nombre, mis sellos y mis visitas; no tendrá mi correo ni mi celular."
 )
 
 
@@ -68,7 +68,11 @@ class Business(TimeStampedModel):
 
     @property
     def consent_text_rendered(self):
-        return (self.consent_text or DEFAULT_CONSENT_TEXT).replace("{negocio}", self.name)
+        from django.conf import settings
+
+        return DEFAULT_CONSENT_TEXT.replace("{negocio}", self.name).replace(
+            "{plataforma}", settings.APP_NAME
+        )
 
     @property
     def instagram_handle(self):

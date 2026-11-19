@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}{% load ui %}
-{% block title %}Datos del negocio · SelloClub{% endblock %}
+{% block title %}Datos del negocio · {{ APP_NAME }}{% endblock %}
 {% block content %}
 <h1 class="text-3xl font-bold" data-animate>Datos del negocio</h1>
 <p class="mt-1 text-ink-soft" data-animate>Aparecen en la tarjeta, el póster y la página de inscripción.</p>
@@ -15,9 +15,9 @@
     <h2 class="text-xl font-bold">Contacto</h2>
     {% field form.address %}{% field form.city %}{% field form.phone %}{% field form.instagram placeholder="@tunegocio" %}
   </div>
-  <div class="card space-y-4 lg:col-span-2" data-animate>
-    <h2 class="text-xl font-bold">Privacidad (Ley 1581 de 2012)</h2>
-    {% field form.consent_text %}{% field form.privacy_text %}
+  <div class="card lg:col-span-2" data-animate>
+    <h2 class="text-xl font-bold">🔒 Datos de tus clientes</h2>
+    <p class="mt-2 text-sm text-ink-soft">{{ APP_NAME }} es responsable del tratamiento de los datos de contacto de tus clientes (Ley 1581 de 2012). Tú ves su nombre, sus sellos y sus visitas; el correo y el celular quedan protegidos. <a class="font-semibold text-brand underline" href="{% url 'public:privacy' %}" target="_blank">Ver política</a>.</p>
   </div>
   <div class="lg:col-span-2"><button class="btn-primary btn-lg">Guardar cambios</button></div>
 </form>

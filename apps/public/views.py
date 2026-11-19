@@ -150,6 +150,14 @@ def demo_request(request):
     return render(request, "public/demo_thanks.html", {"lead": lead})
 
 
+def privacy(request):
+    return render(request, "public/privacy.html")
+
+
+def terms(request):
+    return render(request, "public/terms.html")
+
+
 def health(request):
     return JsonResponse({"ok": True})
 

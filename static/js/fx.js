@@ -1,4 +1,4 @@
-/* SelloClub micro-interactions: page entrances (Motion), stamp pops, confetti, haptics, sound. */
+/* Vuelvo micro-interactions: page entrances (Motion), stamp pops, confetti, haptics, sound. */
 (function () {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const M = window.Motion;
@@ -53,7 +53,7 @@
     confetti(colors) {
       if (reduce) return;
       loadConfetti().then((c) => {
-        const opts = { particleCount: 90, spread: 75, startVelocity: 38, colors: colors || ["#E2572B", "#F2B544", "#2E7D5B", "#FFFFFF"] };
+        const opts = { particleCount: 90, spread: 75, startVelocity: 38, colors: colors || ["#004D40", "#D4AF37", "#2E7D5B", "#FFFFFF"] };
         c({ ...opts, origin: { x: 0.2, y: 0.7 }, angle: 60 });
         c({ ...opts, origin: { x: 0.8, y: 0.7 }, angle: 120 });
       });

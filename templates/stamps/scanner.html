@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% block title %}Escanear · SelloClub{% endblock %}
+{% block title %}Escanear · {{ APP_NAME }}{% endblock %}
 {% block content %}
 <div x-data="scanner()" x-init="start()" class="mx-auto max-w-md">
   <!-- Mode tabs -->
@@ -30,12 +30,12 @@
 
   <!-- Search -->
   <section x-show="mode==='search'" x-cloak x-transition.opacity>
-    <input class="input" x-model="q" @input.debounce.300ms="search()" placeholder="Código, correo, celular o nombre" x-ref="searchInput" autocomplete="off">
+    <input class="input" x-model="q" @input.debounce.300ms="search()" placeholder="Nombre, código, o correo/celular completo" x-ref="searchInput" autocomplete="off">
     <ul class="mt-3 space-y-2">
       <template x-for="r in results" :key="r.id">
         <li><button type="button" class="flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-left shadow-soft ring-1 ring-sand active:scale-[0.98]" @click="show(r)">
           <span class="grid h-10 w-10 place-items-center rounded-full bg-sand font-bold uppercase" x-text="r.name.slice(0,1)"></span>
-          <span class="min-w-0 flex-1"><span class="block truncate font-semibold" x-text="r.name"></span><span class="block truncate text-xs text-ink-soft" x-text="r.email"></span></span>
+          <span class="min-w-0 flex-1"><span class="block truncate font-semibold" x-text="r.name"></span><span class="block truncate text-xs text-ink-soft" x-text="r.short_code"></span></span>
           <span class="chip bg-sand" x-text="r.progress"></span>
         </button></li>
       </template>
@@ -50,7 +50,7 @@
       <input class="input" x-model="newMember.name" placeholder="Nombre" required>
       <input class="input" type="email" x-model="newMember.email" placeholder="Correo" required inputmode="email">
       <input class="input" x-model="newMember.phone" placeholder="Celular (opcional)" inputmode="tel">
-      <label class="flex items-start gap-3 text-sm"><input type="checkbox" x-model="newMember.consent" class="mt-0.5 h-5 w-5 rounded-md text-brand"> El cliente autoriza el tratamiento de sus datos (Ley 1581 de 2012)</label>
+      <label class="flex items-start gap-3 text-sm"><input type="checkbox" x-model="newMember.consent" class="mt-0.5 h-5 w-5 rounded-md text-brand"> El cliente autoriza a {{ APP_NAME }} a tratar sus datos (Ley 1581). Tú solo verás su nombre y sus sellos.</label>
       <button class="btn-primary btn-lg w-full" :disabled="loading">Crear tarjeta</button>
       <p class="text-xs text-ink-soft">Le enviaremos su tarjeta por correo.</p>
     </form>
@@ -202,7 +202,7 @@ function scanner() {
       });
       if (r.data.reward_unlocked) {
         SC.beep('reward'); SC.vibrate([40, 60, 40, 60, 120]);
-        SC.confetti(["{{ program.background_color }}", "{{ program.foreground_color }}", "#F2B544"]);
+        SC.confetti(["{{ program.background_color }}", "{{ program.foreground_color }}", "#D4AF37"]);
         this.say(`¡${this.m.name} ganó ${this.m.reward_title}!`);
       } else {
         SC.beep('ok'); SC.vibrate(40);

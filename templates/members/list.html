@@ -1,12 +1,12 @@
 {% extends "app_base.html" %}
-{% block title %}Clientes · SelloClub{% endblock %}
+{% block title %}Clientes · {{ APP_NAME }}{% endblock %}
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-3" data-animate>
   <div><h1 class="text-3xl font-bold">Clientes</h1><p class="mt-1 text-ink-soft">Todos los miembros de tu club.</p></div>
   {% if is_owner %}<a href="{% url 'members_app:export' %}?q={{ q|urlencode }}&filtro={{ filtro }}" class="btn-ghost">⬇ Exportar CSV</a>{% endif %}
 </div>
 <form class="mt-5 space-y-3" hx-get="{% url 'members_app:list' %}" hx-target="#rows" hx-trigger="input changed delay:300ms from:input[name=q], change" hx-push-url="true" data-animate>
-  <input class="input" type="search" name="q" value="{{ q }}" placeholder="Buscar por nombre, correo, celular o código">
+  <input class="input" type="search" name="q" value="{{ q }}" placeholder="Nombre, código, o correo/celular completo">
   <div class="flex flex-wrap gap-2">
     <label class="cursor-pointer"><input type="radio" name="filtro" value="" class="peer sr-only" {% if not filtro %}checked{% endif %}><span class="chip bg-white px-3 py-1.5 ring-1 ring-sand-dark peer-checked:bg-ink peer-checked:text-white">Todos</span></label>
     {% for key, label in filters.items %}

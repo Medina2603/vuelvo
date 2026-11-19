@@ -24,7 +24,7 @@ SITE_URL = (
 ).rstrip("/")
 # Secret for /cron/?key=... (periodic jobs on hosts without a Celery worker).
 CRON_SECRET = env("CRON_SECRET", default="")
-APP_NAME = "SelloClub"
+APP_NAME = env("APP_NAME", default="Vuelvo")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -144,7 +144,7 @@ RATELIMIT_ENABLE = env.bool("RATELIMIT_ENABLE", default=True)
 RATELIMIT_VIEW = "apps.public.views.ratelimited"
 
 # Email
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="SelloClub <hola@selloclub.local>")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Vuelvo <hola@vuelvo.local>")
 EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
 # Plain SMTP (e.g. Gmail with an app password: smtp.gmail.com, 587, TLS). Free, no domain needed.
 EMAIL_HOST = env("EMAIL_HOST", default="localhost")
@@ -208,7 +208,15 @@ CONTACT_EMAIL = env("CONTACT_EMAIL", default="")
 CONTACT_WHATSAPP = env(
     "CONTACT_WHATSAPP", default=""
 )  # digits with country code, e.g. 573001234567
-BOOKING_URL = env("BOOKING_URL", default="")  # optional Calendly / Google Calendar booking page
+BOOKING_URL = env("BOOKING_URL", default="")
+# Data controller (Ley 1581 de 2012) shown in the privacy policy.
+PRIVACY_OWNER = env("PRIVACY_OWNER", default="Vuelvo")
+PRIVACY_OWNER_ID = env("PRIVACY_OWNER_ID", default="")  # cédula o NIT
+PRIVACY_EMAIL = env("PRIVACY_EMAIL", default="")
+PRIVACY_PHONE = env("PRIVACY_PHONE", default="")
+PRIVACY_CITY = env(
+    "PRIVACY_CITY", default="Colombia"
+)  # optional Calendly / Google Calendar booking page
 
 # Google Wallet
 GOOGLE_WALLET_ISSUER_ID = env("GOOGLE_WALLET_ISSUER_ID", default="")

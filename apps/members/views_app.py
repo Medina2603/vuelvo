@@ -29,10 +29,9 @@ FILTERS = {
 def filtered_members(business, q="", flt=""):
     qs = Member.objects.filter(business=business, is_active=True).select_related("program")
     if q:
-        digits = "".join(ch for ch in q if ch.isdigit())
-        cond = Q(name__icontains=q) | Q(email__icontains=q) | Q(short_code__iexact=q.strip())
-        if len(digits) >= 4:
-            cond |= Q(phone__contains=digits)
+        from .privacy import contact_lookup
+
+        cond = Q(name__icontains=q) | Q(short_code__iexact=q.strip()) | contact_lookup(q)
         qs = qs.filter(cond)
     now = timezone.now()
     if flt == "premio":
@@ -88,7 +87,7 @@ def member_adjust(request, member_id):
 def member_resend(request, member_id):
     member = get_object_or_404(Member, pk=member_id, business=request.business, is_active=True)
     send_card_email_async(member)
-    messages.success(request, f"Reenviamos la tarjeta a {member.email}.")
+    messages.success(request, "Reenviamos la tarjeta al correo del cliente.")
     return redirect("members_app:detail", member_id=member.pk)
 
 
@@ -121,14 +120,11 @@ def member_export(request):
         yield writer.writerow(
             [
                 "Nombre",
-                "Correo",
-                "Celular",
                 "Código",
                 "Sellos actuales",
                 "Premios disponibles",
                 "Visitas",
                 "Premios canjeados",
-                "Acepta promociones",
                 "Origen",
                 "Inscrito",
                 "Última visita",
@@ -138,14 +134,11 @@ def member_export(request):
             yield writer.writerow(
                 [
                     m.name,
-                    m.email,
-                    m.phone,
                     m.short_code,
                     m.current_stamps,
                     m.rewards_available,
                     m.total_visits,
                     m.rewards_redeemed,
-                    "Sí" if m.marketing_opt_in else "No",
                     m.get_source_display(),
                     fmt(m.created_at),
                     fmt(m.last_visit_at),

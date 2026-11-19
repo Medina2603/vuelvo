@@ -8,7 +8,7 @@
         <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sand font-bold uppercase">{{ m.name|slice:":1" }}</span>
         <div class="min-w-0 flex-1">
           <p class="truncate font-semibold">{{ m.name }}</p>
-          <p class="truncate text-xs text-ink-soft">{{ m.email }}{% if m.last_visit_at %} · {{ m.last_visit_at|naturaltime }}{% endif %}</p>
+          <p class="truncate text-xs text-ink-soft"><span class="font-mono tracking-wider">{{ m.short_code }}</span>{% if m.last_visit_at %} · {{ m.last_visit_at|naturaltime }}{% endif %}</p>
         </div>
         {% if m.rewards_available %}<span class="chip bg-honey/30 text-ink">🎁 {{ m.rewards_available }}</span>{% endif %}
         <span class="chip bg-sand">{{ m.progress_label }}</span>

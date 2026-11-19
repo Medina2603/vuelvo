@@ -1,0 +1,55 @@
+{% extends "public/_legal_layout.html" %}
+{% block title %}Política de tratamiento de datos · {{ APP_NAME }}{% endblock %}
+{% block heading %}Política de tratamiento de datos personales{% endblock %}
+{% block body_legal %}
+<p>Esta política explica cómo {{ APP_NAME }} trata los datos personales de las personas que usan una tarjeta de lealtad creada con {{ APP_NAME }}{% if business %}, como la de <strong>{{ business.name }}</strong>{% endif %}, en cumplimiento de la Ley 1581 de 2012 y el Decreto 1377 de 2013 (compilado en el Decreto 1074 de 2015).</p>
+
+<h2>1. Responsable del tratamiento</h2>
+<ul>
+  <li><strong>Responsable:</strong> {{ PRIVACY.owner }}{% if PRIVACY.owner_id %} — identificación {{ PRIVACY.owner_id }}{% endif %}.</li>
+  <li><strong>Domicilio:</strong> {{ PRIVACY.city }}.</li>
+  {% if PRIVACY.email %}<li><strong>Correo:</strong> {{ PRIVACY.email }}</li>{% endif %}
+  {% if PRIVACY.phone %}<li><strong>Teléfono / WhatsApp:</strong> {{ PRIVACY.phone }}</li>{% endif %}
+</ul>
+
+<h2>2. Qué datos recogemos</h2>
+<ul>
+  <li><strong>Datos que tú nos das:</strong> nombre, correo electrónico y, si quieres, número de celular.</li>
+  <li><strong>Datos de uso de la tarjeta:</strong> sellos, visitas, premios ganados y canjeados, y sus fechas.</li>
+</ul>
+<p>No recogemos datos sensibles, datos de menores de edad de forma intencional, números de tarjetas bancarias ni documentos de identidad.</p>
+
+<h2>3. Para qué los usamos</h2>
+<ul>
+  <li>Crear, mostrar y actualizar tu tarjeta de lealtad en la web, Apple Wallet o Google Wallet.</li>
+  <li>Enviarte el enlace de tu tarjeta y avisos sobre tus sellos y premios.</li>
+  <li>Evitar fraudes (por ejemplo, sellos duplicados).</li>
+  <li>Generar estadísticas agregadas para el negocio (cuántas visitas, a qué horas), sin revelar tus datos de contacto.</li>
+  <li>Solo si lo autorizaste: enviarte promociones del negocio donde tienes la tarjeta.</li>
+</ul>
+
+<h2>4. Qué ve el negocio</h2>
+<p>El negocio donde tienes tu tarjeta <strong>solo ve tu nombre, tu código de tarjeta, tus sellos, tus visitas y tus premios</strong>. <strong>No tiene acceso a tu correo ni a tu número de celular.</strong> Si le das tu correo o celular a su personal para buscar tu tarjeta, la búsqueda solo funciona con el dato completo y no se lo mostramos.</p>
+
+<h2>5. Con quién compartimos datos</h2>
+<p>No vendemos ni alquilamos tus datos. Solo los compartimos con proveedores que necesitamos para prestar el servicio, y únicamente para eso: alojamiento y base de datos en la nube, envío de correos y los proveedores de billeteras digitales (Apple, Google o el servicio que firma la tarjeta) cuando decides agregarla a tu Wallet. Algunos de estos proveedores pueden estar fuera de Colombia.</p>
+
+<h2>6. Tus derechos</h2>
+<p>Puedes, en cualquier momento y sin costo:</p>
+<ul>
+  <li>Conocer, actualizar y rectificar tus datos.</li>
+  <li>Pedir prueba de la autorización que nos diste.</li>
+  <li>Saber qué uso le hemos dado a tus datos.</li>
+  <li>Revocar la autorización y pedir que borremos tus datos. Al hacerlo, tu tarjeta deja de funcionar.</li>
+  <li>Presentar quejas ante la Superintendencia de Industria y Comercio después de haber consultado con nosotros.</li>
+</ul>
+
+<h2>7. Cómo ejercerlos</h2>
+<p>Escríbenos{% if PRIVACY.email %} a <strong>{{ PRIVACY.email }}</strong>{% endif %}{% if PRIVACY.phone %} o por WhatsApp al <strong>{{ PRIVACY.phone }}</strong>{% endif %} con tu nombre, el correo de tu tarjeta y lo que necesitas. Respondemos consultas en máximo 10 días hábiles y reclamos en máximo 15 días hábiles, como indica la ley. También puedes pedirle al personal del negocio que solicite el borrado de tu tarjeta.</p>
+
+<h2>8. Seguridad y conservación</h2>
+<p>Protegemos la información con conexiones cifradas (HTTPS), accesos con contraseña y separación de los datos de cada negocio. Conservamos tus datos mientras tengas la tarjeta activa o hasta que pidas borrarlos.</p>
+
+<h2>9. Cambios</h2>
+<p>Si cambiamos esta política, publicaremos la nueva versión en esta página con su fecha.</p>
+{% endblock %}

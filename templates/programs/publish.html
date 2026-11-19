@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% block title %}Publícala · SelloClub{% endblock %}
+{% block title %}Publícala · {{ APP_NAME }}{% endblock %}
 {% block content %}
 {% if onboarding %}<div class="mb-6 max-w-xl">{% include "partials/wizard_steps.html" with step=3 %}</div>{% endif %}
 <div data-animate>

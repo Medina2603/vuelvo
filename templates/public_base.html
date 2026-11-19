@@ -16,8 +16,8 @@
 <main class="overflow-x-clip">{% block content %}{% endblock %}</main>
 <footer class="border-t border-sand-dark/60">
   <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-ink-soft sm:flex-row sm:justify-between sm:px-6">
-    <p>© {% now "Y" %} SelloClub · Hecho con cariño en Colombia</p>
-    <p>Tarjetas de lealtad para Apple Wallet, Google Wallet y la web.</p>
+    <p>© {% now "Y" %} {{ APP_NAME }} · Hecho en Colombia</p>
+    <p class="flex flex-wrap gap-4"><a class="hover:text-ink" href="{% url 'public:privacy' %}">Política de datos</a><a class="hover:text-ink" href="{% url 'public:terms' %}">Términos</a>{% if CONTACT_WHATSAPP %}<a class="hover:text-ink" target="_blank" href="https://wa.me/{{ CONTACT_WHATSAPP }}">WhatsApp</a>{% endif %}</p>
   </div>
 </footer>
 {% endblock %}

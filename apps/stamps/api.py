@@ -51,7 +51,6 @@ def member_json(member: Member) -> dict:
         "id": str(member.pk),
         "name": member.name,
         "short_code": member.short_code,
-        "email": member.email,
         "progress": member.progress_label,
         "stamps_in_card": member.stamps_in_card,
         "current_stamps": member.current_stamps,
@@ -147,10 +146,9 @@ class SearchView(BaseScanView):
         q = (request.query_params.get("q") or "").strip()
         if len(q) < 2:
             return Response({"results": []})
-        digits = "".join(ch for ch in q if ch.isdigit())
-        cond = Q(short_code__iexact=parse_code(q)) | Q(email__icontains=q) | Q(name__icontains=q)
-        if len(digits) >= 4:
-            cond |= Q(phone__contains=digits)
+        from apps.members.privacy import contact_lookup
+
+        cond = Q(short_code__iexact=parse_code(q)) | Q(name__icontains=q) | contact_lookup(q)
         qs = self.members().filter(is_active=True).filter(cond).order_by("-last_visit_at")[:10]
         return Response({"results": [member_json(m) for m in qs]})
 

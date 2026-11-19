@@ -74,7 +74,7 @@ def done(request, slug, serial):
 
 def privacy(request, slug):
     business = _business(slug)
-    return render(request, "members/privacy.html", {"business": business})
+    return render(request, "public/privacy.html", {"business": business})
 
 
 def _card_context(member):

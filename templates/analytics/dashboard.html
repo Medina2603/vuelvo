@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}{% load humanize %}
-{% block title %}Inicio · SelloClub{% endblock %}
+{% block title %}Inicio · {{ APP_NAME }}{% endblock %}
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-3" data-animate>
   <div>
@@ -69,7 +69,7 @@
         {% for row in heatmap %}
           <tr>
             <th class="pr-1 text-left font-semibold text-ink-soft">{% for wd in weekdays %}{% if forloop.counter == forloop.parentloop.counter %}{{ wd }}{% endif %}{% endfor %}</th>
-            {% for n in row %}<td class="h-5 rounded-[3px]" title="{{ n }} visitas" style="background: {% if n %}rgb(226 87 43 / {% widthratio n heat_max 100 %}%){% else %}var(--color-sand){% endif %}"></td>{% endfor %}
+            {% for n in row %}<td class="h-5 rounded-[3px]" title="{{ n }} visitas" style="background: {% if n %}rgb(0 77 64 / {% widthratio n heat_max 100 %}%){% else %}var(--color-sand){% endif %}"></td>{% endfor %}
           </tr>
         {% endfor %}
         </tbody>
@@ -112,21 +112,21 @@ document.addEventListener('DOMContentLoaded', () => {
   const data = JSON.parse(document.getElementById('weekly-data').textContent);
   if (!window.Chart) return;
   Chart.defaults.font.family = '"Plus Jakarta Sans", system-ui, sans-serif';
-  Chart.defaults.color = '#6B5A4F';
+  Chart.defaults.color = '#55655F';
   new Chart(document.getElementById('weeklyChart'), {
     type: 'bar',
     data: {
       labels: data.map((w) => w.label),
       datasets: [
-        { label: 'Primera visita', data: data.map((w) => w.first), backgroundColor: '#F2B544', borderRadius: 6 },
-        { label: 'Regreso', data: data.map((w) => w.returning), backgroundColor: '#E2572B', borderRadius: 6 },
+        { label: 'Primera visita', data: data.map((w) => w.first), backgroundColor: '#D4AF37', borderRadius: 6 },
+        { label: 'Regreso', data: data.map((w) => w.returning), backgroundColor: '#004D40', borderRadius: 6 },
       ],
     },
     options: {
       maintainAspectRatio: false,
       animation: { duration: 900, easing: 'easeOutQuart' },
       plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } },
-      scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#F6EADB' } } },
+      scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EFECD8' } } },
     },
   });
 });

@@ -23,8 +23,6 @@ class BusinessSettingsForm(forms.ModelForm):
             "phone",
             "instagram",
             "timezone",
-            "consent_text",
-            "privacy_text",
         ]
         widgets = {
             "consent_text": forms.Textarea(attrs={"rows": 3}),

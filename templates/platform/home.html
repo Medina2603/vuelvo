@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}{% load ui humanize %}
-{% block title %}Plataforma · SelloClub{% endblock %}
+{% block title %}Plataforma · {{ APP_NAME }}{% endblock %}
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-3" data-animate>
   <div><p class="text-sm font-semibold text-brand">Solo para ti</p><h1 class="text-3xl font-bold">Plataforma</h1>
@@ -14,7 +14,7 @@
   <div class="mt-3 flex flex-col gap-2 sm:flex-row">
     <input class="input font-mono text-xs" readonly value="{{ created.url }}" x-ref="u" @focus="$el.select()">
     <button type="button" class="btn-dark shrink-0" @click="navigator.clipboard.writeText($refs.u.value); copied = true" x-text="copied ? '¡Copiado!' : 'Copiar'">Copiar</button>
-    <a class="btn-leaf shrink-0" target="_blank" href="https://wa.me/?text={{ 'Hola! Tu club '|urlencode }}{{ created.business.name|urlencode }}{{ ' ya está listo en SelloClub. Crea tu contraseña aquí: '|urlencode }}{{ created.url|urlencode }}">WhatsApp</a>
+    <a class="btn-leaf shrink-0" target="_blank" href="https://wa.me/?text={{ 'Hola! Tu club '|urlencode }}{{ created.business.name|urlencode }}{{ ' ya está listo en Vuelvo. Crea tu contraseña aquí: '|urlencode }}{{ created.url|urlencode }}">WhatsApp</a>
   </div>
 </div>
 {% endif %}
@@ -30,7 +30,7 @@
           <p class="text-ink-soft">{{ l.name }} · {{ l.get_preference_display }} · {{ l.created_at|naturaltime }}</p>
           {% if l.message %}<p class="mt-1 text-ink-soft">“{{ l.message }}”</p>{% endif %}
         </div>
-        <a class="btn-leaf px-3 py-1.5 text-xs" target="_blank" href="https://wa.me/{{ l.whatsapp_digits }}?text={{ 'Hola '|urlencode }}{{ l.name|urlencode }}{{ ', te escribo de SelloClub por la demo para '|urlencode }}{{ l.business_name|urlencode }}">WhatsApp</a>
+        <a class="btn-leaf px-3 py-1.5 text-xs" target="_blank" href="https://wa.me/{{ l.whatsapp_digits }}?text={{ 'Hola '|urlencode }}{{ l.name|urlencode }}{{ ', te escribo de Vuelvo por la demo para '|urlencode }}{{ l.business_name|urlencode }}">WhatsApp</a>
         <form method="post" action="{% url 'platform:lead_status' l.id %}" class="flex items-center gap-1">{% csrf_token %}
           <select name="status" class="rounded-full border-0 bg-sand px-3 py-1.5 text-xs font-semibold" onchange="this.form.submit()">
             {% for v, label in l.STATUS_CHOICES %}<option value="{{ v }}" {% if v == l.status %}selected{% endif %}>{{ label }}</option>{% endfor %}

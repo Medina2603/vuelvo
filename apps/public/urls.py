@@ -7,6 +7,8 @@ app_name = "public"
 urlpatterns = [
     path("", views.landing, name="landing"),
     path("demo/", views.demo_request, name="demo"),
+    path("privacidad/", views.privacy, name="privacy"),
+    path("terminos/", views.terms, name="terms"),
 ]
 
 platform_patterns = (

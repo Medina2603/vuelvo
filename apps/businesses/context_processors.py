@@ -9,6 +9,13 @@ def business(request):
         "PUBLIC_SIGNUP": settings.PUBLIC_SIGNUP,
         "CONTACT_WHATSAPP": settings.CONTACT_WHATSAPP,
         "BOOKING_URL": settings.BOOKING_URL,
+        "PRIVACY": {
+            "owner": settings.PRIVACY_OWNER,
+            "owner_id": settings.PRIVACY_OWNER_ID,
+            "email": settings.PRIVACY_EMAIL or settings.CONTACT_EMAIL,
+            "phone": settings.PRIVACY_PHONE,
+            "city": settings.PRIVACY_CITY,
+        },
     }
     user = getattr(request, "user", None)
     if user is not None and user.is_authenticated and hasattr(request, "business"):

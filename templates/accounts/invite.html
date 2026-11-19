@@ -1,5 +1,5 @@
 {% extends "auth_base.html" %}
-{% block title %}Invitación · SelloClub{% endblock %}
+{% block title %}Invitación · {{ APP_NAME }}{% endblock %}
 {% block content %}
 <h1 class="text-3xl font-bold">Te invitaron a {{ invite.business.name }}</h1>
 {% if not invite.is_valid %}

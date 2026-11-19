@@ -16,7 +16,7 @@
       <div class="space-y-3 rounded-2xl bg-sand/60 p-4">
         <label class="flex items-start gap-3 text-sm">
           <input type="checkbox" name="consent" class="mt-0.5 h-5 w-5 shrink-0 rounded-md text-brand" {% if form.consent.value %}checked{% endif %} required>
-          <span>{{ business.consent_text_rendered }} <a href="{% url 'members:privacy' business.slug %}" class="font-semibold underline" target="_blank">Ver política</a>.</span>
+          <span>{{ business.consent_text_rendered }} <a href="{% url 'members:privacy' business.slug %}" class="font-semibold underline" target="_blank">Ver política de datos</a>.</span>
         </label>
         {% if form.consent.errors %}<p class="errorlist">{{ form.consent.errors|join:" " }}</p>{% endif %}
         {% field form.marketing_opt_in %}

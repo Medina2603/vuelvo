@@ -238,7 +238,7 @@ def test_api_redeem(staff_client, member):
 
 
 def test_api_search_scoped(staff_client, member, other_member):
-    r = staff_client.get(reverse("stamps:api_search") + f"?q={member.email[:6]}")
+    r = staff_client.get(reverse("stamps:api_search") + f"?q={member.name[:5]}")
     ids = [m["id"] for m in r.json()["results"]]
     assert str(member.pk) in ids and str(other_member.pk) not in ids
     r = staff_client.get(reverse("stamps:api_search") + f"?q={other_member.short_code}")
@@ -299,7 +299,8 @@ def test_adjust_view(owner_client, member):
 def test_csv_export(owner_client, member, other_member):
     response = owner_client.get(reverse("members_app:export"))
     body = b"".join(response.streaming_content).decode()
-    assert member.email in body and other_member.email not in body
+    assert member.short_code in body and other_member.short_code not in body
+    assert member.email not in body  # contact data never leaves the platform
     assert body.startswith("﻿Nombre")
 
 

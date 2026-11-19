@@ -22,7 +22,7 @@ def register(request):
     from django.conf import settings as conf
 
     if not conf.PUBLIC_SIGNUP and invite is None:
-        messages.info(request, "Las cuentas se crean al contratar SelloClub. Agenda una demo.")
+        messages.info(request, "Las cuentas se crean al contratar Vuelvo. Agenda una demo.")
         return redirect("/#demo")
     initial = {"email": invite.email} if invite else {}
     from django.conf import settings
@@ -53,6 +53,12 @@ class PasswordResetView(auth_views.PasswordResetView):
     html_email_template_name = "emails/password_reset.html"
     subject_template_name = "emails/password_reset_subject.txt"
     success_url = reverse_lazy("accounts:password_reset_done")
+
+    @property
+    def extra_email_context(self):
+        from django.conf import settings
+
+        return {"APP_NAME": settings.APP_NAME}
 
 
 class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):

@@ -1,0 +1,19 @@
+{% extends "public/_legal_layout.html" %}
+{% block title %}Términos de uso · {{ APP_NAME }}{% endblock %}
+{% block heading %}Términos de uso{% endblock %}
+{% block body_legal %}
+<p>Al usar {{ APP_NAME }} aceptas estos términos.</p>
+<h2>Para los clientes de los negocios</h2>
+<ul>
+  <li>La tarjeta es gratuita, personal e intransferible. Cada persona tiene una sola tarjeta por negocio.</li>
+  <li>Los premios, sus condiciones y su vigencia los define y entrega cada negocio. {{ APP_NAME }} no es responsable de los productos o servicios del negocio.</li>
+  <li>Los sellos no tienen valor en dinero y no se pueden cambiar por efectivo.</li>
+</ul>
+<h2>Para los negocios</h2>
+<ul>
+  <li>El acceso lo entrega {{ APP_NAME }} una vez acordado el servicio. El negocio es responsable del uso que su personal haga de su cuenta.</li>
+  <li>El negocio se compromete a entregar los premios que publica y a no usar la plataforma para fines distintos al programa de lealtad.</li>
+  <li>Los datos de contacto de los clientes los trata {{ APP_NAME }} según su <a class="font-semibold text-brand underline" href="{% url 'public:privacy' %}">política de datos</a>; el negocio ve nombre, sellos y visitas.</li>
+  <li>{{ APP_NAME }} puede suspender cuentas por falta de pago o uso indebido. Los datos se conservan para reactivar la cuenta.</li>
+</ul>
+{% endblock %}

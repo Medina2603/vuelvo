@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}{% load ui %}
-{% block title %}Tu tarjeta · SelloClub{% endblock %}
+{% block title %}Tu tarjeta · {{ APP_NAME }}{% endblock %}
 {% block content %}
 {{ initial_json|json_script:"editor-initial" }}
 {{ svgs|json_script:"stamp-svgs" }}
@@ -24,7 +24,7 @@
           <label class="label" for="id_stamps_required">Meta de sellos</label>
           <span class="font-display text-3xl font-extrabold text-brand" x-text="s.stamps_required"></span>
         </div>
-        <input type="range" min="3" max="20" step="1" name="stamps_required" id="id_stamps_required" x-model.number="s.stamps_required" class="w-full accent-[#E2572B]">
+        <input type="range" min="3" max="20" step="1" name="stamps_required" id="id_stamps_required" x-model.number="s.stamps_required" class="w-full accent-[#004D40]">
         <div class="flex justify-between text-xs text-ink-soft"><span>3</span><span>20</span></div>
         {% if form.stamps_required.errors %}<p class="errorlist">{{ form.stamps_required.errors|join:" " }}</p>{% endif %}
       </div>
@@ -108,7 +108,7 @@
 
     <div class="mb-3 flex items-center gap-3 text-xs text-ink-soft">
       <span>Simular sellos</span>
-      <input type="range" min="0" :max="s.stamps_required" x-model.number="demo" class="flex-1 accent-[#2A1F1A]">
+      <input type="range" min="0" :max="s.stamps_required" x-model.number="demo" class="flex-1 accent-[#10241F]">
       <span class="w-10 text-right font-semibold text-ink" x-text="filled() + '/' + s.stamps_required"></span>
     </div>
 

@@ -1,7 +1,7 @@
 {% extends "emails/_base.html" %}
 {% block content %}
-<h1 style="font-size:22px;margin:0 0 12px">¡Bienvenido a SelloClub, {{ user.first_name }}!</h1>
+<h1 style="font-size:22px;margin:0 0 12px">¡Bienvenido a {{ APP_NAME }}, {{ user.first_name }}!</h1>
 <p style="font-size:15px;line-height:1.5">El club de <strong>{{ business.name }}</strong> ya está creado. Elige tu contraseña y en 10 minutos tienes tu tarjeta diseñada y el póster listo para imprimir.</p>
-<p style="margin:24px 0"><a href="{{ url }}" style="background:#E2572B;color:#fff;padding:14px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Crear mi contraseña</a></p>
-<p style="font-size:13px;color:#6B5A4F">Tu usuario es {{ user.email }}. O copia este enlace: {{ url }}<br>El enlace sirve una vez y vence en 3 días. Si vence, usa "¿Olvidaste tu contraseña?" en {{ SITE_URL }}/cuenta/ingresar/</p>
+<p style="margin:24px 0"><a href="{{ url }}" style="background:#004D40;color:#fff;padding:14px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Crear mi contraseña</a></p>
+<p style="font-size:13px;color:#55655F">Tu usuario es {{ user.email }}. O copia este enlace: {{ url }}<br>El enlace sirve una vez y vence en 3 días. Si vence, usa "¿Olvidaste tu contraseña?" en {{ SITE_URL }}/cuenta/ingresar/</p>
 {% endblock %}

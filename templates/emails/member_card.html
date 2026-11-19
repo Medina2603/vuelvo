@@ -1,11 +1,11 @@
 {% extends "emails/_base.html" %}
 {% block content %}
-<p style="font-size:14px;color:#6B5A4F;margin:0">{{ member.business.name }}</p>
+<p style="font-size:14px;color:#55655F;margin:0">{{ member.business.name }}</p>
 <h1 style="font-size:24px;margin:4px 0 12px">¡Hola, {{ member.name }}! Esta es tu tarjeta</h1>
 <p style="font-size:15px;line-height:1.5">Junta <strong>{{ member.program.stamps_required }} sellos</strong> y gana: <strong>{{ member.program.reward_title }}</strong>. Llevas <strong>{{ member.progress_label }}</strong>.</p>
 <p style="margin:24px 0"><a href="{{ card_url }}" style="background:{{ member.program.background_color }};color:{{ member.program.foreground_color }};padding:14px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Ver mi tarjeta</a></p>
-<p style="font-size:13px;color:#6B5A4F">O copia este enlace: {{ card_url }}</p>
+<p style="font-size:13px;color:#55655F">O copia este enlace: {{ card_url }}</p>
 {% if apple_url %}<p><a href="{{ apple_url }}">Agregar a Apple Wallet</a></p>{% endif %}
 {% if google_url %}<p><a href="{{ google_url }}">Agregar a Google Wallet</a></p>{% endif %}
-<p style="font-size:13px;color:#6B5A4F">Tu código: <strong style="letter-spacing:2px">{{ member.short_code }}</strong></p>
+<p style="font-size:13px;color:#55655F">Tu código: <strong style="letter-spacing:2px">{{ member.short_code }}</strong></p>
 {% endblock %}

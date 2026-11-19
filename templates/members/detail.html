@@ -9,7 +9,7 @@
         <span class="grid h-14 w-14 place-items-center rounded-full bg-brand-soft font-display text-2xl font-bold uppercase text-brand-dark">{{ member.name|slice:":1" }}</span>
         <div class="min-w-0 flex-1">
           <h1 class="truncate text-2xl font-bold">{{ member.name }}</h1>
-          <p class="truncate text-sm text-ink-soft">{{ member.email }}{% if member.phone %} · {{ member.phone }}{% endif %}</p>
+          <p class="text-xs text-ink-soft">🔒 Correo y celular protegidos por {{ APP_NAME }}</p>
           <p class="mt-1 font-mono text-sm tracking-widest">{{ member.short_code }}</p>
         </div>
         <div class="text-right"><p class="font-display text-4xl font-extrabold text-brand">{{ member.progress_label }}</p><p class="text-xs text-ink-soft">sellos</p></div>

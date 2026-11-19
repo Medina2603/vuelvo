@@ -10,7 +10,7 @@ class RegisterForm(forms.Form):
         label="Código de acceso",
         max_length=60,
         required=False,
-        help_text="Te lo damos al contratar SelloClub.",
+        help_text="Te lo damos al contratar Vuelvo.",
     )
     first_name = forms.CharField(label="Tu nombre", max_length=60)
     email = forms.EmailField(label="Correo")
