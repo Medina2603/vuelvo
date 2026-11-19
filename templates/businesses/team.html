@@ -24,8 +24,9 @@
     <h3 class="mt-6 text-sm font-bold uppercase tracking-wide text-ink-soft">Invitaciones pendientes</h3>
     <ul class="mt-2 divide-y divide-sand">
       {% for inv in invites %}
-      <li class="flex items-center gap-3 py-3 text-sm">
-        <span class="flex-1 truncate">{{ inv.email }} · {{ inv.get_role_display }}</span>
+      <li class="flex flex-wrap items-center gap-3 py-3 text-sm" x-data="{ copied: false }">
+        <span class="min-w-0 flex-1 truncate">{{ inv.email }} · {{ inv.get_role_display }}</span>
+        <button type="button" class="font-semibold text-brand" data-link="{{ request.scheme }}://{{ request.get_host }}{% url 'accounts:accept_invite' inv.token %}" @click="navigator.clipboard.writeText($el.dataset.link); copied = true" x-text="copied ? '¡Copiado!' : 'Copiar enlace'">Copiar enlace</button>
         <span class="text-ink-soft">vence {{ inv.expires_at|date:"j M" }}</span>
         <form method="post" action="{% url 'businesses:cancel_invite' inv.id %}">{% csrf_token %}<button class="text-berry">Cancelar</button></form>
       </li>
@@ -35,6 +36,7 @@
   </div>
   <form method="post" class="card h-fit space-y-4" data-animate>{% csrf_token %}
     <h2 class="text-xl font-bold">Invitar</h2>
+    <p class="text-sm text-ink-soft">Luego copia el enlace de la invitación y envíaselo por WhatsApp.</p>
     {% field form.email %}{% field form.role %}
     <button class="btn-primary w-full">Enviar invitación</button>
   </form>

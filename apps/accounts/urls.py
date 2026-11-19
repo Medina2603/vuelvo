@@ -28,4 +28,5 @@ urlpatterns = [
         name="password_reset_complete",
     ),
     path("invitacion/<str:token>/", views.accept_invite_view, name="accept_invite"),
+    path("contrasena/", views.PasswordChangeView.as_view(), name="password_change"),
 ]

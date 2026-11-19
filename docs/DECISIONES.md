@@ -76,3 +76,10 @@ Decisiones que no estaban en la spec, o que se apartan de ella, con su motivo.
 25. **Landing con capturas reales** de la app (`static/img/screens/`, en WebP) e ilustraciones HTML de Apple
     Wallet y Google Wallet animadas. Se rotulan como ilustraciones porque no hay credenciales reales todavía.
 26. **Logos optimizados** a un máximo de 800 px en PNG al subirlos, para no inflar la base de datos.
+27. **El dueño de la plataforma crea las contraseñas** de los negocios en `/plataforma/` (pedido explícito).
+    Se muestran una sola vez para copiarlas, el usuario queda con `must_change_password` y ve un aviso hasta
+    que la cambie en `/cuenta/contrasena/`. El enlace de WhatsApp no incluye la contraseña en la URL; se copia
+    el mensaje completo al portapapeles.
+28. **Cobro manual**: `Business.monthly_price`, `paid_until` y el modelo `Payment`. "Registrar pago" extiende
+    el período desde hoy o desde la fecha pagada (la que sea mayor) y reactiva el negocio. No hay suspensión
+    automática: el panel marca "vencido" y tú decides.

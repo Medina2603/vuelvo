@@ -42,9 +42,37 @@ class LeadForm(forms.ModelForm):
 class NewClientForm(forms.Form):
     owner_name = forms.CharField(label="Nombre del dueño", max_length=60)
     owner_email = forms.EmailField(label="Correo del dueño (será su usuario)")
+    password = forms.CharField(
+        label="Contraseña inicial",
+        min_length=8,
+        max_length=60,
+        help_text="Mínimo 8 caracteres. El dueño podrá cambiarla al entrar.",
+    )
     business_name = forms.CharField(label="Nombre del negocio", max_length=80)
     category = forms.ChoiceField(
         label="Tipo de local", choices=Lead._meta.get_field("category").choices
     )
     city = forms.CharField(label="Ciudad", max_length=80, required=False)
+    monthly_price = forms.IntegerField(
+        label="Mensualidad (COP)", min_value=0, required=False, initial=0
+    )
+    first_payment = forms.BooleanField(label="Ya pagó el primer mes", required=False)
     lead = forms.UUIDField(required=False, widget=forms.HiddenInput)
+
+    def clean_monthly_price(self):
+        return self.cleaned_data.get("monthly_price") or 0
+
+
+class SetPasswordForm(forms.Form):
+    password = forms.CharField(label="Nueva contraseña", min_length=8, max_length=60)
+
+
+class PaymentForm(forms.Form):
+    amount = forms.IntegerField(label="Valor pagado (COP)", min_value=0)
+    months = forms.IntegerField(label="Meses", min_value=1, max_value=24, initial=1)
+    note = forms.CharField(label="Nota", max_length=200, required=False)
+
+
+class BillingForm(forms.Form):
+    monthly_price = forms.IntegerField(label="Mensualidad (COP)", min_value=0)
+    billing_notes = forms.CharField(label="Notas de cobro", max_length=200, required=False)

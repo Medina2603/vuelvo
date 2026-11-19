@@ -78,22 +78,19 @@ def test_platform_creates_client_with_password_link(client, db):
             "category": "cafe",
             "city": "Medellín",
             "lead": str(lead.pk),
+            "password": "inicial123",
         },
     )
     assert r.status_code == 200
     business = Business.objects.get(name="Café Luna")
     owner = business.owner
-    assert owner.email == "marta@example.com" and not owner.has_usable_password()
+    assert owner.email == "marta@example.com" and owner.check_password("inicial123")
     assert business.memberships.get(user=owner).role == "owner"
     lead.refresh_from_db()
     assert lead.status == "cliente"
-    url = r.context["created"]["url"]
-    assert "/cuenta/recuperar/" in url and url in mail.outbox[-1].body
-    # The link lets the owner set a password
-    path = url.replace("https://testserver.example", "")
-    client.logout()
-    r = client.get(path, follow=True)
-    assert "Nueva contraseña" in r.content.decode()
+    assert "inicial123" in r.content.decode()
+    # A "choose your password" email is also sent (works once SMTP is configured)
+    assert "/cuenta/recuperar/" in mail.outbox[-1].body
 
 
 def test_platform_toggle_business(client, business):

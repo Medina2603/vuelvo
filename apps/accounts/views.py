@@ -61,9 +61,29 @@ class PasswordResetView(auth_views.PasswordResetView):
         return {"APP_NAME": settings.APP_NAME}
 
 
+class PasswordChangeView(auth_views.PasswordChangeView):
+    template_name = "accounts/password_change.html"
+    success_url = reverse_lazy("dashboard:home")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        user = self.request.user
+        if user.must_change_password:
+            user.must_change_password = False
+            user.save(update_fields=["must_change_password"])
+        messages.success(self.request, "Listo, cambiaste tu contraseña.")
+        return response
+
+
 class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
     template_name = "accounts/password_reset_confirm.html"
     success_url = reverse_lazy("accounts:password_reset_complete")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        form.user.must_change_password = False
+        form.user.save(update_fields=["must_change_password"])
+        return response
 
 
 def accept_invite_view(request, token):

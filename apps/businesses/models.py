@@ -59,6 +59,10 @@ class Business(TimeStampedModel):
     consent_text = models.TextField("texto de autorización de datos", blank=True)
     privacy_text = models.TextField("política de privacidad", blank=True)
     is_active = models.BooleanField(default=True)
+    # Billing (managed by the platform owner in /plataforma/)
+    monthly_price = models.PositiveIntegerField("mensualidad (COP)", default=0)
+    paid_until = models.DateField("pagado hasta", null=True, blank=True)
+    billing_notes = models.CharField("notas de cobro", max_length=200, blank=True)
 
     class Meta:
         ordering = ["name"]
@@ -77,6 +81,33 @@ class Business(TimeStampedModel):
     @property
     def instagram_handle(self):
         return self.instagram.lstrip("@").strip()
+
+    @property
+    def billing_status(self) -> str:
+        """'al_dia', 'por_vencer' (≤5 days), 'vencido' or 'sin_pago'."""
+        from datetime import timedelta
+
+        if not self.paid_until:
+            return "sin_pago"
+        today = timezone.localdate()
+        if self.paid_until < today:
+            return "vencido"
+        if self.paid_until - today <= timedelta(days=5):
+            return "por_vencer"
+        return "al_dia"
+
+
+class Payment(TimeStampedModel):
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="payments")
+    amount = models.PositiveIntegerField("valor (COP)")
+    period_end = models.DateField("cubre hasta")
+    note = models.CharField("nota", max_length=200, blank=True)
+    registered_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
 
 
 class Membership(TimeStampedModel):
