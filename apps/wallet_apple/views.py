@@ -36,6 +36,27 @@ def _pkpass_response(member) -> HttpResponse:
 
 
 @require_GET
+def walletwallet_install(request, serial):
+    """'Add to Apple Wallet' when passes are signed by WalletWallet: create it, go to its page."""
+    if not settings.WALLETWALLET_ENABLED:
+        raise Http404
+    member = get_object_or_404(
+        Member.objects.select_related("program", "business"), serial_number=serial, is_active=True
+    )
+    if not check_card_token(member, request.GET.get("t", "")):
+        raise Http404
+    from django.shortcuts import redirect, render
+
+    from .walletwallet import ensure_pass
+
+    try:
+        return redirect(ensure_pass(member))
+    except Exception:  # WalletWalletError or network error
+        logger.exception("WalletWallet install failed for %s", member.pk)
+        return render(request, "errors/500.html", status=502)
+
+
+@require_GET
 def download(request, serial):
     """'Add to Apple Wallet' button target. Protected by the signed card token."""
     _require_enabled()

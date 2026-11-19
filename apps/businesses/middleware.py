@@ -8,10 +8,8 @@ def _resolve(request):
     user = getattr(request, "user", None)
     if not user or not user.is_authenticated:
         return None, None
-    memberships = (
-        user.memberships.select_related("business")
-        .filter(business__is_active=True)
-        .order_by("created_at")
+    memberships = user.memberships.select_related("business").order_by(
+        "-business__is_active", "created_at"
     )
     wanted = request.session.get(SESSION_KEY)
     membership = None

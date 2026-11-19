@@ -6,9 +6,29 @@ from .models import User
 
 
 class RegisterForm(forms.Form):
+    signup_code = forms.CharField(
+        label="Código de acceso",
+        max_length=60,
+        required=False,
+        help_text="Te lo damos al contratar SelloClub.",
+    )
     first_name = forms.CharField(label="Tu nombre", max_length=60)
     email = forms.EmailField(label="Correo")
     password = forms.CharField(label="Contraseña", widget=forms.PasswordInput, min_length=8)
+
+    def __init__(self, *args, require_code=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.require_code = require_code
+        if not require_code:
+            del self.fields["signup_code"]
+
+    def clean_signup_code(self):
+        from django.conf import settings
+
+        code = self.cleaned_data.get("signup_code", "").strip()
+        if self.require_code and code != settings.SIGNUP_CODE:
+            raise forms.ValidationError("Código de acceso incorrecto.")
+        return code
 
     def clean_email(self):
         email = self.cleaned_data["email"].lower().strip()

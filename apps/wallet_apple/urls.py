@@ -6,6 +6,7 @@ app_name = "wallet_apple"
 
 urlpatterns = [
     path("pass/<uuid:serial>/", views.download, name="download"),
+    path("instalar/<uuid:serial>/", views.walletwallet_install, name="walletwallet_install"),
     path(
         "v1/devices/<str:device_id>/registrations/<str:pass_type_id>/<str:serial>",
         views.registration,

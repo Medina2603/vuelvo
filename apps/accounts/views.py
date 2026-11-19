@@ -20,7 +20,11 @@ def register(request):
     invite_token = request.GET.get("invitacion") or request.POST.get("invitacion")
     invite = StaffInvite.objects.filter(token=invite_token).first() if invite_token else None
     initial = {"email": invite.email} if invite else {}
-    form = RegisterForm(request.POST or None, initial=initial)
+    from django.conf import settings
+
+    # Staff invited by a business never need the code; new businesses do when SIGNUP_CODE is set.
+    require_code = bool(settings.SIGNUP_CODE) and invite is None
+    form = RegisterForm(request.POST or None, initial=initial, require_code=require_code)
     if request.method == "POST" and form.is_valid():
         user = form.save()
         login(request, user, backend="django.contrib.auth.backends.ModelBackend")

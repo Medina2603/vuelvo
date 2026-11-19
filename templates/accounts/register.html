@@ -7,6 +7,7 @@
   {% csrf_token %}
   {% if invite %}<input type="hidden" name="invitacion" value="{{ invite.token }}">{% endif %}
   {% if form.non_field_errors %}<div class="rounded-2xl bg-berry/10 p-3 text-sm text-berry">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% if form.signup_code %}{% field form.signup_code autocomplete="off" %}{% endif %}
   {% field form.first_name autocomplete="given-name" %}
   {% field form.email autocomplete="email" %}
   {% field form.password autocomplete="new-password" %}

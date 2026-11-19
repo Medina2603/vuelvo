@@ -21,7 +21,7 @@ class HasBusiness(BasePermission):
     message = "No perteneces a ningún negocio."
 
     def has_permission(self, request, view):
-        return bool(request.business)
+        return bool(request.business) and request.business.is_active
 
 
 def parse_code(raw: str) -> str:

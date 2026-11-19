@@ -189,6 +189,17 @@ APPLE_WALLET_ENABLED = all(
 )
 APPLE_APNS_URL = "https://api.push.apple.com"
 
+# Apple Wallet through WalletWallet (signs passes with its own certificate: no Apple Developer
+# account). The free plan is for personal/non-commercial use and has no custom colors or logos;
+# set WALLETWALLET_PRO=True on a paid plan to send colors, logo and the stamp image.
+WALLETWALLET_API_KEY = env("WALLETWALLET_API_KEY", default="")
+WALLETWALLET_API = env("WALLETWALLET_API", default="https://api.walletwallet.dev")
+WALLETWALLET_PRO = env.bool("WALLETWALLET_PRO", default=False)
+WALLETWALLET_ENABLED = bool(WALLETWALLET_API_KEY) and not APPLE_WALLET_ENABLED
+
+# Optional: require this code to create an account, so only clients you sell to can sign up.
+SIGNUP_CODE = env("SIGNUP_CODE", default="")
+
 # Google Wallet
 GOOGLE_WALLET_ISSUER_ID = env("GOOGLE_WALLET_ISSUER_ID", default="")
 GOOGLE_WALLET_SA_JSON = _read_secret("GOOGLE_WALLET_SA_JSON_PATH", "GOOGLE_WALLET_SA_JSON_B64")

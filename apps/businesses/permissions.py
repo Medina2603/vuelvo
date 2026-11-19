@@ -11,6 +11,12 @@ def _has_business(request):
     return bool(request.business)
 
 
+def _suspended(request):
+    from django.shortcuts import render
+
+    return render(request, "businesses/suspended.html", status=403)
+
+
 def business_required(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
@@ -20,6 +26,8 @@ def business_required(view):
             return redirect_to_login(request.get_full_path())
         if not _has_business(request):
             return redirect("businesses:onboarding")
+        if not request.business.is_active:
+            return _suspended(request)
         return view(request, *args, **kwargs)
 
     return wrapper
@@ -42,6 +50,8 @@ class BusinessRequiredMixin(AccessMixin):
             return self.handle_no_permission()
         if not _has_business(request):
             return redirect("businesses:onboarding")
+        if not request.business.is_active:
+            return _suspended(request)
         return super().dispatch(request, *args, **kwargs)
 
 

@@ -23,6 +23,13 @@ def update_member_passes(member_id: str, notify_reward: bool = False):
             push_apple_updates(member_id)
         except Exception:
             logger.exception("Apple push failed for %s", member_id)
+    if settings.WALLETWALLET_ENABLED and member.walletwallet_serial:
+        from apps.wallet_apple.walletwallet import update_pass
+
+        try:
+            update_pass(member)
+        except Exception:
+            logger.exception("WalletWallet update failed for %s", member_id)
     if settings.GOOGLE_WALLET_ENABLED:
         from apps.wallet_google.services import sync_member_object
 

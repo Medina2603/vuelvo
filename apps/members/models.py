@@ -41,6 +41,8 @@ class Member(TimeStampedModel):
     last_visit_at = models.DateTimeField(null=True, blank=True)
     pass_updated_at = models.DateTimeField(auto_now_add=True)
     google_object_id = models.CharField(max_length=200, blank=True)
+    walletwallet_serial = models.CharField(max_length=64, blank=True)
+    walletwallet_url = models.URLField(blank=True)
     is_active = models.BooleanField(default=True)
 
     class Meta:

@@ -112,6 +112,18 @@ Todas están en `.env.example`. Las más importantes:
 
 Apple exige HTTPS en `SITE_URL` para registrar los dispositivos y recibir actualizaciones push.
 
+### Apple Wallet sin cuenta de Apple (WalletWallet)
+Si no tienes certificado de Apple, el botón "Agregar a Apple Wallet" puede usar
+[WalletWallet](https://www.walletwallet.dev), que firma la tarjeta con su propio certificado y empuja las
+actualizaciones al iPhone.
+1. Crea una cuenta en walletwallet.dev y copia tu API key (`ww_live_...`) → `WALLETWALLET_API_KEY`.
+2. **Plan gratis:** 1.000 creaciones o actualizaciones al mes. Según sus términos es **solo para uso personal,
+   no comercial**. No permite colores ni logo propios: la app elige el color de su paleta más parecido al
+   del programa.
+3. **Plan Pro (USD 39/mes):** uso comercial, tu color, tu logo y la imagen de sellos. Pon
+   `WALLETWALLET_PRO=True`.
+4. Si más adelante configuras tu propio certificado (`APPLE_*`), la app lo usa en lugar de WalletWallet.
+
 ### Google Wallet
 1. [Google Pay & Wallet Console](https://pay.google.com/business/console) → Google Wallet API → copia el
    **Issuer ID** → `GOOGLE_WALLET_ISSUER_ID`.
@@ -216,7 +228,22 @@ Render Starter (USD 7/mes) quita el reposo y los límites.
 
 ---
 
-## 7. Estructura
+## 7. Vender a varios negocios con una sola instalación
+
+SelloClub es multi-negocio: **un solo deploy sirve para todos tus clientes**. No hay que crear un servidor
+por cliente.
+- Cada negocio crea su cuenta en `/cuenta/registro/` y obtiene su panel, su tarjeta, su póster y su página
+  `/u/<nombre-del-negocio>/`. Los datos de un negocio nunca se mezclan con los de otro.
+- **Controlar quién entra:** define `SIGNUP_CODE`. Solo quien tenga el código puede crear un negocio; se
+  lo das al cliente cuando te paga. El personal que invita cada negocio no lo necesita.
+- **Crear tú la cuenta del cliente:** también puedes registrarlo tú y luego invitar al dueño desde
+  "Equipo" con rol *Dueño*.
+- **Clientes que no pagan:** en `/admin/` → Negocios, desmarca "activo" o usa la acción "Suspender". El
+  panel muestra "pausado", el escáner deja de funcionar y la página de inscripción se oculta. Los datos se
+  conservan; al reactivarlo sigue todo igual.
+- Un mismo dueño puede tener varios negocios y cambiar entre ellos desde el menú superior.
+
+## 8. Estructura
 
 ```
 apps/

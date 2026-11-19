@@ -17,3 +17,6 @@ STORAGES = {
 # Wallet integrations are disabled by default in tests; tests enable them explicitly.
 APPLE_WALLET_ENABLED = False
 GOOGLE_WALLET_ENABLED = False
+WALLETWALLET_ENABLED = False
+WALLETWALLET_API_KEY = ""
+SIGNUP_CODE = ""

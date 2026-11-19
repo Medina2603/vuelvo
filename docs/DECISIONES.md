@@ -63,3 +63,10 @@ Decisiones que no estaban en la spec, o que se apartan de ella, con su motivo.
 21. **Una tarjeta por persona y negocio**: la inscripción deduplica por correo dentro del programa. Apple
     usa el `serialNumber` y Google el `objectId` del miembro, así que volver a agregarla reemplaza la misma
     tarjeta en el Wallet en vez de duplicarla.
+22. **Apple Wallet vía WalletWallet** cuando no hay certificado propio (pedido del dueño para uso personal).
+    El botón crea la tarjeta una sola vez (se guarda `walletwallet_serial`) y redirige a su página de
+    instalación. Cada cambio de sellos hace `PUT` y el campo `notification` lleva el mensaje para la pantalla
+    de bloqueo. En el plan gratis se manda el `colorPreset` más parecido al color del programa. Si se
+    configura el certificado propio (`APPLE_*`), tiene prioridad.
+23. **Venta a varios negocios en un solo deploy**: registro con `SIGNUP_CODE` opcional y suspensión por
+    `Business.is_active` (pantalla "pausado", API bloqueada e inscripción oculta) desde el admin.
