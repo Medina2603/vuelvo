@@ -1,0 +1,16 @@
+{% extends "auth_base.html" %}{% load ui %}
+{% block title %}Crea tu club · SelloClub{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold">{% if invite %}Únete a {{ invite.business.name }}{% else %}Crea tu club gratis{% endif %}</h1>
+<p class="mt-2 text-ink-soft">{% if invite %}Crea tu cuenta para entrar al equipo.{% else %}En 10 minutos tus clientes tendrán tu tarjeta de sellos en el celular.{% endif %}</p>
+<form method="post" class="mt-6 space-y-4" novalidate>
+  {% csrf_token %}
+  {% if invite %}<input type="hidden" name="invitacion" value="{{ invite.token }}">{% endif %}
+  {% if form.non_field_errors %}<div class="rounded-2xl bg-berry/10 p-3 text-sm text-berry">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% field form.first_name autocomplete="given-name" %}
+  {% field form.email autocomplete="email" %}
+  {% field form.password autocomplete="new-password" %}
+  <button class="btn-primary btn-lg w-full">Crear mi cuenta</button>
+</form>
+{% endblock %}
+{% block below %}¿Ya tienes cuenta? <a class="font-semibold text-brand" href="{% url 'accounts:login' %}">Ingresa</a>{% endblock %}

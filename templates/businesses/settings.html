@@ -1,0 +1,24 @@
+{% extends "app_base.html" %}{% load ui %}
+{% block title %}Datos del negocio · SelloClub{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold" data-animate>Datos del negocio</h1>
+<p class="mt-1 text-ink-soft" data-animate>Aparecen en la tarjeta, el póster y la página de inscripción.</p>
+<form method="post" enctype="multipart/form-data" class="mt-6 grid gap-6 lg:grid-cols-2">{% csrf_token %}
+  <div class="card space-y-4" data-animate>
+    <h2 class="text-xl font-bold">General</h2>
+    {% field form.name %}{% field form.category %}
+    {% if form.instance.logo %}<img src="{{ form.instance.logo.url }}" alt="Logo actual" class="h-16 rounded-xl bg-sand object-contain p-2">{% endif %}
+    {% field form.logo %}
+    {% field form.timezone %}
+  </div>
+  <div class="card space-y-4" data-animate>
+    <h2 class="text-xl font-bold">Contacto</h2>
+    {% field form.address %}{% field form.city %}{% field form.phone %}{% field form.instagram placeholder="@tunegocio" %}
+  </div>
+  <div class="card space-y-4 lg:col-span-2" data-animate>
+    <h2 class="text-xl font-bold">Privacidad (Ley 1581 de 2012)</h2>
+    {% field form.consent_text %}{% field form.privacy_text %}
+  </div>
+  <div class="lg:col-span-2"><button class="btn-primary btn-lg">Guardar cambios</button></div>
+</form>
+{% endblock %}

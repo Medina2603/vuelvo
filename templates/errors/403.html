@@ -1,0 +1,5 @@
+{% extends "errors/_layout.html" %}
+{% block title %}Sin acceso · SelloClub{% endblock %}
+{% block emoji %}🔒{% endblock %}{% block code %}403{% endblock %}
+{% block heading %}No tienes acceso{% endblock %}
+{% block text %}{{ message|default:"Esta sección no está disponible para tu cuenta." }}{% endblock %}

@@ -1,0 +1,122 @@
+from datetime import timedelta
+
+from django.conf import settings
+from django.db import models
+from django.utils import timezone
+
+from apps.core.codes import random_token
+from apps.core.models import TimeStampedModel
+
+CATEGORY_CHOICES = [
+    ("cafe", "Cafetería"),
+    ("bakery", "Panadería"),
+    ("restaurant", "Restaurante"),
+    ("fastfood", "Comida rápida"),
+    ("icecream", "Heladería"),
+    ("barber", "Barbería / peluquería"),
+    ("beauty", "Uñas / belleza"),
+    ("carwash", "Lavadero de carros"),
+    ("gym", "Gimnasio / estudio"),
+    ("store", "Tienda / minimercado"),
+    ("other", "Otro"),
+]
+
+TIMEZONE_CHOICES = [
+    ("America/Bogota", "Colombia (Bogotá)"),
+    ("America/Mexico_City", "México (Ciudad de México)"),
+    ("America/Lima", "Perú (Lima)"),
+    ("America/Guayaquil", "Ecuador (Guayaquil)"),
+    ("America/Caracas", "Venezuela (Caracas)"),
+    ("America/Santiago", "Chile (Santiago)"),
+    ("America/Argentina/Buenos_Aires", "Argentina (Buenos Aires)"),
+    ("America/Panama", "Panamá"),
+    ("America/New_York", "EE. UU. (Nueva York)"),
+    ("Europe/Madrid", "España (Madrid)"),
+]
+
+DEFAULT_CONSENT_TEXT = (
+    "Autorizo a {negocio} a tratar mis datos personales (nombre, correo y celular) para "
+    "administrar mi tarjeta de lealtad, conforme a la Ley 1581 de 2012 y su política de "
+    "tratamiento de datos."
+)
+
+
+class Business(TimeStampedModel):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="owned_businesses"
+    )
+    name = models.CharField("nombre del negocio", max_length=80)
+    slug = models.SlugField(unique=True, max_length=60)
+    category = models.CharField("tipo de local", max_length=20, choices=CATEGORY_CHOICES)
+    logo = models.ImageField("logo", upload_to="logos/", blank=True)
+    address = models.CharField("dirección", max_length=160, blank=True)
+    city = models.CharField("ciudad", max_length=80, blank=True)
+    phone = models.CharField("teléfono", max_length=30, blank=True)
+    instagram = models.CharField("Instagram", max_length=60, blank=True)
+    timezone = models.CharField(
+        "zona horaria", max_length=40, choices=TIMEZONE_CHOICES, default="America/Bogota"
+    )
+    consent_text = models.TextField("texto de autorización de datos", blank=True)
+    privacy_text = models.TextField("política de privacidad", blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def consent_text_rendered(self):
+        return (self.consent_text or DEFAULT_CONSENT_TEXT).replace("{negocio}", self.name)
+
+    @property
+    def instagram_handle(self):
+        return self.instagram.lstrip("@").strip()
+
+
+class Membership(TimeStampedModel):
+    OWNER = "owner"
+    STAFF = "staff"
+    ROLE_CHOICES = [(OWNER, "Dueño"), (STAFF, "Personal")]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="memberships"
+    )
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="memberships")
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default=STAFF)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "business"], name="unique_membership")
+        ]
+
+    def __str__(self):
+        return f"{self.user} @ {self.business} ({self.role})"
+
+    @property
+    def is_owner(self):
+        return self.role == self.OWNER
+
+
+def _invite_expiry():
+    return timezone.now() + timedelta(days=7)
+
+
+class StaffInvite(TimeStampedModel):
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="invites")
+    email = models.EmailField("correo")
+    token = models.CharField(max_length=64, unique=True, default=random_token)
+    role = models.CharField(max_length=10, choices=Membership.ROLE_CHOICES, default="staff")
+    invited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
+    )
+    expires_at = models.DateTimeField(default=_invite_expiry)
+    accepted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    @property
+    def is_valid(self):
+        return self.accepted_at is None and self.expires_at > timezone.now()

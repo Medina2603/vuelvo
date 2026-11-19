@@ -1,0 +1,17 @@
+{% extends "auth_base.html" %}
+{% block title %}Invitación · SelloClub{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold">Te invitaron a {{ invite.business.name }}</h1>
+{% if not invite.is_valid %}
+  <p class="mt-2 text-ink-soft">Esta invitación venció o ya fue usada. Pide una nueva al dueño del negocio.</p>
+{% elif user.is_authenticated %}
+  <p class="mt-2 text-ink-soft">Entrarás como <strong>{{ invite.get_role_display|lower }}</strong> con la cuenta {{ user.email }}.</p>
+  <form method="post" class="mt-6">{% csrf_token %}<button class="btn-primary btn-lg w-full">Aceptar invitación</button></form>
+{% else %}
+  <p class="mt-2 text-ink-soft">Para aceptar, ingresa o crea una cuenta con el correo <strong>{{ invite.email }}</strong>.</p>
+  <div class="mt-6 grid gap-3">
+    <a class="btn-primary btn-lg" href="{% url 'accounts:register' %}?invitacion={{ invite.token }}">Crear cuenta</a>
+    <a class="btn-ghost btn-lg" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Ya tengo cuenta</a>
+  </div>
+{% endif %}
+{% endblock %}

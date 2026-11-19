@@ -1,0 +1,11 @@
+<div class="{% if is_check %}flex items-start gap-3{% endif %}">
+  {% if is_check %}
+    <div class="pt-0.5">{{ widget }}</div>
+    <label for="{{ f.id_for_label }}" class="text-sm text-ink">{{ f.label }}{% if f.help_text %}<span class="help block">{{ f.help_text|safe }}</span>{% endif %}</label>
+  {% else %}
+    <label for="{{ f.id_for_label }}" class="label">{{ f.label }}</label>
+    {{ widget }}
+    {% if f.help_text %}<p class="help">{{ f.help_text|safe }}</p>{% endif %}
+  {% endif %}
+  {% if f.errors %}<ul class="errorlist">{% for e in f.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+</div>

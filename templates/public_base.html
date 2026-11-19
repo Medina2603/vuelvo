@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+  {% include "partials/logo.html" %}
+  <nav class="flex items-center gap-2">
+    {% if user.is_authenticated %}
+      <a href="{% url 'dashboard:home' %}" class="btn-dark">Ir a mi panel</a>
+    {% else %}
+      <a href="{% url 'accounts:login' %}" class="btn-ghost hidden sm:inline-flex">Ingresar</a>
+      <a href="{% url 'accounts:register' %}" class="btn-primary">Crea tu club gratis</a>
+    {% endif %}
+  </nav>
+</header>
+<main>{% block content %}{% endblock %}</main>
+<footer class="mt-24 border-t border-sand-dark/60">
+  <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-ink-soft sm:flex-row sm:justify-between sm:px-6">
+    <p>© {% now "Y" %} SelloClub · Hecho con cariño en Colombia</p>
+    <p>Tarjetas de lealtad para Apple Wallet, Google Wallet y la web.</p>
+  </div>
+</footer>
+{% endblock %}

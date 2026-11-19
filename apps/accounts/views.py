@@ -1,0 +1,67 @@
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth import views as auth_views
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse_lazy
+from django.utils.decorators import method_decorator
+from django_ratelimit.decorators import ratelimit
+
+from apps.businesses.middleware import SESSION_KEY
+from apps.businesses.models import StaffInvite
+from apps.businesses.services import InviteError, accept_invite
+
+from .forms import LoginForm, RegisterForm
+
+
+@ratelimit(key="ip", rate="20/h", method="POST", block=True)
+def register(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard:home")
+    invite_token = request.GET.get("invitacion") or request.POST.get("invitacion")
+    invite = StaffInvite.objects.filter(token=invite_token).first() if invite_token else None
+    initial = {"email": invite.email} if invite else {}
+    form = RegisterForm(request.POST or None, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        if invite:
+            return redirect("accounts:accept_invite", token=invite.token)
+        messages.success(request, f"¡Bienvenido, {user.display_name}! Creemos tu club.")
+        return redirect("businesses:onboarding")
+    return render(request, "accounts/register.html", {"form": form, "invite": invite})
+
+
+@method_decorator(ratelimit(key="ip", rate="30/h", method="POST", block=True), name="post")
+class LoginView(auth_views.LoginView):
+    template_name = "accounts/login.html"
+    authentication_form = LoginForm
+    redirect_authenticated_user = True
+
+
+class PasswordResetView(auth_views.PasswordResetView):
+    template_name = "accounts/password_reset.html"
+    email_template_name = "emails/password_reset.txt"
+    html_email_template_name = "emails/password_reset.html"
+    subject_template_name = "emails/password_reset_subject.txt"
+    success_url = reverse_lazy("accounts:password_reset_done")
+
+
+class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
+    template_name = "accounts/password_reset_confirm.html"
+    success_url = reverse_lazy("accounts:password_reset_complete")
+
+
+def accept_invite_view(request, token):
+    invite = get_object_or_404(StaffInvite, token=token)
+    if not request.user.is_authenticated:
+        return render(request, "accounts/invite.html", {"invite": invite})
+    if request.method == "POST":
+        try:
+            membership = accept_invite(invite, request.user)
+        except InviteError as exc:
+            messages.error(request, str(exc))
+            return redirect("dashboard:home")
+        request.session[SESSION_KEY] = str(membership.business_id)
+        messages.success(request, f"Ya haces parte del equipo de {invite.business.name}.")
+        return redirect("dashboard:home")
+    return render(request, "accounts/invite.html", {"invite": invite})

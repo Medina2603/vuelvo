@@ -1,0 +1,19 @@
+from django.db import transaction
+from django.db.models import F
+
+from apps.stamps.services import refresh_program_passes
+
+
+@transaction.atomic
+def save_program(form, business):
+    """Persist the editor form, bump design_version and queue an update of every pass."""
+    program = form.save(commit=False)
+    program.design_version = F("design_version") + 1
+    program.save()
+    program.refresh_from_db()
+    logo = form.cleaned_data.get("logo")
+    if logo:
+        business.logo = logo
+        business.save(update_fields=["logo", "updated_at"])
+    refresh_program_passes(program)
+    return program

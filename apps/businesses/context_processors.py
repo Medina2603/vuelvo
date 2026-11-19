@@ -1,0 +1,17 @@
+from django.conf import settings
+
+
+def business(request):
+    ctx = {
+        "APP_NAME": settings.APP_NAME,
+        "APPLE_WALLET_ENABLED": settings.APPLE_WALLET_ENABLED,
+        "GOOGLE_WALLET_ENABLED": settings.GOOGLE_WALLET_ENABLED,
+    }
+    user = getattr(request, "user", None)
+    if user is not None and user.is_authenticated and hasattr(request, "business"):
+        biz = request.business if request.business else None
+        ctx["current_business"] = biz
+        ctx["current_membership"] = request.membership if biz else None
+        ctx["is_owner"] = bool(biz and request.membership.is_owner)
+        ctx["user_businesses"] = [m.business for m in user.memberships.select_related("business")]
+    return ctx

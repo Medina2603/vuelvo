@@ -1,0 +1,104 @@
+{% extends "public_base.html" %}
+{% block title %}SelloClub · Tu club de clientes, en el celular de tus clientes{% endblock %}
+{% block content %}
+<!-- Hero -->
+<section class="relative overflow-hidden">
+  <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-8 sm:px-6 lg:grid-cols-2 lg:pt-16">
+    <div>
+      <p class="chip bg-brand-soft text-brand-dark" data-animate>Para cafeterías, panaderías, barberías y más</p>
+      <h1 class="mt-4 text-5xl font-extrabold leading-[1.02] sm:text-6xl" data-animate>Tu club de clientes, <span class="text-brand">en el celular</span> de tus clientes.</h1>
+      <p class="mt-5 max-w-lg text-lg text-ink-soft" data-animate>Tarjetas de sellos digitales que nunca se pierden: viven en Apple Wallet, Google Wallet o en la web. Sin apps, sin plástico, sin complicaciones.</p>
+      <div class="mt-8 flex flex-wrap gap-3" data-animate>
+        <a href="{% url 'accounts:register' %}" class="btn-primary btn-lg">Crea tu club gratis</a>
+        <a href="#como-funciona" class="btn-ghost btn-lg">¿Cómo funciona?</a>
+      </div>
+      <p class="mt-4 text-sm text-ink-soft" data-animate>Listo en 10 minutos · Sin tarjeta de crédito</p>
+    </div>
+    <!-- Animated demo card -->
+    <div class="relative mx-auto w-full max-w-sm" x-data="demoCard()" x-init="run()">
+      <div class="absolute -inset-6 -z-10 rounded-full bg-honey/30 blur-3xl"></div>
+      <div class="float-y rounded-[30px] bg-[#C8792B] p-6 text-white shadow-lift">
+        <div class="flex items-center gap-3">
+          <span class="grid h-11 w-11 place-items-center rounded-full bg-white text-2xl">🥐</span>
+          <div><p class="font-display text-xl font-bold leading-tight">Club Panadería Sol</p><p class="text-xs font-semibold text-white/75">Panadería Sol</p></div>
+          <div class="ml-auto text-right"><p class="text-[10px] font-bold uppercase tracking-wider text-white/75">Sellos</p><p class="font-display text-2xl font-extrabold" x-text="n + '/8'">5/8</p></div>
+        </div>
+        <div class="mt-5 grid grid-cols-4 gap-2.5">
+          <template x-for="i in 8" :key="i">
+            <div class="grid aspect-square place-items-center rounded-full text-xl transition-colors duration-300" :class="i <= n ? 'bg-white' : 'ring-2 ring-white/60'" :data-demo="i">
+              <span x-text="i === 8 ? '🎁' : (i <= n ? '🍞' : '')"></span>
+            </div>
+          </template>
+        </div>
+        <div class="mt-5 rounded-2xl bg-white/15 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-white/75">Recompensa</p><p class="font-semibold">Un pan dulce gratis</p></div>
+      </div>
+      <div class="absolute -bottom-5 -left-4 rounded-2xl bg-white px-4 py-3 text-sm font-semibold shadow-lift" x-show="toast" x-transition>🔔 Te falta <span x-text="8 - n"></span> para tu premio</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 steps -->
+<section id="como-funciona" class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+  <h2 class="text-center text-4xl font-bold" data-animate>Cuatro pasos y listo</h2>
+  <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="card" data-animate><p class="font-display text-4xl font-extrabold text-brand">1</p><h3 class="mt-2 text-xl font-bold">Créala</h3><p class="mt-1 text-ink-soft">Tu logo, tus colores, el ícono del sello, la meta y la recompensa.</p></div>
+    <div class="card" data-animate><p class="font-display text-4xl font-extrabold text-brand">2</p><h3 class="mt-2 text-xl font-bold">Publícala</h3><p class="mt-1 text-ink-soft">Descarga un póster con QR para el mostrador o comparte el enlace.</p></div>
+    <div class="card" data-animate><p class="font-display text-4xl font-extrabold text-brand">3</p><h3 class="mt-2 text-xl font-bold">Tus clientes</h3><p class="mt-1 text-ink-soft">Escanean, escriben nombre y correo, y la tarjeta queda en su celular.</p></div>
+    <div class="card" data-animate><p class="font-display text-4xl font-extrabold text-brand">4</p><h3 class="mt-2 text-xl font-bold">Míralo todo</h3><p class="mt-1 text-ink-soft">Visitas, clientes que regresan, nuevos miembros y horas pico.</p></div>
+  </div>
+</section>
+
+<!-- Examples -->
+<section class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+  <h2 class="text-center text-4xl font-bold" data-animate>Para cualquier tipo de local</h2>
+  <div class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+    {% for ex in examples %}
+    <div class="rounded-3xl p-4 text-white shadow-soft transition hover:-translate-y-1" style="background: {{ ex.color }}" data-animate>
+      <p class="text-3xl">{{ ex.emoji }}</p>
+      <p class="mt-3 font-display text-lg font-bold leading-tight">{{ ex.name }}</p>
+      <p class="mt-1 text-xs text-white/80">{{ ex.goal }} sellos · {{ ex.reward }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Wallets -->
+<section class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+  <div class="card grid items-center gap-8 bg-ink p-8 text-white ring-0 sm:p-12 lg:grid-cols-2" data-animate>
+    <div>
+      <h2 class="text-4xl font-bold">Sin descargar nada</h2>
+      <p class="mt-3 text-white/75">El cliente guarda la tarjeta en Apple Wallet o Google Wallet con un toque, o la abre en el navegador. Cada vez que suma un sello, la tarjeta se actualiza sola y le llega un aviso en la pantalla de bloqueo.</p>
+    </div>
+    <ul class="space-y-3 text-sm">
+      <li class="flex items-center gap-3 rounded-2xl bg-white/10 p-4">📱 <span>Apple Wallet y Google Wallet</span></li>
+      <li class="flex items-center gap-3 rounded-2xl bg-white/10 p-4">🌐 <span>Tarjeta web instalable, funciona en cualquier celular</span></li>
+      <li class="flex items-center gap-3 rounded-2xl bg-white/10 p-4">🔔 <span>Avisos automáticos al ganar el premio</span></li>
+      <li class="flex items-center gap-3 rounded-2xl bg-white/10 p-4">🔒 <span>Datos protegidos (Ley 1581 de 2012)</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
+  <h2 class="text-4xl font-bold" data-animate>¿Listo para que vuelvan?</h2>
+  <p class="mt-3 text-lg text-ink-soft" data-animate>Crea tu club en 10 minutos.</p>
+  <a href="{% url 'accounts:register' %}" class="btn-primary btn-lg mt-8" data-animate>Crea tu club gratis</a>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+function demoCard() {
+  return {
+    n: 5, toast: false,
+    run() {
+      setInterval(() => {
+        this.n = this.n >= 8 ? 1 : this.n + 1;
+        this.$nextTick(() => SC.pop(this.$el.querySelector(`[data-demo="${this.n}"]`)));
+        this.toast = this.n < 8;
+        if (this.n === 8) SC.confetti(["#C8792B", "#FFFFFF", "#F2B544"]);
+        setTimeout(() => this.toast = false, 1800);
+      }, 2400);
+    },
+  };
+}
+</script>
+{% endblock %}

@@ -1,0 +1,6 @@
+<div class="px-5 pb-16 pt-8 text-center" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">
+  {% if business.logo %}<img src="{{ business.logo.url }}" alt="{{ business.name }}" class="mx-auto h-20 w-20 rounded-full bg-white object-contain p-2 shadow-soft" data-animate>{% endif %}
+  <p class="mt-3 text-sm font-semibold" style="color: {{ program.label_color }}" data-animate>{{ business.name }}</p>
+  <h1 class="mt-1 text-3xl font-extrabold leading-tight" data-animate>{{ program.name }}</h1>
+  <p class="mx-auto mt-2 max-w-xs text-base" data-animate>Junta <strong>{{ program.stamps_required }} sellos</strong> y gana: <strong>{{ program.reward_title }}</strong></p>
+</div>

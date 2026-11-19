@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Ya eres parte del club{% endblock %}
+{% block body %}
+<div class="flex min-h-screen items-center justify-center px-4">
+  <div class="card max-w-sm text-center" data-animate>
+    <div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-leaf-soft text-3xl">💌</div>
+    <h1 class="mt-4 text-2xl font-bold">Ya eres parte del club</h1>
+    <p class="mt-2 text-ink-soft">Te reenviamos el enlace de tu tarjeta de <strong>{{ business.name }}</strong> a tu correo. Revisa también la carpeta de spam.</p>
+    <a href="{% url 'members:join' business.slug %}" class="btn-ghost mt-6 w-full">Volver</a>
+  </div>
+</div>
+{% endblock %}

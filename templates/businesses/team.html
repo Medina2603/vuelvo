@@ -1,0 +1,42 @@
+{% extends "app_base.html" %}{% load ui %}
+{% block title %}Equipo · SelloClub{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold" data-animate>Tu equipo</h1>
+<p class="mt-1 text-ink-soft" data-animate>El personal puede escanear tarjetas, sumar sellos y canjear premios. No ve métricas ni configuración.</p>
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <div class="card lg:col-span-2" data-animate>
+    <h2 class="text-xl font-bold">Personas con acceso</h2>
+    <ul class="mt-4 divide-y divide-sand">
+      {% for m in memberships %}
+      <li class="flex items-center gap-3 py-3">
+        <span class="grid h-10 w-10 place-items-center rounded-full bg-sand font-bold uppercase">{{ m.user.display_name|slice:":1" }}</span>
+        <div class="min-w-0 flex-1"><p class="truncate font-semibold">{{ m.user.display_name }}</p><p class="truncate text-sm text-ink-soft">{{ m.user.email }}</p></div>
+        <span class="chip {% if m.is_owner %}bg-brand-soft text-brand-dark{% else %}bg-sand text-ink{% endif %}">{{ m.get_role_display }}</span>
+        {% if m.user_id != current_business.owner_id %}
+        <form method="post" action="{% url 'businesses:remove_access' m.id %}" x-data="{ confirmed: false }" @submit="if (!confirmed) { $event.preventDefault(); confirmed = true; $el.querySelector('button').textContent = '¿Seguro?'; }">{% csrf_token %}
+          <button class="btn-danger px-3 py-1.5 text-xs">Quitar</button>
+        </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% if invites %}
+    <h3 class="mt-6 text-sm font-bold uppercase tracking-wide text-ink-soft">Invitaciones pendientes</h3>
+    <ul class="mt-2 divide-y divide-sand">
+      {% for inv in invites %}
+      <li class="flex items-center gap-3 py-3 text-sm">
+        <span class="flex-1 truncate">{{ inv.email }} · {{ inv.get_role_display }}</span>
+        <span class="text-ink-soft">vence {{ inv.expires_at|date:"j M" }}</span>
+        <form method="post" action="{% url 'businesses:cancel_invite' inv.id %}">{% csrf_token %}<button class="text-berry">Cancelar</button></form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  <form method="post" class="card h-fit space-y-4" data-animate>{% csrf_token %}
+    <h2 class="text-xl font-bold">Invitar</h2>
+    {% field form.email %}{% field form.role %}
+    <button class="btn-primary w-full">Enviar invitación</button>
+  </form>
+</div>
+{% endblock %}

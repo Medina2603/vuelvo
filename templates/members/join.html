@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Únete a {{ program.name }}{% endblock %}
+{% block theme_color %}{{ program.background_color }}{% endblock %}
+{% block body %}
+<div class="mx-auto min-h-screen max-w-md">
+  {% include "members/_join_header.html" %}
+  <div class="-mt-10 px-4 pb-12">
+    <form method="post" class="card space-y-4" novalidate data-animate>
+      {% csrf_token %}
+      <h2 class="text-xl font-bold">Crea tu tarjeta gratis</h2>
+      {% if program.welcome_stamps %}<p class="chip bg-leaf-soft text-leaf">🎉 Te regalamos {{ program.welcome_stamps }} {{ program.welcome_stamps|pluralize_es }} de bienvenida</p>{% endif %}
+      {% field form.name autocomplete="name" placeholder="Ej. Laura Gómez" %}
+      {% field form.email autocomplete="email" inputmode="email" placeholder="tucorreo@ejemplo.com" %}
+      {% field form.phone autocomplete="tel" inputmode="tel" placeholder="300 123 4567" %}
+      <div class="absolute -left-[9999px]" aria-hidden="true"><label>No llenar <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="space-y-3 rounded-2xl bg-sand/60 p-4">
+        <label class="flex items-start gap-3 text-sm">
+          <input type="checkbox" name="consent" class="mt-0.5 h-5 w-5 shrink-0 rounded-md text-brand" {% if form.consent.value %}checked{% endif %} required>
+          <span>{{ business.consent_text_rendered }} <a href="{% url 'members:privacy' business.slug %}" class="font-semibold underline" target="_blank">Ver política</a>.</span>
+        </label>
+        {% if form.consent.errors %}<p class="errorlist">{{ form.consent.errors|join:" " }}</p>{% endif %}
+        {% field form.marketing_opt_in %}
+      </div>
+      <button class="btn-lg btn w-full text-white shadow-soft" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">Obtener mi tarjeta</button>
+      <p class="text-center text-xs text-ink-soft">Sin apps ni contraseñas. La guardas en tu Wallet o en tu navegador.</p>
+    </form>
+  </div>
+</div>
+{% endblock %}

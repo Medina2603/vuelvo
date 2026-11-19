@@ -1,0 +1,62 @@
+{% extends "app_base.html" %}{% load ui humanize %}
+{% block title %}{{ member.name }} · Clientes{% endblock %}
+{% block content %}
+<a href="{% url 'members_app:list' %}" class="text-sm font-semibold text-brand">← Clientes</a>
+<div class="mt-3 grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <div class="card" data-animate>
+      <div class="flex flex-wrap items-start gap-4">
+        <span class="grid h-14 w-14 place-items-center rounded-full bg-brand-soft font-display text-2xl font-bold uppercase text-brand-dark">{{ member.name|slice:":1" }}</span>
+        <div class="min-w-0 flex-1">
+          <h1 class="truncate text-2xl font-bold">{{ member.name }}</h1>
+          <p class="truncate text-sm text-ink-soft">{{ member.email }}{% if member.phone %} · {{ member.phone }}{% endif %}</p>
+          <p class="mt-1 font-mono text-sm tracking-widest">{{ member.short_code }}</p>
+        </div>
+        <div class="text-right"><p class="font-display text-4xl font-extrabold text-brand">{{ member.progress_label }}</p><p class="text-xs text-ink-soft">sellos</p></div>
+      </div>
+      <dl class="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+        <div class="rounded-2xl bg-cream p-3"><dt class="text-ink-soft">Visitas</dt><dd class="font-display text-xl font-bold">{{ member.total_visits }}</dd></div>
+        <div class="rounded-2xl bg-cream p-3"><dt class="text-ink-soft">Premios listos</dt><dd class="font-display text-xl font-bold">{{ member.rewards_available }}</dd></div>
+        <div class="rounded-2xl bg-cream p-3"><dt class="text-ink-soft">Canjeados</dt><dd class="font-display text-xl font-bold">{{ member.rewards_redeemed }}</dd></div>
+        <div class="rounded-2xl bg-cream p-3"><dt class="text-ink-soft">Inscrito</dt><dd class="font-semibold">{{ member.created_at|date:"j M Y" }}</dd></div>
+      </dl>
+      <p class="mt-3 text-xs text-ink-soft">Autorizó datos: {{ member.consent_at|date:"j M Y H:i"|default:"—" }} · Promociones: {{ member.marketing_opt_in|yesno:"sí,no" }} · Origen: {{ member.get_source_display }}</p>
+    </div>
+    <div class="card" data-animate>
+      <h2 class="text-xl font-bold">Historial</h2>
+      <ul class="mt-3 divide-y divide-sand text-sm">
+        {% for e in events %}
+        <li class="flex items-center gap-3 py-2.5">
+          <span class="chip {% if e.kind == 'stamp' or e.kind == 'welcome' %}bg-leaf-soft text-leaf{% elif e.kind == 'redeem' %}bg-honey/30{% elif e.kind == 'expire' %}bg-berry/10 text-berry{% else %}bg-sand{% endif %}">{{ e.get_kind_display }}</span>
+          <span class="font-semibold">{{ e.stamps_delta|stringformat:"+d" }}</span>
+          <span class="min-w-0 flex-1 truncate text-ink-soft">{{ e.note }}{% if e.staff %} · {{ e.staff.display_name }}{% endif %}</span>
+          <span class="shrink-0 text-xs text-ink-soft" title="{{ e.created_at }}">{{ e.created_at|naturaltime }}</span>
+        </li>
+        {% empty %}<li class="py-6 text-center text-ink-soft">Sin movimientos todavía.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="space-y-6">
+    {% if is_owner %}
+    <form method="post" action="{% url 'members_app:adjust' member.id %}" class="card space-y-3" data-animate>{% csrf_token %}
+      <h2 class="text-lg font-bold">Ajuste manual</h2>
+      {% field adjust_form.delta placeholder="Ej. 2 o -1" %}
+      {% field adjust_form.note placeholder="Ej. Sello olvidado el lunes" %}
+      <button class="btn-dark w-full">Guardar ajuste</button>
+      <p class="help">Queda registrado con tu nombre en el historial.</p>
+    </form>
+    {% endif %}
+    <div class="card space-y-3" data-animate>
+      <h2 class="text-lg font-bold">Tarjeta</h2>
+      <a href="{{ member.card_url }}" target="_blank" class="btn-ghost w-full">Ver tarjeta web</a>
+      <form method="post" action="{% url 'members_app:resend' member.id %}">{% csrf_token %}<button class="btn-ghost w-full">Reenviar por correo</button></form>
+      {% if is_owner %}
+      <form method="post" action="{% url 'members_app:delete' member.id %}" x-data="{ sure: false }" @submit="if (!sure) { $event.preventDefault(); sure = true }">{% csrf_token %}
+        <button class="btn-danger w-full" x-text="sure ? 'Confirmar: eliminar datos' : 'Eliminar cliente'">Eliminar cliente</button>
+        <p class="help" x-show="sure" x-cloak>Se anonimizan sus datos y su tarjeta deja de funcionar. No se puede deshacer.</p>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ program.name }} · Mi tarjeta{% endblock %}
+{% block theme_color %}{{ program.background_color }}{% endblock %}
+{% block head %}
+<link rel="manifest" href="{% url 'members:card_manifest' member.serial_number %}?t={{ token }}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="{{ business.name|truncatechars:14 }}">
+<link rel="apple-touch-icon" href="{% url 'members:card_icon' member.serial_number %}?t={{ token }}">
+{% endblock %}
+{% block body %}
+<div class="mx-auto min-h-screen max-w-md px-4 pb-16 pt-6" x-data="{ installTip: false }">
+  <p class="mb-3 text-center text-sm text-ink-soft">Hola, <strong class="text-ink">{{ member.name }}</strong> 👋</p>
+  {% include "members/_card_live.html" %}
+
+  {% if member.is_active %}
+  <div class="mt-6 space-y-3">
+    {% if apple_url %}<a href="{{ apple_url }}" class="flex justify-center" data-wallet="apple">{% include "partials/btn_apple_wallet.html" %}</a>{% endif %}
+    {% if google_url %}<a href="{{ google_url }}" class="flex justify-center" data-wallet="google">{% include "partials/btn_google_wallet.html" %}</a>{% endif %}
+    <button type="button" class="btn-ghost w-full" @click="installTip = !installTip">📲 Guardar en la pantalla de inicio</button>
+    <div x-show="installTip" x-transition x-cloak class="rounded-2xl bg-white p-4 text-sm text-ink-soft ring-1 ring-sand">
+      <p><strong class="text-ink">iPhone:</strong> toca <em>Compartir</em> <span aria-hidden="true">⬆️</span> y luego <em>Agregar a inicio</em>.</p>
+      <p class="mt-2"><strong class="text-ink">Android:</strong> toca el menú <span aria-hidden="true">⋮</span> y luego <em>Instalar app</em> o <em>Agregar a la pantalla principal</em>.</p>
+    </div>
+  </div>
+  <div class="mt-8 rounded-3xl bg-white p-5 text-sm shadow-soft">
+    <h2 class="font-display text-lg font-bold">{{ business.name }}</h2>
+    {% if program.reward_description %}<p class="mt-1 text-ink-soft">{{ program.reward_description }}</p>{% endif %}
+    {% if business.address %}<p class="mt-2">📍 {{ business.address }}{% if business.city %}, {{ business.city }}{% endif %}</p>{% endif %}
+    {% if business.phone %}<p class="mt-1">📞 <a class="underline" href="tel:{{ business.phone }}">{{ business.phone }}</a></p>{% endif %}
+    {% if business.instagram_handle %}<p class="mt-1">📷 <a class="underline" href="https://instagram.com/{{ business.instagram_handle }}" rel="noopener">@{{ business.instagram_handle }}</a></p>{% endif %}
+    {% if program.terms %}<details class="mt-3"><summary class="cursor-pointer font-semibold">Términos y condiciones</summary><p class="mt-2 whitespace-pre-line text-ink-soft">{{ program.terms }}</p></details>{% endif %}
+  </div>
+  {% endif %}
+  <p class="mt-8 text-center text-xs text-ink-soft">Tarjeta creada con <a href="/" class="font-semibold">SelloClub</a></p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register("{% url 'members:sw' %}", { scope: '/c/' }).catch(() => {});
+  function celebrate(root) {
+    const live = document.getElementById('card-live');
+    if (!live) return;
+    const key = 'sc-card-' + live.dataset.serial;
+    let prev = null;
+    try { prev = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+    const now = { c: +live.dataset.current, r: +live.dataset.rewards };
+    try { localStorage.setItem(key, JSON.stringify(now)); } catch (e) {}
+    if (!prev) return;
+    if (now.c > prev.c) {
+      const grid = live.querySelector('[data-stamps]');
+      const filled = +grid.dataset.filled;
+      const added = Math.min(now.c - prev.c, filled);
+      for (let i = filled - added + 1; i <= filled; i++) SC.pop(grid.querySelector('[data-stamp="' + i + '"]'));
+      SC.vibrate([30, 40, 30]);
+    }
+    if (now.r > prev.r) SC.confetti(["{{ program.background_color }}", "{{ program.foreground_color }}", "#F2B544"]);
+  }
+  document.addEventListener('DOMContentLoaded', celebrate);
+  document.addEventListener('htmx:afterSwap', celebrate);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,220 @@
+{% extends "app_base.html" %}{% load ui %}
+{% block title %}Tu tarjeta · SelloClub{% endblock %}
+{% block content %}
+{{ initial_json|json_script:"editor-initial" }}
+{{ svgs|json_script:"stamp-svgs" }}
+{% if onboarding %}<div class="mb-6 max-w-xl">{% include "partials/wizard_steps.html" with step=2 %}</div>{% endif %}
+<div class="flex flex-wrap items-end justify-between gap-3" data-animate>
+  <div>
+    <h1 class="text-3xl font-bold">Diseña tu tarjeta</h1>
+    <p class="mt-1 text-ink-soft">Lo que cambies aquí se ve al instante a la derecha.</p>
+  </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" x-data="cardEditor()" x-init="init()" class="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]">
+  {% csrf_token %}
+  {% if onboarding %}<input type="hidden" name="paso" value="2">{% endif %}
+  <div class="space-y-6">
+    {% if form.non_field_errors %}<div class="rounded-2xl bg-berry/10 p-3 text-sm text-berry">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <section class="card space-y-5" data-animate>
+      <h2 class="text-xl font-bold">Lo básico</h2>
+      {% field form.name x_model="s.name" %}
+      <div>
+        <div class="flex items-baseline justify-between">
+          <label class="label" for="id_stamps_required">Meta de sellos</label>
+          <span class="font-display text-3xl font-extrabold text-brand" x-text="s.stamps_required"></span>
+        </div>
+        <input type="range" min="3" max="20" step="1" name="stamps_required" id="id_stamps_required" x-model.number="s.stamps_required" class="w-full accent-[#E2572B]">
+        <div class="flex justify-between text-xs text-ink-soft"><span>3</span><span>20</span></div>
+        {% if form.stamps_required.errors %}<p class="errorlist">{{ form.stamps_required.errors|join:" " }}</p>{% endif %}
+      </div>
+      {% field form.reward_title x_model="s.reward_title" maxlength="40" placeholder="Ej. Una concha gratis" %}
+      {% field form.reward_description x_model="s.reward_description" placeholder="Ej. Válido en cualquier sede, de lunes a viernes" %}
+    </section>
+
+    <section class="card space-y-4" data-animate>
+      <h2 class="text-xl font-bold">Ícono del sello</h2>
+      <div class="grid grid-cols-4 gap-2 sm:grid-cols-8">
+        {% for value, label in icons %}
+        <label class="group cursor-pointer">
+          <input type="radio" name="stamp_icon" value="{{ value }}" x-model="s.stamp_icon" class="peer sr-only">
+          <span class="flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl bg-sand/60 p-2 text-ink-soft ring-1 ring-transparent transition peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-brand group-hover:ring-sand-dark">
+            <span class="h-7 w-7" x-html="svgs['{{ value }}']"></span>
+            <span class="text-[10px] font-semibold">{{ label }}</span>
+          </span>
+        </label>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card space-y-4" data-animate>
+      <h2 class="text-xl font-bold">Colores</h2>
+      <div class="flex flex-wrap gap-2">
+        {% for c in palette %}
+        <button type="button" class="h-10 w-10 rounded-full ring-offset-2 transition hover:scale-110" style="background: {{ c }}" :class="s.background_color.toUpperCase() === '{{ c }}' ? 'ring-2 ring-ink' : ''" @click="setBg('{{ c }}')" aria-label="Color {{ c }}"></button>
+        {% endfor %}
+      </div>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label class="label">Fondo</label>
+          <div class="flex items-center gap-2"><input type="color" :value="s.background_color" @input="setBg($event.target.value)" class="h-11 w-12 cursor-pointer rounded-xl border-0 bg-transparent"><input class="input" name="background_color" x-model="s.background_color" @change="setBg(s.background_color)" maxlength="7"></div>
+        </div>
+        <div>
+          <label class="label">Texto</label>
+          <div class="flex items-center gap-2"><input type="color" x-model="s.foreground_color" @input="auto=false" class="h-11 w-12 cursor-pointer rounded-xl border-0 bg-transparent"><input class="input" name="foreground_color" x-model="s.foreground_color" @input="auto=false" maxlength="7"></div>
+        </div>
+        <div>
+          <label class="label">Etiquetas</label>
+          <div class="flex items-center gap-2"><input type="color" x-model="s.label_color" @input="auto=false" class="h-11 w-12 cursor-pointer rounded-xl border-0 bg-transparent"><input class="input" name="label_color" x-model="s.label_color" @input="auto=false" maxlength="7"></div>
+        </div>
+      </div>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" x-model="auto" @change="auto && setBg(s.background_color)" class="h-5 w-5 rounded-md text-brand"> Calcular texto y etiquetas automáticamente por contraste</label>
+      {% if form.background_color.errors or form.foreground_color.errors or form.label_color.errors %}<p class="errorlist">{{ form.background_color.errors|join:" " }} {{ form.foreground_color.errors|join:" " }} {{ form.label_color.errors|join:" " }}</p>{% endif %}
+      <div>
+        <label class="label" for="id_logo">Logo</label>
+        <input type="file" name="logo" id="id_logo" accept="image/*" @change="previewLogo($event)" class="block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-sand file:px-4 file:py-2 file:font-semibold">
+        <p class="help">PNG con fondo transparente se ve mejor. Máx. 2 MB.</p>
+        {% if form.logo.errors %}<p class="errorlist">{{ form.logo.errors|join:" " }}</p>{% endif %}
+      </div>
+    </section>
+
+    <section class="card" x-data="{ open: {% if form.errors %}true{% else %}false{% endif %} }" data-animate>
+      <button type="button" class="flex w-full items-center justify-between" @click="open = !open">
+        <h2 class="text-xl font-bold">Opciones avanzadas</h2>
+        <svg class="h-5 w-5 transition" :class="open && 'rotate-180'" viewBox="0 0 20 20" fill="currentColor"><path d="M5.5 7.5L10 12l4.5-4.5" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      </button>
+      <div x-show="open" x-transition x-cloak class="mt-5 grid gap-4 sm:grid-cols-2">
+        {% field form.welcome_stamps min="0" max="2" %}
+        {% field form.stamp_cooldown_minutes min="0" %}
+        <div class="sm:col-span-2">{% field form.allow_multiple_stamps %}</div>
+        {% field form.max_stamps_per_visit min="1" max="5" %}
+        {% field form.reward_expiration_days min="1" max="365" %}
+        <div class="sm:col-span-2">{% field form.terms %}</div>
+      </div>
+    </section>
+
+    <div class="sticky bottom-20 z-20 md:bottom-4">
+      <button class="btn-primary btn-lg w-full shadow-lift sm:w-auto">{% if onboarding %}Guardar y seguir: publícala →{% else %}Guardar tarjeta{% endif %}</button>
+    </div>
+  </div>
+
+  <!-- Live preview -->
+  <aside class="lg:sticky lg:top-24 lg:h-fit" data-animate>
+    <div class="mb-3 flex rounded-full bg-sand p-1 text-sm font-semibold">
+      <button type="button" class="flex-1 rounded-full py-2 transition" :class="tab==='apple' ? 'bg-white shadow-soft' : 'text-ink-soft'" @click="tab='apple'">Apple</button>
+      <button type="button" class="flex-1 rounded-full py-2 transition" :class="tab==='google' ? 'bg-white shadow-soft' : 'text-ink-soft'" @click="tab='google'">Google</button>
+      <button type="button" class="flex-1 rounded-full py-2 transition" :class="tab==='web' ? 'bg-white shadow-soft' : 'text-ink-soft'" @click="tab='web'">En línea</button>
+    </div>
+
+    <div class="mb-3 flex items-center gap-3 text-xs text-ink-soft">
+      <span>Simular sellos</span>
+      <input type="range" min="0" :max="s.stamps_required" x-model.number="demo" class="flex-1 accent-[#2A1F1A]">
+      <span class="w-10 text-right font-semibold text-ink" x-text="filled() + '/' + s.stamps_required"></span>
+    </div>
+
+    <!-- Apple Wallet storeCard -->
+    <div x-show="tab==='apple'" x-transition.opacity class="mx-auto w-full max-w-[340px] overflow-hidden rounded-[14px] shadow-lift" :style="`background:${s.background_color};color:${s.foreground_color}`">
+      <div class="flex items-center gap-2 px-3 pt-3">
+        <template x-if="s.logo_url"><img :src="s.logo_url" class="h-7 max-w-[90px] object-contain" alt=""></template>
+        <span class="truncate text-[15px] font-semibold" x-text="s.business_name"></span>
+        <div class="ml-auto text-right leading-tight">
+          <div class="text-[9px] font-semibold uppercase" :style="`color:${s.label_color}`">Sellos</div>
+          <div class="text-lg font-medium" x-text="filled() + '/' + s.stamps_required"></div>
+        </div>
+      </div>
+      <img :src="stripUrl" class="mt-2 block w-full" alt="Cuadrícula de sellos">
+      <div class="grid grid-cols-3 gap-2 px-3 pt-2 text-left leading-tight">
+        <div class="min-w-0"><div class="text-[9px] font-semibold uppercase" :style="`color:${s.label_color}`">Recompensa</div><div class="truncate text-[13px]" x-text="s.reward_title || '—'"></div></div>
+        <div><div class="text-[9px] font-semibold uppercase" :style="`color:${s.label_color}`">Te faltan</div><div class="text-[13px]" x-text="missingLabel()"></div></div>
+        <div class="text-right"><div class="text-[9px] font-semibold uppercase" :style="`color:${s.label_color}`">Miembro</div><div class="text-[13px]">Laura</div></div>
+      </div>
+      <div class="px-3 pt-2 leading-tight"><div class="text-[9px] font-semibold uppercase" :style="`color:${s.label_color}`">Visitas</div><div class="text-[13px]">12</div></div>
+      <div class="flex justify-center pb-4 pt-4"><div class="rounded-lg bg-white p-2 text-center text-[10px] text-black">{% include "partials/fake_qr.html" %}<div class="mt-1 tracking-widest">K7M2QX9PTA</div></div></div>
+    </div>
+
+    <!-- Google Wallet loyalty -->
+    <div x-show="tab==='google'" x-transition.opacity x-cloak class="mx-auto w-full max-w-[340px] overflow-hidden rounded-[24px] shadow-lift" :style="`background:${s.background_color};color:${s.foreground_color}`">
+      <div class="flex items-center gap-3 px-4 pt-4">
+        <div class="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white">
+          <template x-if="s.logo_url"><img :src="s.logo_url" class="h-full w-full object-contain" alt=""></template>
+          <template x-if="!s.logo_url"><span class="font-bold text-ink" x-text="(s.business_name||'S').slice(0,1)"></span></template>
+        </div>
+        <span class="truncate text-sm" x-text="s.business_name"></span>
+      </div>
+      <div class="px-4 pt-3 text-xl font-medium" x-text="s.name"></div>
+      <div class="grid grid-cols-2 gap-2 px-4 pt-3 text-sm">
+        <div><div class="text-[11px] opacity-80">Sellos</div><div class="text-lg" x-text="filled() + '/' + s.stamps_required"></div></div>
+        <div><div class="text-[11px] opacity-80">Premios</div><div class="text-lg" x-text="filled() >= s.stamps_required ? 1 : 0"></div></div>
+      </div>
+      <div class="flex justify-center py-4"><div class="rounded-xl bg-white p-2.5 text-center text-[10px] text-black">{% include "partials/fake_qr.html" %}<div class="mt-1">K7M2QX9PTA</div></div></div>
+      <img :src="stripUrl" class="block w-full" alt="">
+    </div>
+
+    <!-- Web card -->
+    <div x-show="tab==='web'" x-transition.opacity x-cloak class="mx-auto w-full max-w-[340px] rounded-[28px] p-5 shadow-lift" :style="`background:${s.background_color};color:${s.foreground_color}`">
+      <div class="flex items-center gap-3">
+        <template x-if="s.logo_url"><img :src="s.logo_url" class="h-10 w-10 rounded-full bg-white object-contain p-1" alt=""></template>
+        <div class="min-w-0"><div class="truncate font-display text-lg font-bold" x-text="s.name"></div><div class="truncate text-xs" :style="`color:${s.label_color}`" x-text="s.business_name"></div></div>
+      </div>
+      <div class="mt-4 grid gap-2" :style="`grid-template-columns: repeat(${cols()}, minmax(0,1fr))`">
+        <template x-for="i in s.stamps_required" :key="i">
+          <div class="grid aspect-square place-items-center rounded-full transition"
+               :style="i <= filled() ? `background:${s.foreground_color};color:${s.background_color}` : `box-shadow: inset 0 0 0 2px ${s.label_color}; color:${s.label_color}`">
+            <span class="h-1/2 w-1/2" x-html="svgs[i === s.stamps_required ? 'gift' : s.stamp_icon]"></span>
+          </div>
+        </template>
+      </div>
+      <div class="mt-4 rounded-2xl p-3 text-sm" :style="`background: color-mix(in srgb, ${s.foreground_color} 12%, transparent)`">
+        <div class="text-[11px] font-semibold uppercase tracking-wide" :style="`color:${s.label_color}`">Tu premio</div>
+        <div class="font-semibold" x-text="s.reward_title || '—'"></div>
+      </div>
+    </div>
+    <p class="mt-3 text-center text-xs text-ink-soft">Vista aproximada. Cada Wallet ajusta tipografías y márgenes.</p>
+  </aside>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function hexToRgb(h){h=h.replace('#','');return[parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
+function lum(h){return hexToRgb(h).map(c=>{c/=255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4)}).reduce((a,c,i)=>a+c*[0.2126,0.7152,0.0722][i],0)}
+function contrast(a,b){const x=lum(a),y=lum(b);return(Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)}
+function mixHex(a,b,t){const A=hexToRgb(a),B=hexToRgb(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('').toUpperCase()}
+function cardEditor(){
+  const init = JSON.parse(document.getElementById('editor-initial').textContent);
+  init.stamps_required = parseInt(init.stamps_required) || 8;
+  return {
+    s: init,
+    svgs: JSON.parse(document.getElementById('stamp-svgs').textContent),
+    tab: 'apple', auto: true, demo: Math.max(1, Math.round((parseInt(init.stamps_required)||8) * 0.6)),
+    stripUrl: '', _t: null,
+    init(){
+      this.refreshStrip();
+      this.$watch('s.stamps_required', () => { if (this.demo > this.s.stamps_required) this.demo = this.s.stamps_required; this.refreshStrip(); });
+      ['s.stamp_icon','s.background_color','s.foreground_color','demo'].forEach(k => this.$watch(k, () => this.refreshStrip()));
+    },
+    filled(){ return Math.min(this.demo, this.s.stamps_required) },
+    cols(){ const n=this.s.stamps_required; return n<=6 ? n : Math.ceil(n/2) > 6 ? 5 : Math.ceil(n/2) },
+    missingLabel(){ const m=this.s.stamps_required-this.filled(); return m<=0 ? '¡Premio listo!' : (m===1 ? '1 sello' : m+' sellos') },
+    setBg(c){
+      if(!/^#[0-9a-fA-F]{6}$/.test(c)) return;
+      this.s.background_color = c.toUpperCase();
+      if(this.auto){
+        const fg = contrast(c,'#FFFFFF') >= contrast(c,'#1F1A17') ? '#FFFFFF' : '#1F1A17';
+        this.s.foreground_color = fg; this.s.label_color = mixHex(fg, c, 0.25);
+      }
+    },
+    previewLogo(e){ const f=e.target.files[0]; if(f){ this.s.logo_url = URL.createObjectURL(f) } },
+    refreshStrip(){
+      clearTimeout(this._t);
+      this._t = setTimeout(() => {
+        const ok = /^#[0-9a-fA-F]{6}$/;
+        if(!ok.test(this.s.background_color) || !ok.test(this.s.foreground_color)) return;
+        const p = new URLSearchParams({n:this.s.stamps_required, filled:this.filled(), icon:this.s.stamp_icon, bg:this.s.background_color, fg:this.s.foreground_color});
+        this.stripUrl = "{% url 'programs:preview_strip' %}?" + p.toString();
+      }, this.stripUrl ? 400 : 0);
+    },
+  }
+}
+</script>
+{% endblock %}

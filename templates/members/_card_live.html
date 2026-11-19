@@ -1,0 +1,28 @@
+<div id="card-live" hx-get="{% url 'members:card' member.serial_number %}?t={{ token }}" hx-trigger="every 30s, visibilitychange[document.visibilityState === 'visible'] from:document" hx-swap="outerHTML"
+     data-serial="{{ member.serial_number }}" data-current="{{ member.current_stamps }}" data-rewards="{{ member.rewards_available }}" data-active="{{ member.is_active|yesno:'1,0' }}">
+  {% if not member.is_active %}
+    <div class="rounded-3xl bg-white p-6 text-center shadow-soft"><p class="font-display text-2xl font-bold">Esta tarjeta fue eliminada</p><p class="mt-2 text-ink-soft">Tus datos se borraron a tu solicitud.</p></div>
+  {% else %}
+  {% include "members/_card_visual.html" %}
+
+  {% if member.rewards_available %}
+  <div class="mt-4 flex items-center gap-3 rounded-3xl bg-honey p-4 text-ink shadow-soft" data-reward-banner>
+    <span class="text-3xl">🎁</span>
+    <div><p class="font-display text-lg font-bold leading-tight">¡Ganaste {{ program.reward_title|lower }}!</p>
+    <p class="text-sm">Muestra este código en caja para reclamarlo.{% if member.rewards_available > 1 %} Tienes {{ member.rewards_available }} premios.{% endif %}</p></div>
+  </div>
+  {% endif %}
+
+  <div class="mt-4 rounded-3xl bg-white p-5 text-center shadow-soft">
+    <div class="mx-auto w-56 max-w-full [&_svg]:h-auto [&_svg]:w-full">{{ qr|safe }}</div>
+    <p class="mt-2 font-mono text-lg font-bold tracking-[0.25em]">{{ member.short_code }}</p>
+    <p class="text-xs text-ink-soft">Muéstrale este código a quien te atiende</p>
+  </div>
+
+  <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+    <div class="rounded-2xl bg-white p-3 shadow-soft"><p class="font-display text-2xl font-bold">{{ member.total_visits }}</p><p class="text-xs text-ink-soft">visitas</p></div>
+    <div class="rounded-2xl bg-white p-3 shadow-soft"><p class="font-display text-2xl font-bold">{{ member.rewards_redeemed }}</p><p class="text-xs text-ink-soft">premios</p></div>
+    <div class="rounded-2xl bg-white p-3 shadow-soft"><p class="font-display text-2xl font-bold">{{ member.extra_stamps }}</p><p class="text-xs text-ink-soft">extra</p></div>
+  </div>
+  {% endif %}
+</div>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}¡Listo! · {{ program.name }}{% endblock %}
+{% block theme_color %}{{ program.background_color }}{% endblock %}
+{% block body %}
+<div class="mx-auto min-h-screen max-w-md px-4 pb-12 pt-8" x-data="{ ios: /iPhone|iPad|iPod/.test(navigator.userAgent), android: /Android/.test(navigator.userAgent) }">
+  <div class="text-center" data-animate>
+    <div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-leaf text-3xl text-white shadow-soft">✓</div>
+    <h1 class="mt-4 text-3xl font-extrabold">¡Bienvenido, {{ member.name }}!</h1>
+    <p class="mt-2 text-ink-soft">Tu tarjeta de {{ business.name }} está lista. Guárdala para no perderla.</p>
+  </div>
+  <div class="mt-6" data-animate>{% include "members/_card_visual.html" %}</div>
+
+  <div class="mt-6 flex flex-col items-center gap-3" data-animate>
+    {% if apple_url %}<a href="{{ apple_url }}" :class="android ? 'order-2 opacity-80' : 'order-1'" class="transition active:scale-95">{% include "partials/btn_apple_wallet.html" %}</a>{% endif %}
+    {% if google_url %}<a href="{{ google_url }}" :class="ios ? 'order-2 opacity-80' : 'order-1'" class="transition active:scale-95">{% include "partials/btn_google_wallet.html" %}</a>{% endif %}
+    <a href="{{ card_url }}" class="btn-dark btn-lg order-3 w-full">Ver mi tarjeta en línea</a>
+  </div>
+  <p class="mt-4 text-center text-sm text-ink-soft" data-animate>También te enviamos el enlace a <strong>{{ member.email }}</strong>.</p>
+</div>
+{% endblock %}
+{% block scripts %}<script>document.addEventListener('DOMContentLoaded', () => SC.confetti(["{{ program.background_color }}", "{{ program.foreground_color }}", "#F2B544"]));</script>{% endblock %}

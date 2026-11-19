@@ -1,0 +1,29 @@
+from django.conf import settings
+from django.contrib import admin
+from django.urls import include, path
+
+from apps.public import views as public_views
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("health/", public_views.health, name="health"),
+    path("cuenta/", include("apps.accounts.urls")),
+    path("app/", include("apps.analytics.urls")),
+    path("app/", include("apps.businesses.urls")),
+    path("app/", include("apps.programs.urls")),
+    path("app/", include("apps.stamps.urls")),
+    path("app/", include("apps.members.urls_app")),
+    path("", include("apps.members.urls")),
+    path("wallet/apple/", include("apps.wallet_apple.urls")),
+    path("wallet/google/", include("apps.wallet_google.urls")),
+    path("", include("apps.public.urls")),
+]
+
+handler404 = "apps.public.views.error_404"
+handler500 = "apps.public.views.error_500"
+handler403 = "apps.public.views.error_403"
+
+if settings.DEBUG:
+    from django.conf.urls.static import static
+
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

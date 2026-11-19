@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Privacidad · {{ business.name }}{% endblock %}
+{% block body %}
+<div class="mx-auto max-w-2xl px-4 py-10">
+  <a href="{% url 'members:join' business.slug %}" class="text-sm font-semibold text-brand">← Volver</a>
+  <h1 class="mt-4 text-3xl font-bold">Política de tratamiento de datos</h1>
+  <p class="mt-1 text-ink-soft">{{ business.name }}</p>
+  <div class="card mt-6 space-y-4 text-sm leading-relaxed">
+    {% if business.privacy_text %}
+      <div class="whitespace-pre-line">{{ business.privacy_text }}</div>
+    {% else %}
+      <p><strong>Responsable:</strong> {{ business.name }}{% if business.address %}, {{ business.address }}{% endif %}{% if business.city %}, {{ business.city }}{% endif %}.</p>
+      <p><strong>Datos que recogemos:</strong> nombre, correo electrónico y, si lo das, número de celular, junto con el historial de visitas y premios de tu tarjeta.</p>
+      <p><strong>Para qué:</strong> crear y administrar tu tarjeta de lealtad, enviarte el enlace de tu tarjeta y, solo si lo autorizaste, enviarte promociones.</p>
+      <p><strong>Tus derechos (Ley 1581 de 2012):</strong> conocer, actualizar, rectificar y pedir la supresión de tus datos, y revocar la autorización. Para ejercerlos, escríbenos{% if business.phone %} o llámanos al {{ business.phone }}{% endif %} o pídelo en el local; eliminaremos tu tarjeta y tus datos.</p>
+      <p><strong>Encargado:</strong> SelloClub presta la plataforma tecnológica y trata los datos solo por cuenta de {{ business.name }}.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

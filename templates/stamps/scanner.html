@@ -1,0 +1,244 @@
+{% extends "app_base.html" %}
+{% block title %}Escanear · SelloClub{% endblock %}
+{% block content %}
+<div x-data="scanner()" x-init="start()" class="mx-auto max-w-md">
+  <!-- Mode tabs -->
+  <div class="mb-4 flex rounded-full bg-sand p-1 text-sm font-semibold">
+    <button type="button" class="flex-1 rounded-full py-2 transition" :class="mode==='scan' || mode==='member' ? 'bg-white shadow-soft' : 'text-ink-soft'" @click="goScan()">📷 Escanear</button>
+    <button type="button" class="flex-1 rounded-full py-2 transition" :class="mode==='search' ? 'bg-white shadow-soft' : 'text-ink-soft'" @click="goSearch()">🔎 Buscar</button>
+    <button type="button" class="flex-1 rounded-full py-2 transition" :class="mode==='enroll' ? 'bg-white shadow-soft' : 'text-ink-soft'" @click="goEnroll()">＋ Inscribir</button>
+  </div>
+
+  <!-- Camera -->
+  <section x-show="mode==='scan'" x-transition.opacity>
+    <div class="relative overflow-hidden rounded-[28px] bg-ink shadow-lift">
+      <div id="reader" class="aspect-square w-full [&_video]:!h-full [&_video]:!w-full [&_video]:object-cover"></div>
+      <div class="pointer-events-none absolute inset-0 grid place-items-center">
+        <div class="h-56 w-56 rounded-3xl ring-4 ring-white/80 [box-shadow:0_0_0_9999px_rgba(0,0,0,.35)]"></div>
+      </div>
+      <div x-show="camError" x-cloak class="absolute inset-0 grid place-items-center bg-ink p-6 text-center text-white">
+        <div><p class="text-4xl">📷</p><p class="mt-2 font-semibold" x-text="camError"></p>
+        <button type="button" class="btn-primary mt-4" @click="startCamera()">Intentar de nuevo</button></div>
+      </div>
+    </div>
+    <p class="mt-3 text-center text-sm text-ink-soft">Apunta al código QR de la tarjeta del cliente</p>
+    <form class="mt-4 flex gap-2" @submit.prevent="lookup(manualCode)">
+      <input class="input font-mono uppercase tracking-widest" x-model="manualCode" placeholder="Código de 10 letras" maxlength="14" autocomplete="off">
+      <button class="btn-dark shrink-0">Buscar</button>
+    </form>
+  </section>
+
+  <!-- Search -->
+  <section x-show="mode==='search'" x-cloak x-transition.opacity>
+    <input class="input" x-model="q" @input.debounce.300ms="search()" placeholder="Código, correo, celular o nombre" x-ref="searchInput" autocomplete="off">
+    <ul class="mt-3 space-y-2">
+      <template x-for="r in results" :key="r.id">
+        <li><button type="button" class="flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-left shadow-soft ring-1 ring-sand active:scale-[0.98]" @click="show(r)">
+          <span class="grid h-10 w-10 place-items-center rounded-full bg-sand font-bold uppercase" x-text="r.name.slice(0,1)"></span>
+          <span class="min-w-0 flex-1"><span class="block truncate font-semibold" x-text="r.name"></span><span class="block truncate text-xs text-ink-soft" x-text="r.email"></span></span>
+          <span class="chip bg-sand" x-text="r.progress"></span>
+        </button></li>
+      </template>
+    </ul>
+    <p x-show="q.length >= 2 && !results.length && !loading" class="mt-6 text-center text-sm text-ink-soft">Sin resultados.</p>
+  </section>
+
+  <!-- Enroll at the counter -->
+  <section x-show="mode==='enroll'" x-cloak x-transition.opacity>
+    <form class="card space-y-3" @submit.prevent="enroll()">
+      <h2 class="text-xl font-bold">Inscribir cliente</h2>
+      <input class="input" x-model="newMember.name" placeholder="Nombre" required>
+      <input class="input" type="email" x-model="newMember.email" placeholder="Correo" required inputmode="email">
+      <input class="input" x-model="newMember.phone" placeholder="Celular (opcional)" inputmode="tel">
+      <label class="flex items-start gap-3 text-sm"><input type="checkbox" x-model="newMember.consent" class="mt-0.5 h-5 w-5 rounded-md text-brand"> El cliente autoriza el tratamiento de sus datos (Ley 1581 de 2012)</label>
+      <button class="btn-primary btn-lg w-full" :disabled="loading">Crear tarjeta</button>
+      <p class="text-xs text-ink-soft">Le enviaremos su tarjeta por correo.</p>
+    </form>
+  </section>
+
+  <!-- Member -->
+  <section x-show="mode==='member' && m" x-cloak>
+    <template x-if="m">
+      <div>
+        <div class="rounded-[28px] p-5 shadow-lift" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}" x-ref="memberCard">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="truncate font-display text-2xl font-extrabold" x-text="m.name"></p>
+              <p class="text-xs font-semibold" style="color: {{ program.label_color }}">
+                <span x-text="m.total_visits"></span> visitas · <span x-text="m.last_visit ? 'última ' + m.last_visit.ago : 'primera visita'"></span>
+              </p>
+            </div>
+            <p class="font-display text-4xl font-extrabold leading-none" x-text="m.progress"></p>
+          </div>
+          <div class="mt-4 grid gap-2" :style="`grid-template-columns: repeat(${m.required <= 6 ? m.required : (m.required <= 10 ? 5 : (m.required <= 12 ? 6 : 5))}, minmax(0,1fr))`">
+            <template x-for="i in m.required" :key="i">
+              <div class="grid aspect-square place-items-center rounded-full" :data-stamp="i"
+                   :style="i <= m.stamps_in_card ? 'background: {{ program.foreground_color }}; color: {{ program.background_color }}' : 'box-shadow: inset 0 0 0 2px {{ program.label_color }}; color: {{ program.label_color }}'">
+                <span class="block h-1/2 w-1/2" x-html="i === m.required ? gift : icon"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <div x-show="m.rewards_available > 0" x-transition class="mt-4 flex items-center gap-3 rounded-3xl bg-honey p-4 shadow-soft">
+          <span class="text-3xl">🎁</span>
+          <div class="min-w-0"><p class="font-display text-lg font-bold leading-tight">Premio disponible<span x-show="m.rewards_available > 1" x-text="' ×' + m.rewards_available"></span></p><p class="truncate text-sm" x-text="m.reward_title"></p></div>
+        </div>
+
+        <div x-show="cooldown" x-transition class="mt-4 rounded-3xl bg-white p-4 text-sm shadow-soft ring-2 ring-honey">
+          <p class="font-semibold" x-text="cooldown"></p>
+          <button type="button" x-show="canForce" class="btn-ghost mt-3 w-full" @click="stamp(true)">Darlo de todas formas</button>
+        </div>
+
+        <div class="mt-4 space-y-3">
+          <template x-if="m.allow_multiple">
+            <div class="flex items-center justify-center gap-4">
+              <button type="button" class="grid h-12 w-12 place-items-center rounded-full bg-white text-2xl font-bold shadow-soft ring-1 ring-sand" @click="count = Math.max(1, count-1)">−</button>
+              <span class="w-20 text-center font-display text-4xl font-extrabold" x-text="'+' + count"></span>
+              <button type="button" class="grid h-12 w-12 place-items-center rounded-full bg-white text-2xl font-bold shadow-soft ring-1 ring-sand" @click="count = Math.min(m.max_per_visit, count+1)">+</button>
+            </div>
+          </template>
+          <button type="button" class="btn-primary w-full py-5 text-xl" :disabled="loading" @click="stamp(false)">
+            <span x-text="count > 1 ? `+${count} sellos` : '+1 sello'"></span>
+          </button>
+          <button type="button" x-show="m.rewards_available > 0" class="btn-leaf w-full py-4 text-lg" :disabled="loading" @click="confirmRedeem = true">Canjear premio</button>
+          <button type="button" class="btn-ghost w-full" @click="goScan()">Escanear otra tarjeta</button>
+        </div>
+
+        <!-- Redeem confirmation -->
+        <div x-show="confirmRedeem" x-cloak x-transition.opacity class="fixed inset-0 z-50 grid place-items-end bg-ink/50 p-4 sm:place-items-center" @click.self="confirmRedeem=false">
+          <div class="w-full max-w-sm rounded-[28px] bg-white p-6 shadow-lift" x-transition>
+            <p class="text-4xl">🎁</p>
+            <h3 class="mt-2 text-2xl font-bold">¿Entregar el premio?</h3>
+            <p class="mt-1 text-ink-soft">Se descontarán <strong x-text="m.required"></strong> sellos de <strong x-text="m.name"></strong> por <strong x-text="m.reward_title"></strong>.</p>
+            <div class="mt-5 grid grid-cols-2 gap-3"><button type="button" class="btn-ghost" @click="confirmRedeem=false">Cancelar</button><button type="button" class="btn-leaf" @click="redeem()">Sí, entregar</button></div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </section>
+
+  <!-- Flash -->
+  <div x-show="flash" x-cloak x-transition class="fixed inset-x-4 top-20 z-50 mx-auto max-w-sm rounded-2xl px-4 py-3 text-center font-semibold shadow-lift" :class="flashKind==='error' ? 'bg-berry text-white' : 'bg-ink text-white'" x-text="flash"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ stamp_svg|json_script:"stamp-icon" }}{{ gift_svg|json_script:"gift-icon" }}
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+function scanner() {
+  const csrf = "{{ csrf_token }}";
+  const api = (url, body) => fetch(url, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+    credentials: 'same-origin',
+    body: body ? JSON.stringify(body) : undefined,
+  }).then(async (r) => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }));
+  return {
+    mode: 'scan', m: null, q: '', results: [], loading: false, count: 1,
+    manualCode: '', cooldown: '', canForce: false, confirmRedeem: false,
+    flash: '', flashKind: 'ok', camError: '', qr: null, busy: false,
+    newMember: { name: '', email: '', phone: '', consent: false },
+    icon: JSON.parse(document.getElementById('stamp-icon').textContent),
+    gift: JSON.parse(document.getElementById('gift-icon').textContent),
+    start() { this.startCamera(); },
+    async startCamera() {
+      this.camError = '';
+      if (!window.Html5Qrcode) { this.camError = 'No se pudo cargar el lector. Usa el código manual.'; return; }
+      try {
+        if (!this.qr) this.qr = new Html5Qrcode('reader', { verbose: false });
+        if (this.qr.isScanning) return;
+        await this.qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, (text) => this.onScan(text));
+      } catch (e) {
+        this.camError = 'No tenemos acceso a la cámara. Dale permiso en el navegador o busca por código.';
+      }
+    },
+    async stopCamera() { try { if (this.qr && this.qr.isScanning) await this.qr.stop(); } catch (e) {} },
+    async onScan(text) {
+      if (this.busy) return;
+      this.busy = true;
+      SC.vibrate(20);
+      await this.lookup(text);
+      setTimeout(() => this.busy = false, 1200);
+    },
+    say(msg, kind) { this.flash = msg; this.flashKind = kind || 'ok'; clearTimeout(this._f); this._f = setTimeout(() => this.flash = '', 2600); },
+    async lookup(code) {
+      if (!code) return;
+      this.loading = true;
+      const r = await api("{% url 'stamps:api_lookup' %}", { code });
+      this.loading = false;
+      if (!r.ok) { SC.beep('error'); SC.vibrate([60, 40, 60]); this.say(r.data.error || 'Código no válido', 'error'); return; }
+      this.show(r.data.member);
+    },
+    show(member) {
+      this.m = member; this.count = 1; this.cooldown = ''; this.confirmRedeem = false;
+      if (member.cooldown_left > 0 && member.last_visit) {
+        this.cooldown = `Ya recibió sello ${member.last_visit.ago}.`;
+        this.canForce = {{ is_owner|yesno:"true,false" }};
+      }
+      this.mode = 'member'; this.manualCode = '';
+      this.stopCamera();
+      this.$nextTick(() => SC.enter(this.$el));
+    },
+    async stamp(force) {
+      if (!this.m || this.loading) return;
+      this.loading = true;
+      const before = this.m.stamps_in_card;
+      const r = await api("{% url 'stamps:api_stamp' %}", { member_id: this.m.id, count: this.count, force: !!force });
+      this.loading = false;
+      if (r.status === 409) {
+        this.cooldown = r.data.error; this.canForce = r.data.can_force;
+        SC.beep('error'); SC.shake(this.$refs.memberCard); return;
+      }
+      if (!r.ok) { SC.beep('error'); this.say(r.data.error || 'No se pudo sumar el sello', 'error'); return; }
+      this.cooldown = '';
+      const prev = this.m;
+      this.m = r.data.member;
+      const after = this.m.stamps_in_card;
+      this.$nextTick(() => {
+        const from = after >= before ? before + 1 : 1;
+        for (let i = from; i <= after; i++) SC.pop(this.$refs.memberCard.querySelector(`[data-stamp="${i}"]`));
+      });
+      if (r.data.reward_unlocked) {
+        SC.beep('reward'); SC.vibrate([40, 60, 40, 60, 120]);
+        SC.confetti(["{{ program.background_color }}", "{{ program.foreground_color }}", "#F2B544"]);
+        this.say(`¡${this.m.name} ganó ${this.m.reward_title}!`);
+      } else {
+        SC.beep('ok'); SC.vibrate(40);
+        this.say(`+${r.data.added} ${r.data.added > 1 ? 'sellos' : 'sello'} para ${this.m.name}`);
+      }
+      this.count = 1;
+    },
+    async redeem() {
+      this.confirmRedeem = false; this.loading = true;
+      const r = await api("{% url 'stamps:api_redeem' %}", { member_id: this.m.id });
+      this.loading = false;
+      if (!r.ok) { SC.beep('error'); this.say(r.data.error, 'error'); return; }
+      this.m = r.data.member;
+      SC.beep('reward'); SC.vibrate([30, 30, 30]);
+      this.say('Premio entregado. ¡A empezar de nuevo!');
+    },
+    async search() {
+      if (this.q.length < 2) { this.results = []; return; }
+      this.loading = true;
+      const r = await api("{% url 'stamps:api_search' %}?q=" + encodeURIComponent(this.q));
+      this.loading = false;
+      this.results = r.ok ? r.data.results : [];
+    },
+    async enroll() {
+      this.loading = true;
+      const r = await api("{% url 'stamps:api_enroll' %}", this.newMember);
+      this.loading = false;
+      if (!r.ok) { this.say(r.data.error || 'Revisa los datos', 'error'); return; }
+      this.say(r.data.created ? 'Tarjeta creada y enviada por correo' : 'Ese cliente ya estaba inscrito');
+      this.newMember = { name: '', email: '', phone: '', consent: false };
+      this.show(r.data.member);
+    },
+    goScan() { this.mode = 'scan'; this.m = null; this.$nextTick(() => this.startCamera()); },
+    goSearch() { this.stopCamera(); this.mode = 'search'; this.$nextTick(() => this.$refs.searchInput.focus()); },
+    goEnroll() { this.stopCamera(); this.mode = 'enroll'; },
+  };
+}
+</script>
+{% endblock %}

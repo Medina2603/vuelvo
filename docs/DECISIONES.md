@@ -1,0 +1,46 @@
+# Decisiones
+
+Decisiones que no estaban en la spec, o que se apartan de ella, con su motivo.
+
+1. **El producto es un servicio web, no una app de tienda.** El dueño pidió animaciones "tipo React Native",
+   pero aclaró que es un servicio web para ver clientes y poner sellos. Por eso no se usa React Native. Las
+   animaciones se hacen en la web con **Motion** (motion.dev, vía CDN), CSS keyframes y `canvas-confetti`:
+   el sello "cae" con rebote, hay confeti al completar la meta, vibración y sonido en el escáner, y
+   entradas suaves en las páginas. Todo respeta `prefers-reduced-motion`.
+2. **Agregar tarjetas al celular sin pagar mucho:**
+   - **Google Wallet es gratis**: un solo Issuer ID para toda la plataforma.
+   - **Apple Wallet exige el Apple Developer Program (USD 99/año)**. No hay forma legítima de firmar pases
+     sin él, pero **lo paga SelloClub una sola vez para todos los negocios**: un único Pass Type ID firma
+     las tarjetas de todos. Los negocios no pagan nada ni necesitan cuenta de Apple.
+   - **Alternativa gratis siempre disponible**: la tarjeta web es una PWA ("Agregar a pantalla de inicio")
+     con QR, que funciona en cualquier celular aunque no haya credenciales de Apple o Google.
+   - Se descartaron servicios de terceros (PassKit, PassSlot, etc.) porque cobran por pase o por mes.
+3. **Base de datos por defecto en desarrollo y tests.** Si `DATABASE_URL` está vacío se usa SQLite, para
+   poder trabajar sin Docker. En producción es PostgreSQL (Railway). `select_for_update()` funciona en
+   Postgres; SQLite lo ignora, pero ahí las escrituras ya van serializadas. El test de concurrencia con
+   hilos solo corre sobre Postgres.
+4. **Celery en modo inline sin Redis.** Si `REDIS_URL` está vacío, las tareas corren en el mismo proceso
+   (`CELERY_TASK_ALWAYS_EAGER`). Además, `apps.core.tasks_util.enqueue` encola después del commit y, si el
+   broker no responde, corre la tarea inline para no romper la acción del usuario.
+5. **App `apps/core`** (no estaba en la spec) para utilidades compartidas: modelo base con UUID, colores,
+   códigos, correo y encolado de tareas.
+6. **Íconos de sello pre-renderizados a PNG.** Los SVG en `static/stamps/` se convierten a máscaras PNG con
+   `manage.py render_stamp_icons` (cairosvg, solo en desarrollo) y se versionan. En producción solo se
+   necesita Pillow para generar las imágenes.
+7. **Tarjeta que muestra el premio**: mientras haya un premio disponible, la cuadrícula se ve llena (8/8) y
+   los sellos de más se muestran como "extra". Después de canjear se ven los sobrantes (p. ej. 2/8).
+8. **Notificación de Apple con mensajes distintos**: `changeMessage` de PassKit es fijo por campo. Se usa un
+   campo de reverso `ESTADO` cuyo valor es el mensaje completo y `changeMessage: "%@"`, así cada cambio
+   muestra el texto correcto ("Te falta 1 sello para…", "¡Ganaste…!", "Canjeaste tu premio…").
+9. **Manifest PWA por tarjeta** (`/c/<serial>/manifest.json`) en lugar de por negocio, para que el
+   `start_url` abra la tarjeta del cliente. El nombre y los colores son los del negocio.
+10. **Botones de Wallet**: se incluyen insignias SVG propias en `static/wallet/`. Antes del lanzamiento hay
+    que reemplazarlas por las insignias oficiales en español que publican Apple y Google (ver README).
+11. **Fuente de Tailwind en `assets/css/source.css`** (fuera de `static/`) para que `collectstatic` con
+    manifest no falle con el `@import "tailwindcss"`. `.btn` se define con `@utility` (Tailwind v4).
+12. **Commits por fase**: las fases comparten archivos (settings, URLs), así que un commit puede traer
+    andamiaje de la fase siguiente. Cada commit se hace con los tests de su fase en verde.
+13. **Personal (staff)** puede ver la lista y el detalle de clientes y reenviar la tarjeta (necesario para
+    "buscar clientes"). Ajustar sellos, eliminar clientes, exportar CSV y forzar el cooldown son solo del dueño.
+14. **Fuente del PNG para redes**: se usa la fuente por defecto de Pillow (`load_default(size)`), así no hay
+    que empaquetar archivos TTF.

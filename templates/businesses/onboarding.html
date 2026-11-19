@@ -1,0 +1,13 @@
+{% extends "auth_base.html" %}{% load ui %}
+{% block title %}Tu negocio · SelloClub{% endblock %}
+{% block content %}
+{% include "partials/wizard_steps.html" with step=1 %}
+<h1 class="mt-5 text-3xl font-bold">Cuéntanos de tu negocio</h1>
+<p class="mt-2 text-ink-soft">Con el tipo de local te sugerimos meta, ícono y recompensa. Todo se puede cambiar.</p>
+<form method="post" class="mt-6 space-y-4">{% csrf_token %}
+  {% field form.name placeholder="Ej. Panadería Sol" %}
+  {% field form.category %}
+  {% field form.city placeholder="Ej. Medellín" %}
+  <button class="btn-primary btn-lg w-full">Siguiente: diseña tu tarjeta →</button>
+</form>
+{% endblock %}

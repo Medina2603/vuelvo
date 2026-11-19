@@ -1,0 +1,12 @@
+{% if messages %}
+<div class="pointer-events-none fixed inset-x-0 top-3 z-50 flex flex-col items-center gap-2 px-4">
+  {% for message in messages %}
+  <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition.opacity.duration.300ms
+       class="pointer-events-auto flex max-w-md items-start gap-3 rounded-2xl px-4 py-3 text-sm font-semibold shadow-lift
+       {% if message.tags == 'error' %}bg-berry text-white{% elif message.tags == 'success' %}bg-ink text-white{% else %}bg-white text-ink ring-1 ring-sand-dark{% endif %}">
+    <span>{{ message }}</span>
+    <button type="button" class="ml-auto opacity-70 hover:opacity-100" @click="show = false" aria-label="Cerrar">✕</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
