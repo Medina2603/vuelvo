@@ -5,6 +5,7 @@ services:
     name: selloclub
     runtime: docker
     plan: free
+    region: ohio                   # same region as the Neon database (AWS us-east-2)
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health/
     envVars:
@@ -40,5 +41,11 @@ services:
         value: "False"
       - key: CONTACT_EMAIL         # where demo requests are emailed
         sync: false
-      - key: CONTACT_WHATSAPP      # your WhatsApp with country code, e.g. 573001234567
+      - key: CONTACT_WHATSAPP      # WhatsApp with country code
+        value: "573204104359"
+      - key: APP_NAME
+        value: Vuelvo
+      - key: PRIVACY_PHONE
+        value: "320 410 4359"
+      - key: PRIVACY_EMAIL         # contact email shown in the privacy policy
         sync: false
