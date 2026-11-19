@@ -30,6 +30,7 @@ class Lead(TimeStampedModel):
         "¿cómo prefieres la demo?", max_length=10, choices=PREFERENCE_CHOICES, default="visita"
     )
     message = models.TextField("¿algo más?", blank=True)
+    plan = models.CharField("plan de interés", max_length=20, blank=True)
     status = models.CharField(max_length=12, choices=STATUS_CHOICES, default="nuevo")
     notes = models.TextField("notas internas", blank=True)
 

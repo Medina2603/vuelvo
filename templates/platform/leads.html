@@ -10,6 +10,7 @@
       <div class="min-w-0 flex-1">
         <p class="font-semibold">{{ l.business_name }} <span class="font-normal text-ink-soft">· {{ l.get_category_display }} · {{ l.city }}</span></p>
         <p class="text-ink-soft">{{ l.name }} · {{ l.phone }}{% if l.email %} · {{ l.email }}{% endif %} · {{ l.get_preference_display }} · {{ l.created_at|naturaltime }}</p>
+        {% if l.plan %}<p class="mt-1"><span class="chip bg-honey/30">Plan: {{ l.plan|title }}</span></p>{% endif %}
         {% if l.message %}<p class="mt-1 text-ink-soft">“{{ l.message }}”</p>{% endif %}
       </div>
       <a class="btn-leaf px-3 py-1.5 text-xs" target="_blank" href="https://wa.me/{{ l.whatsapp_digits }}?text={{ 'Hola '|urlencode }}{{ l.name|urlencode }}{{ ', te escribo de Vuelvo por la demo para '|urlencode }}{{ l.business_name|urlencode }}">WhatsApp</a>

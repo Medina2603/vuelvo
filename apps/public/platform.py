@@ -107,6 +107,7 @@ def new_client(request):
                 "category": lead.category,
                 "city": lead.city,
                 "lead": lead.pk,
+                "monthly_price": {"fundador": 39900, "mensual": 59900, "pro": 89900}.get(lead.plan),
             }
     form = NewClientForm(request.POST or None, initial=initial)
     created = None

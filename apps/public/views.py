@@ -65,6 +65,67 @@ STEPS = [
     },
 ]
 
+FOUNDER_SPOTS = 10
+
+PLANS = [
+    {
+        "key": "fundador",
+        "name": "Fundadores",
+        "price": "39.900",
+        "period": "/mes",
+        "tag": "Precio fijo para siempre",
+        "desc": "Solo para los primeros 10 negocios que confíen en nosotros.",
+        "features": [
+            "Todo lo del plan Mensual",
+            "Precio congelado mientras sigas activo",
+            "Acompañamiento directo por WhatsApp",
+        ],
+        "highlight": True,
+    },
+    {
+        "key": "mensual",
+        "name": "Mensual",
+        "price": "59.900",
+        "period": "/mes",
+        "tag": "Sin permanencia",
+        "desc": "Todo para que tus clientes vuelvan.",
+        "features": [
+            "Tarjeta web y Google Wallet",
+            "Póster con QR y imagen para redes",
+            "Escáner para tu equipo",
+            "Métricas de visitas y regreso",
+        ],
+    },
+    {
+        "key": "anual",
+        "name": "Anual",
+        "price": "599.000",
+        "period": "/año",
+        "tag": "2 meses gratis",
+        "desc": "Paga una vez y olvídate todo el año.",
+        "features": [
+            "Todo lo del plan Mensual",
+            "Equivale a $49.900 al mes",
+            "Prioridad en nuevas funciones",
+        ],
+    },
+    {
+        "key": "pro",
+        "name": "Pro",
+        "price": "89.900",
+        "period": "/mes",
+        "tag": "Próximamente · Apple Wallet",
+        "soon": True,
+        "desc": "Para negocios con más movimiento.",
+        "features": [
+            "Todo lo del plan Mensual",
+            "Apple Wallet con tu marca",
+            "Equipo con varias cajas",
+            "Soporte prioritario",
+        ],
+    },
+]
+
 FEATURES = [
     {
         "icon": "🔔",
@@ -109,11 +170,21 @@ FAQS = [
         "a": "Nunca. Cada negocio tiene su propia base de clientes, sus métricas y su equipo, separados.",
     },
     {
+        "q": "¿Cuánto cuesta?",
+        "a": "Desde $59.900 al mes, sin permanencia. Los primeros 10 negocios tienen precio de fundador: $39.900 al mes para siempre. Antes de decidir te visitamos o hacemos una videollamada gratis.",
+    },
+    {
         "q": "¿Cómo empiezo?",
         "a": "Agenda una demo. Vamos a tu local o hacemos una videollamada, diseñamos tu tarjeta y te "
         "entregamos el acceso con tu usuario y contraseña.",
     },
 ]
+
+
+def founder_spots_left() -> int:
+    from apps.businesses.models import Business
+
+    return max(0, FOUNDER_SPOTS - Business.objects.count())
 
 
 def landing(request, form=None):
@@ -128,6 +199,8 @@ def landing(request, form=None):
         "features": [f | {"delay": i * 0.08} for i, f in enumerate(FEATURES)],
         "faqs": FAQS,
         "lead_form": form or LeadForm(),
+        "plans": PLANS,
+        "founder_left": founder_spots_left(),
         "svgs": {"bread": svgs["bread"], "gift": svgs["gift"]},
     }
     return render(request, "public/landing.html", ctx)

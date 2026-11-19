@@ -17,6 +17,7 @@ class LeadForm(forms.ModelForm):
             "email",
             "preference",
             "message",
+            "plan",
         ]
         widgets = {
             "preference": forms.RadioSelect,
@@ -26,6 +27,7 @@ class LeadForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["preference"].label = "¿Cómo prefieres la demo?"
+        self.fields["plan"].widget = forms.HiddenInput()
         self.fields["message"].label = "¿Algo más? (opcional)"
         self.fields["email"].label = "Correo (opcional)"
         self.fields["category"].choices = [("", "Elige uno")] + list(

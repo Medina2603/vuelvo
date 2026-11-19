@@ -133,3 +133,18 @@ def test_ensure_admin(db, settings, capsys):
     user.save()
     call_command("ensure_admin")
     assert "ADMIN PASSWORD LINK" not in capsys.readouterr().out
+
+
+def test_landing_plans_and_founder_spots(client, db):
+    from tests.factories import make_business
+
+    html = client.get("/").content.decode()
+    assert 'id="planes"' in html and "39.900" in html and "Quedan 10 de 10 cupos" in html
+    make_business(name="Uno")
+    make_business(name="Dos")
+    assert "Quedan 8 de 10 cupos" in client.get("/").content.decode()
+
+
+def test_demo_request_saves_plan(client, db):
+    client.post(reverse("public:demo"), LEAD | {"plan": "fundador"})
+    assert Lead.objects.get().plan == "fundador"
