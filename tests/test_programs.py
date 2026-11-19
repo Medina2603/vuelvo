@@ -118,7 +118,8 @@ def test_editor_initial_state_is_an_object(owner_client, program):
     import re
 
     html = owner_client.get(reverse("programs:editor")).content.decode()
-    raw = re.search(r'<script id="editor-initial" type="application/json">(.*?)</script>', html).group(1)
+    pattern = r'<script id="editor-initial" type="application/json">(.*?)</script>'
+    raw = re.search(pattern, html).group(1)
     data = json.loads(raw)
     assert isinstance(data, dict)
     assert data["background_color"] == program.background_color

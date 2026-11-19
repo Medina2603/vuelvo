@@ -14,7 +14,7 @@ Fases de `docs/SPEC.md` §12.
 - [x] **Fase 9. Pulido y deploy** — landing, `seed_demo`, páginas de error, README, Railway, settings prod
 
 ## Verificación final
-- `make lint` y `make test` en verde (163 pruebas; la de concurrencia con hilos solo corre sobre PostgreSQL).
+- `make lint` y `make test` en verde (154 pruebas + 1 omitida; la de concurrencia con hilos solo corre sobre PostgreSQL).
 - `python manage.py seed_demo` crea "Panadería Sol" con 240 miembros. El dashboard muestra 153 clientes que
   vienen, 449 visitas en 30 días, la gráfica semanal, el mapa de calor y las tres listas.
 - Revisado en el navegador: landing, dashboard, editor con vista previa en vivo, escáner en celular (sumar

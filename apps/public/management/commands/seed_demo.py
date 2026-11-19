@@ -14,12 +14,87 @@ from apps.businesses.services import create_business
 from apps.members.models import Member
 from apps.stamps.models import CardEvent
 
-FIRST = ["Laura", "Andrés", "Camila", "Santiago", "Valentina", "Sebastián", "Daniela", "Mateo", "Mariana", "Nicolás", "Sofía", "Juan", "Isabella", "Felipe", "Gabriela", "Tomás", "Paula", "Alejandro", "Natalia", "David", "Manuela", "Samuel", "Luciana", "Esteban", "Carolina", "Julián", "Sara", "Diego", "Ana", "Miguel", "Juliana", "Carlos", "Lina", "Jorge", "Diana"]
-LAST = ["Gómez", "Rodríguez", "López", "Martínez", "García", "Pérez", "Sánchez", "Ramírez", "Torres", "Díaz", "Vargas", "Rojas", "Moreno", "Jiménez", "Muñoz", "Castro", "Ortiz", "Herrera", "Restrepo", "Ospina", "Cardona", "Mejía", "Zapata", "Arango"]
+FIRST = [
+    "Laura",
+    "Andrés",
+    "Camila",
+    "Santiago",
+    "Valentina",
+    "Sebastián",
+    "Daniela",
+    "Mateo",
+    "Mariana",
+    "Nicolás",
+    "Sofía",
+    "Juan",
+    "Isabella",
+    "Felipe",
+    "Gabriela",
+    "Tomás",
+    "Paula",
+    "Alejandro",
+    "Natalia",
+    "David",
+    "Manuela",
+    "Samuel",
+    "Luciana",
+    "Esteban",
+    "Carolina",
+    "Julián",
+    "Sara",
+    "Diego",
+    "Ana",
+    "Miguel",
+    "Juliana",
+    "Carlos",
+    "Lina",
+    "Jorge",
+    "Diana",
+]
+LAST = [
+    "Gómez",
+    "Rodríguez",
+    "López",
+    "Martínez",
+    "García",
+    "Pérez",
+    "Sánchez",
+    "Ramírez",
+    "Torres",
+    "Díaz",
+    "Vargas",
+    "Rojas",
+    "Moreno",
+    "Jiménez",
+    "Muñoz",
+    "Castro",
+    "Ortiz",
+    "Herrera",
+    "Restrepo",
+    "Ospina",
+    "Cardona",
+    "Mejía",
+    "Zapata",
+    "Arango",
+]
 
 # Relative weight of visits per local hour (bakery: breakfast and late-afternoon peaks).
-HOUR_WEIGHTS = {6: 4, 7: 10, 8: 12, 9: 8, 10: 5, 11: 3, 12: 3, 13: 2, 14: 2, 15: 3, 16: 6,
-                17: 8, 18: 6, 19: 3}
+HOUR_WEIGHTS = {
+    6: 4,
+    7: 10,
+    8: 12,
+    9: 8,
+    10: 5,
+    11: 3,
+    12: 3,
+    13: 2,
+    14: 2,
+    15: 3,
+    16: 6,
+    17: 8,
+    18: 6,
+    19: 3,
+}
 DAY_WEIGHTS = [8, 7, 7, 8, 10, 13, 9]  # Mon..Sun
 
 DEMO_EMAIL = "demo@selloclub.co"
@@ -113,7 +188,8 @@ class Command(BaseCommand):
                 if not dow_ok and visits:
                     continue
                 hour = rng.choices(hours, weights=hour_w)[0]
-                when = local.replace(hour=hour, minute=rng.randint(0, 59), second=rng.randint(0, 59))
+                minute, second = rng.randint(0, 59), rng.randint(0, 59)
+                when = local.replace(hour=hour, minute=minute, second=second)
                 if when > now or when < joined:
                     continue
                 visits.append(when)

@@ -44,7 +44,7 @@ Página pública de inscripción: `http://localhost:8000/u/panaderia-sol/`
 Otros comandos:
 
 ```bash
-make test                       # pytest (160+ pruebas)
+make test                       # pytest (150+ pruebas)
 make lint                       # ruff check + ruff format --check
 make css                        # compila Tailwind una vez
 python manage.py render_stamp_icons   # vuelve a generar los PNG de los íconos si editas un SVG
