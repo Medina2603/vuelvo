@@ -42,8 +42,8 @@ Decisiones que no estaban en la spec, o que se apartan de ella, con su motivo.
     andamiaje de la fase siguiente. Cada commit se hace con los tests de su fase en verde.
 13. **Personal (staff)** puede ver la lista y el detalle de clientes y reenviar la tarjeta (necesario para
     "buscar clientes"). Ajustar sellos, eliminar clientes, exportar CSV y forzar el cooldown son solo del dueño.
-14. **Fuente del PNG para redes**: se usa la fuente por defecto de Pillow (`load_default(size)`), así no hay
-    que empaquetar archivos TTF.
+14. **Fuentes empaquetadas**: Lato (licencia OFL) en `static/fonts/` para el póster PDF y el PNG de redes.
+    Así las tildes y la "ñ" se ven igual en cualquier servidor; la fuente por defecto de Pillow no las trae.
 15. **`lastUpdated` de PassKit en microsegundos.** Sigue siendo un timestamp entero, pero con precisión de
     microsegundos, para no perder cambios que pasen en el mismo segundo que la última consulta del iPhone.
 16. **JWT de Google incluye también la clase** (`loyaltyClasses`) además del objeto. Así, si la clase todavía

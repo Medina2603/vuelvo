@@ -3,6 +3,7 @@
 import base64
 import io
 import textwrap
+from pathlib import Path
 
 from django.conf import settings
 from django.template.loader import render_to_string
@@ -14,10 +15,11 @@ from apps.members.qr import qr_png, qr_svg
 from apps.programs.images import logo_png
 
 SIZES = {
-    "carta": {"page": "letter", "label": "Carta"},
-    "media": {"page": "5.5in 8.5in", "label": "Media carta"},
-    "tent": {"page": "letter landscape", "label": "Tent card (doblable)"},
+    "carta": {"page": "letter", "height": "11in", "label": "Carta"},
+    "media": {"page": "5.5in 8.5in", "height": "8.5in", "label": "Media carta"},
+    "tent": {"page": "letter landscape", "height": "4.25in", "label": "Tent card (doblable)"},
 }
+FONTS_DIR = Path(settings.BASE_DIR) / "static" / "fonts"
 
 
 def join_url(business) -> str:
@@ -38,6 +40,7 @@ def poster_context(business) -> dict:
         "logo": _data_uri(logo_png(business, 600, 600)),
         "app_name": settings.APP_NAME,
         "soft_bg": mix(program.background_color, "#FFFFFF", 0.88),
+        "fonts_dir": FONTS_DIR.as_uri(),
     }
 
 
@@ -46,16 +49,18 @@ def poster_pdf(business, size: str = "carta") -> bytes:
 
     if size not in SIZES:
         size = "carta"
-    ctx = poster_context(business) | {"size": size, "page": SIZES[size]["page"]}
+    ctx = poster_context(business) | {
+        "size": size,
+        "page": SIZES[size]["page"],
+        "panel_height": SIZES[size]["height"],
+    }
     html = render_to_string("public/poster.html", ctx)
     return HTML(string=html, base_url=settings.SITE_URL).write_pdf()
 
 
-def _font(size: int, bold: bool = False):
-    try:
-        return ImageFont.load_default(size=size)
-    except TypeError:  # very old Pillow without FreeType sizing
-        return ImageFont.load_default()
+def _font(size: int, weight: str = "Regular"):
+    """Bundled Lato (OFL) so accents render the same on every server."""
+    return ImageFont.truetype(str(FONTS_DIR / f"Lato-{weight}.ttf"), size)
 
 
 def social_png(business) -> bytes:
@@ -78,10 +83,12 @@ def social_png(business) -> bytes:
         li = Image.open(io.BytesIO(logo)).convert("RGBA")
         img.paste(li, ((size - li.width) // 2, y), li)
         y += li.height + 30
-    draw.text((size // 2, y), business.name.upper(), font=_font(34), fill=label, anchor="ma")
-    y += 60
-    for line in textwrap.wrap(f"Únete a {program.name}", width=22)[:2]:
-        draw.text((size // 2, y), line, font=_font(70), fill=fg, anchor="ma")
+    draw.text(
+        (size // 2, y), business.name.upper(), font=_font(34, "Bold"), fill=label, anchor="ma"
+    )
+    y += 64
+    for line in textwrap.wrap(f"Únete al club de {business.name}", width=22)[:2]:
+        draw.text((size // 2, y), line, font=_font(76, "Black"), fill=fg, anchor="ma")
         y += 84
     y += 10
     for line in textwrap.wrap(
@@ -97,7 +104,7 @@ def social_png(business) -> bytes:
     draw.text(
         (size // 2, size - 70),
         "Escanéalo con la cámara de tu celular",
-        font=_font(32),
+        font=_font(32, "Bold"),
         fill=label,
         anchor="ma",
     )

@@ -2,27 +2,32 @@
 <html lang="es"><head><meta charset="utf-8">
 <style>
   @page { size: {{ page }}; margin: 0; }
+  @font-face { font-family: "Lato"; font-weight: 400; src: url("{{ fonts_dir }}/Lato-Regular.ttf"); }
+  @font-face { font-family: "Lato"; font-weight: 700; src: url("{{ fonts_dir }}/Lato-Bold.ttf"); }
+  @font-face { font-family: "Lato"; font-weight: 900; src: url("{{ fonts_dir }}/Lato-Black.ttf"); }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: {{ program.foreground_color }}; }
-  .sheet { width: 100%; height: 100%; }
-  .panel { position: relative; height: 100%; padding: {% if size == 'media' %}0.45in 0.4in{% else %}0.7in 0.6in{% endif %}; background: {{ program.background_color }}; text-align: center; overflow: hidden; }
+  body { margin: 0; font-family: "Lato", sans-serif; color: {{ program.foreground_color }}; }
+  .panel { position: relative; height: {{ panel_height }}; padding: {% if size == 'media' %}0.45in 0.4in{% else %}0.7in 0.6in{% endif %}; background: {{ program.background_color }}; text-align: center; overflow: hidden; }
   .blob { position: absolute; border-radius: 50%; background: {{ program.foreground_color }}; opacity: .08; }
   .logo { height: {% if size == 'media' %}0.8in{% else %}1.2in{% endif %}; max-width: 2.6in; object-fit: contain; background: #fff; border-radius: 999px; padding: 0.12in; }
   .biz { margin-top: 0.15in; font-size: {% if size == 'media' %}11pt{% else %}14pt{% endif %}; letter-spacing: 2pt; text-transform: uppercase; color: {{ program.label_color }}; font-weight: 700; }
-  h1 { margin: 0.1in 0 0; font-size: {% if size == 'media' %}28pt{% else %}40pt{% endif %}; line-height: 1.05; font-weight: 800; }
+  h1 { margin: 0.1in 0 0; font-size: {% if size == 'media' %}28pt{% else %}40pt{% endif %}; line-height: 1.05; font-weight: 900; }
   .goal { margin: 0.18in auto 0; max-width: 6in; font-size: {% if size == 'media' %}14pt{% else %}20pt{% endif %}; line-height: 1.3; }
-  .goal strong { font-weight: 800; }
+  .goal strong { font-weight: 900; }
   .qrbox { display: inline-block; margin-top: 0.3in; background: #fff; padding: 0.2in; border-radius: 0.25in; }
   .qrbox svg { width: {% if size == 'media' %}2.4in{% elif size == 'tent' %}2.1in{% else %}3.6in{% endif %}; height: auto; display: block; }
   .hint { margin-top: 0.2in; font-size: {% if size == 'media' %}11pt{% else %}15pt{% endif %}; font-weight: 700; }
   .url { margin-top: 0.06in; font-size: 9pt; color: {{ program.label_color }}; }
   .foot { position: absolute; left: 0; right: 0; bottom: 0.25in; font-size: 8pt; color: {{ program.label_color }}; }
-  .tent { display: flex; flex-direction: column; height: 100%; }
-  .tent .half { height: 50%; }
+  .tent .half { height: 4.25in; overflow: hidden; }
   .tent .flip { transform: rotate(180deg); }
-  .tent .panel { padding: 0.35in 0.6in; }
-  .tent h1 { font-size: 26pt; } .tent .goal { font-size: 13pt; margin-top: 0.08in; } .tent .qrbox { margin-top: 0.12in; padding: 0.1in; }
-  .tent .logo { height: 0.6in; } .tent .hint { margin-top: 0.08in; font-size: 11pt; }
+  .tent .panel { padding: 0.45in 0.7in; }
+  .tent-grid { position: relative; width: 100%; height: 3.35in; border-collapse: collapse; }
+  .tent-text { text-align: left; vertical-align: middle; padding-right: 0.4in; }
+  .tent-qr { width: 3in; text-align: right; vertical-align: middle; }
+  .tent h1 { font-size: 30pt; } .tent .goal { font-size: 15pt; margin: 0.12in 0 0; }
+  .tent .qrbox { margin-top: 0; padding: 0.14in; } .tent .qrbox svg { width: 2.6in; }
+  .tent .logo { height: 0.6in; } .tent .hint { margin-top: 0.14in; font-size: 12pt; }
   .fold { border-top: 1px dashed {{ program.label_color }}; }
 </style></head>
 <body>
@@ -32,6 +37,6 @@
   <div class="half fold">{% include "public/_poster_panel.html" %}</div>
 </div>
 {% else %}
-<div class="sheet">{% include "public/_poster_panel.html" %}</div>
+{% include "public/_poster_panel.html" %}
 {% endif %}
 </body></html>

@@ -13,18 +13,18 @@ run:
 	$(PY) manage.py tailwind runserver
 
 worker:
-	.venv/bin/celery -A config worker -l info
+	$(PY) -m celery -A config worker -l info
 
 test:
-	.venv/bin/pytest
+	$(PY) -m pytest
 
 lint:
-	.venv/bin/ruff check .
-	.venv/bin/ruff format --check .
+	$(PY) -m ruff check .
+	$(PY) -m ruff format --check .
 
 format:
-	.venv/bin/ruff check --fix .
-	.venv/bin/ruff format .
+	$(PY) -m ruff check --fix .
+	$(PY) -m ruff format .
 
 css:
 	$(PY) manage.py tailwind build
