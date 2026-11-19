@@ -19,7 +19,7 @@
           </button>
         </form>
         {% endfor %}
-        <a href="{% url 'businesses:onboarding' %}" class="mt-1 block rounded-xl px-3 py-2 text-sm font-semibold text-brand hover:bg-brand-soft">+ Crear otro negocio</a>
+        {% if PUBLIC_SIGNUP or user.is_staff %}<a href="{% url 'businesses:onboarding' %}" class="mt-1 block rounded-xl px-3 py-2 text-sm font-semibold text-brand hover:bg-brand-soft">+ Crear otro negocio</a>{% endif %}
       </div>
     </div>
     {% endif %}
@@ -40,6 +40,7 @@
         <a href="{{ team_url }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-sand">Equipo</a>
         <a href="{{ settings_url }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-sand">Datos del negocio</a>
         {% endif %}
+        {% if user.is_staff %}<a href="{% url 'platform:home' %}" class="block rounded-xl px-3 py-2 text-sm font-semibold text-brand hover:bg-brand-soft">Plataforma</a>{% endif %}
         <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
           <button class="w-full rounded-xl px-3 py-2 text-left text-sm text-berry hover:bg-berry/5">Cerrar sesión</button>
         </form>

@@ -70,3 +70,9 @@ Decisiones que no estaban en la spec, o que se apartan de ella, con su motivo.
     configura el certificado propio (`APPLE_*`), tiene prioridad.
 23. **Venta a varios negocios en un solo deploy**: registro con `SIGNUP_CODE` opcional y suspensión por
     `Business.is_active` (pantalla "pausado", API bloqueada e inscripción oculta) desde el admin.
+24. **Sin registro público** (`PUBLIC_SIGNUP=False` por defecto): la página de inicio capta solicitudes de demo
+    (`Lead`) y el dueño de la plataforma crea cada cuenta en `/plataforma/` después del pago. El dueño del
+    negocio recibe un enlace de "crear contraseña", en vez de una contraseña por correo.
+25. **Landing con capturas reales** de la app (`static/img/screens/`, en WebP) e ilustraciones HTML de Apple
+    Wallet y Google Wallet animadas. Se rotulan como ilustraciones porque no hay credenciales reales todavía.
+26. **Logos optimizados** a un máximo de 800 px en PNG al subirlos, para no inflar la base de datos.

@@ -231,13 +231,19 @@ Render Starter (USD 7/mes) quita el reposo y los límites.
 ## 7. Vender a varios negocios con una sola instalación
 
 SelloClub es multi-negocio: **un solo deploy sirve para todos tus clientes**. No hay que crear un servidor
-por cliente.
-- Cada negocio crea su cuenta en `/cuenta/registro/` y obtiene su panel, su tarjeta, su póster y su página
-  `/u/<nombre-del-negocio>/`. Los datos de un negocio nunca se mezclan con los de otro.
-- **Controlar quién entra:** define `SIGNUP_CODE`. Solo quien tenga el código puede crear un negocio; se
-  lo das al cliente cuando te paga. El personal que invita cada negocio no lo necesita.
-- **Crear tú la cuenta del cliente:** también puedes registrarlo tú y luego invitar al dueño desde
-  "Equipo" con rol *Dueño*.
+por cliente. Cada negocio tiene su panel, su tarjeta, su póster, su página `/u/<nombre-del-negocio>/` y su
+base de clientes, separada de las demás.
+
+**Flujo de venta (por defecto, `PUBLIC_SIGNUP=False`):**
+1. La gente llega por redes a la página de inicio y llena **"Agenda una demo"** (visita, reunión o llamada).
+2. Te llega un correo (`CONTACT_EMAIL`) y la solicitud aparece en **`/plataforma/`**, con un botón de WhatsApp.
+3. Haces la visita o la reunión. Cuando el negocio paga, en `/plataforma/` tocas **"Crear cuenta"**: se crean
+   el usuario del dueño y su negocio, y al dueño le llega un correo para elegir su contraseña. El mismo enlace
+   lo puedes mandar por WhatsApp.
+4. El dueño entra con su correo y su contraseña, diseña la tarjeta e imprime el póster.
+
+Para entrar a `/plataforma/` tu usuario debe ser *staff*: `python manage.py createsuperuser`.
+Si algún día quieres registro abierto: `PUBLIC_SIGNUP=True` (opcionalmente con `SIGNUP_CODE`).
 - **Clientes que no pagan:** en `/admin/` → Negocios, desmarca "activo" o usa la acción "Suspender". El
   panel muestra "pausado", el escáner deja de funcionar y la página de inscripción se oculta. Los datos se
   conservan; al reactivarlo sigue todo igual.

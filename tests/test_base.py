@@ -7,7 +7,7 @@ from apps.core.colors import auto_foreground, contrast_ratio
 def test_landing_renders(client, db):
     response = client.get("/")
     assert response.status_code == 200
-    assert "Crea tu club gratis" in response.content.decode()
+    assert "Agenda una demo" in response.content.decode()
 
 
 def test_health(client, db):

@@ -1,0 +1,31 @@
+{% load static %}
+{# iPhone showing an Apple Wallet store card. `n` filled stamps come from Alpine (demo.n). #}
+<div class="phone w-[270px]">
+  <div class="phone-screen aspect-[9/19.5] bg-[#f2f2f7]">
+    <div class="phone-notch"></div>
+    <div class="flex items-center justify-between px-6 pt-4 text-[11px] font-semibold"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="px-4 pt-6 text-[22px] font-bold tracking-tight text-black">Wallet</div>
+    <div class="mx-3 mt-3 overflow-hidden rounded-[12px] bg-[#C8792B] text-white shadow-lg">
+      <div class="flex items-center gap-2 px-3 pt-3">
+        <img src="{% static 'img/screens/logo-sol.png' %}" alt="" class="h-6 w-6 rounded-full bg-white">
+        <span class="text-[13px] font-semibold">Panadería Sol</span>
+        <div class="ml-auto text-right leading-none"><div class="text-[8px] font-semibold text-[#FBE3C8]">SELLOS</div><div class="text-[16px]" x-text="demo.n + '/8'">5/8</div></div>
+      </div>
+      <div class="mt-2 grid grid-cols-4 gap-1.5 bg-[#cf8538] px-6 py-2.5">
+        <template x-for="i in 8" :key="'a'+i">
+          <div class="grid aspect-square place-items-center rounded-full" :data-apple="i" :class="i <= demo.n ? 'bg-white text-[#C8792B]' : 'ring-[1.5px] ring-white/60 text-white/50'">
+            <span class="block h-1/2 w-1/2" x-html="i === 8 ? svgGift : svgBread"></span>
+          </div>
+        </template>
+      </div>
+      <div class="grid grid-cols-3 gap-1 px-3 pt-2 text-[9px] leading-tight">
+        <div><div class="text-[7px] font-semibold text-[#FBE3C8]">RECOMPENSA</div>Pan dulce gratis</div>
+        <div><div class="text-[7px] font-semibold text-[#FBE3C8]">TE FALTAN</div><span x-text="demo.n >= 8 ? '¡Premio!' : (8 - demo.n) + ' sellos'"></span></div>
+        <div class="text-right"><div class="text-[7px] font-semibold text-[#FBE3C8]">MIEMBRO</div>Laura</div>
+      </div>
+      <div class="flex justify-center pb-4 pt-3"><div class="rounded-md bg-white p-1.5">{% include "partials/fake_qr.html" %}</div></div>
+    </div>
+    <div class="mx-3 mt-2 h-10 rounded-[12px] bg-[#1F2A44]"></div>
+    <div class="mx-3 -mt-7 h-10 rounded-[12px] bg-[#2E7D5B] opacity-90"></div>
+  </div>
+</div>

@@ -82,6 +82,19 @@
     },
   };
 
-  document.addEventListener("DOMContentLoaded", () => enter(document));
+  function reveal() {
+    const els = document.querySelectorAll("[data-reveal]");
+    if (reduce || !M || !M.inView) { els.forEach((el) => (el.style.opacity = 1)); return; }
+    els.forEach((el) => {
+      el.style.opacity = 0;
+      const dir = el.dataset.reveal || "up";
+      const from = dir === "left" ? { x: [-40, 0] } : dir === "right" ? { x: [40, 0] } : dir === "zoom" ? { scale: [0.92, 1] } : { y: [36, 0] };
+      M.inView(el, () => {
+        M.animate(el, { opacity: [0, 1], ...from }, { duration: 0.7, easing: [0.22, 1, 0.36, 1], delay: +(el.dataset.delay || 0) });
+      }, { margin: "0px 0px -12% 0px" });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => { enter(document); reveal(); });
   document.addEventListener("htmx:afterSwap", (e) => enter(e.target));
 })();

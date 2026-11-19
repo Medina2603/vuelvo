@@ -13,6 +13,11 @@ from .services import InviteError, create_business, invite_staff, remove_member_
 @login_required
 def onboarding(request):
     """Step 1 of the wizard: create the business. Steps 2-3 are the editor and publish pages."""
+    from django.conf import settings
+
+    if not settings.PUBLIC_SIGNUP and not request.user.is_staff:
+        # Accounts are created by the platform owner; users without a business just wait.
+        return render(request, "businesses/no_business.html", status=403)
     form = OnboardingBusinessForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         business = create_business(request.user, **form.cleaned_data)
@@ -35,7 +40,12 @@ def settings_view(request):
     business = request.business
     form = BusinessSettingsForm(request.POST or None, request.FILES or None, instance=business)
     if request.method == "POST" and form.is_valid():
-        form.save()
+        from apps.core.images import optimize_logo
+
+        business = form.save(commit=False)
+        if "logo" in form.changed_data and business.logo:
+            business.logo = optimize_logo(business.logo)
+        business.save()
         from apps.stamps.services import refresh_program_passes
 
         refresh_program_passes(business.program)

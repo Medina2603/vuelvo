@@ -1,0 +1,72 @@
+{% extends "app_base.html" %}{% load ui humanize %}
+{% block title %}Plataforma · SelloClub{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-3" data-animate>
+  <div><p class="text-sm font-semibold text-brand">Solo para ti</p><h1 class="text-3xl font-bold">Plataforma</h1>
+  <p class="mt-1 text-ink-soft">Solicitudes de demo y negocios clientes.</p></div>
+  <a href="/admin/" class="btn-ghost">Admin completo</a>
+</div>
+
+{% if created %}
+<div class="card mt-6 bg-leaf-soft ring-0" data-animate x-data="{ copied: false }">
+  <p class="font-display text-xl font-bold">✅ {{ created.business.name }} quedó creado</p>
+  <p class="mt-1 text-sm">Le enviamos un correo a <strong>{{ created.email }}</strong> para que cree su contraseña. También puedes mandarle este enlace por WhatsApp (sirve una vez y vence en 3 días):</p>
+  <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+    <input class="input font-mono text-xs" readonly value="{{ created.url }}" x-ref="u" @focus="$el.select()">
+    <button type="button" class="btn-dark shrink-0" @click="navigator.clipboard.writeText($refs.u.value); copied = true" x-text="copied ? '¡Copiado!' : 'Copiar'">Copiar</button>
+    <a class="btn-leaf shrink-0" target="_blank" href="https://wa.me/?text={{ 'Hola! Tu club '|urlencode }}{{ created.business.name|urlencode }}{{ ' ya está listo en SelloClub. Crea tu contraseña aquí: '|urlencode }}{{ created.url|urlencode }}">WhatsApp</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <div class="card lg:col-span-2" data-animate>
+    <h2 class="text-xl font-bold">Solicitudes de demo</h2>
+    <ul class="mt-3 divide-y divide-sand">
+      {% for l in leads %}
+      <li class="flex flex-wrap items-center gap-3 py-3 text-sm">
+        <div class="min-w-0 flex-1">
+          <p class="font-semibold">{{ l.business_name }} <span class="font-normal text-ink-soft">· {{ l.get_category_display }} · {{ l.city }}</span></p>
+          <p class="text-ink-soft">{{ l.name }} · {{ l.get_preference_display }} · {{ l.created_at|naturaltime }}</p>
+          {% if l.message %}<p class="mt-1 text-ink-soft">“{{ l.message }}”</p>{% endif %}
+        </div>
+        <a class="btn-leaf px-3 py-1.5 text-xs" target="_blank" href="https://wa.me/{{ l.whatsapp_digits }}?text={{ 'Hola '|urlencode }}{{ l.name|urlencode }}{{ ', te escribo de SelloClub por la demo para '|urlencode }}{{ l.business_name|urlencode }}">WhatsApp</a>
+        <form method="post" action="{% url 'platform:lead_status' l.id %}" class="flex items-center gap-1">{% csrf_token %}
+          <select name="status" class="rounded-full border-0 bg-sand px-3 py-1.5 text-xs font-semibold" onchange="this.form.submit()">
+            {% for v, label in l.STATUS_CHOICES %}<option value="{{ v }}" {% if v == l.status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </form>
+        <a class="btn-primary px-3 py-1.5 text-xs" href="?lead={{ l.id }}#nuevo">Crear cuenta</a>
+      </li>
+      {% empty %}<li class="py-6 text-center text-ink-soft">Sin solicitudes pendientes.</li>{% endfor %}
+    </ul>
+  </div>
+  <form method="post" id="nuevo" class="card h-fit space-y-3" data-animate>{% csrf_token %}
+    <h2 class="text-xl font-bold">Nuevo cliente</h2>
+    <p class="text-sm text-ink-soft">Cuando el negocio pague, créale su cuenta aquí.</p>
+    {{ form.lead }}
+    {% field form.owner_name %}{% field form.owner_email %}{% field form.business_name %}{% field form.category %}{% field form.city %}
+    <button class="btn-primary w-full">Crear y enviar acceso</button>
+  </form>
+</div>
+
+<div class="card mt-6" data-animate>
+  <h2 class="text-xl font-bold">Negocios ({{ businesses|length }})</h2>
+  <div class="mt-3 overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-left text-xs uppercase tracking-wide text-ink-soft"><tr><th class="py-2">Negocio</th><th>Dueño</th><th>Clientes</th><th>Creado</th><th></th></tr></thead>
+      <tbody class="divide-y divide-sand">
+        {% for b in businesses %}
+        <tr>
+          <td class="py-2.5 font-semibold">{{ b.name }} {% if not b.is_active %}<span class="chip bg-berry/10 text-berry">suspendido</span>{% endif %}</td>
+          <td class="text-ink-soft">{{ b.owner.email }}</td>
+          <td>{{ b.n_members|intcomma }}</td>
+          <td class="text-ink-soft">{{ b.created_at|date:"j M Y" }}</td>
+          <td class="text-right"><form method="post" action="{% url 'platform:toggle' b.id %}">{% csrf_token %}<button class="{% if b.is_active %}btn-danger{% else %}btn-leaf{% endif %} px-3 py-1 text-xs">{% if b.is_active %}Suspender{% else %}Activar{% endif %}</button></form></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

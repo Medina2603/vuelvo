@@ -6,13 +6,15 @@
     {% if user.is_authenticated %}
       <a href="{% url 'dashboard:home' %}" class="btn-dark">Ir a mi panel</a>
     {% else %}
-      <a href="{% url 'accounts:login' %}" class="btn-ghost hidden sm:inline-flex">Ingresar</a>
-      <a href="{% url 'accounts:register' %}" class="btn-primary">Crea tu club gratis</a>
+      <a href="/#como-funciona" class="hidden px-3 text-sm font-semibold text-ink-soft hover:text-ink md:inline">Cómo funciona</a>
+      <a href="/#wallets" class="hidden px-3 text-sm font-semibold text-ink-soft hover:text-ink md:inline">Wallets</a>
+      <a href="{% url 'accounts:login' %}" class="btn-ghost">Ingresar</a>
+      <a href="/#demo" class="btn-primary hidden sm:inline-flex">Agenda una demo</a>
     {% endif %}
   </nav>
 </header>
-<main>{% block content %}{% endblock %}</main>
-<footer class="mt-24 border-t border-sand-dark/60">
+<main class="overflow-x-clip">{% block content %}{% endblock %}</main>
+<footer class="border-t border-sand-dark/60">
   <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-ink-soft sm:flex-row sm:justify-between sm:px-6">
     <p>© {% now "Y" %} SelloClub · Hecho con cariño en Colombia</p>
     <p>Tarjetas de lealtad para Apple Wallet, Google Wallet y la web.</p>

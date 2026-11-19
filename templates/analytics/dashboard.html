@@ -16,8 +16,8 @@
 {% if not has_members %}
 <div class="card mt-6 flex flex-col items-start gap-3 bg-brand-soft ring-0 sm:flex-row sm:items-center" data-animate>
   <span class="text-4xl">🚀</span>
-  <div class="flex-1"><p class="font-display text-xl font-bold">Tu club está listo para recibir clientes</p><p class="text-ink-soft">Imprime el póster y ponlo junto a la caja. Las métricas aparecen con las primeras visitas.</p></div>
-  <a href="{% url 'programs:publish' %}" class="btn-primary">Descargar póster</a>
+  <div class="flex-1"><p class="font-display text-xl font-bold">Tu club está listo para recibir clientes</p><p class="text-ink-soft">1) Diseña tu tarjeta. 2) Imprime el póster y ponlo junto a la caja. Las métricas aparecen con las primeras visitas.</p></div>
+  <div class="flex flex-wrap gap-2"><a href="{% url 'programs:editor' %}" class="btn-dark">Diseñar tarjeta</a><a href="{% url 'programs:publish' %}" class="btn-primary">Descargar póster</a></div>
 </div>
 {% endif %}
 
@@ -62,14 +62,14 @@
   <div class="card lg:col-span-2" data-animate>
     <h2 class="text-xl font-bold">¿Cuándo vienen?</h2>
     <p class="text-xs text-ink-soft">Visitas por día y hora · {{ current_business.get_timezone_display }}</p>
-    <div class="mt-4 overflow-x-auto">
-      <table class="w-full border-separate border-spacing-[3px] text-[10px]">
-        <thead><tr><th></th>{% for h in "x"|rjust:24|make_list %}<th class="font-normal text-ink-soft">{% if forloop.counter0|divisibleby:3 %}{{ forloop.counter0 }}{% endif %}</th>{% endfor %}</tr></thead>
+    <div class="mt-4">
+      <table class="w-full table-fixed border-separate border-spacing-[2px] text-[10px]">
+        <thead><tr><th class="w-8"></th>{% for h in "x"|rjust:24|make_list %}<th class="font-normal text-ink-soft">{% if forloop.counter0|divisibleby:3 %}{{ forloop.counter0 }}{% endif %}</th>{% endfor %}</tr></thead>
         <tbody>
         {% for row in heatmap %}
           <tr>
             <th class="pr-1 text-left font-semibold text-ink-soft">{% for wd in weekdays %}{% if forloop.counter == forloop.parentloop.counter %}{{ wd }}{% endif %}{% endfor %}</th>
-            {% for n in row %}<td class="h-5 min-w-3 rounded-[4px]" title="{{ n }} visitas" style="background: {% if n %}rgb(226 87 43 / {% widthratio n heat_max 100 %}%){% else %}var(--color-sand){% endif %}"></td>{% endfor %}
+            {% for n in row %}<td class="h-5 rounded-[3px]" title="{{ n }} visitas" style="background: {% if n %}rgb(226 87 43 / {% widthratio n heat_max 100 %}%){% else %}var(--color-sand){% endif %}"></td>{% endfor %}
           </tr>
         {% endfor %}
         </tbody>

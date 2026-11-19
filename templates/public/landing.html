@@ -1,102 +1,208 @@
-{% extends "public_base.html" %}
-{% block title %}SelloClub · Tu club de clientes, en el celular de tus clientes{% endblock %}
+{% extends "public_base.html" %}{% load static ui %}
+{% block title %}SelloClub · Tarjetas de sellos que viven en el celular de tus clientes{% endblock %}
+{% block description %}La tarjeta de sellos de tu negocio, en Apple Wallet, Google Wallet o la web. Para cafeterías, panaderías, barberías y cualquier local en Colombia.{% endblock %}
 {% block content %}
-<!-- Hero -->
+{{ svgs|json_script:"landing-svgs" }}
+<div x-data="landing()" x-init="start()">
+
+<!-- ============ HERO ============ -->
 <section class="relative overflow-hidden">
-  <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-8 sm:px-6 lg:grid-cols-2 lg:pt-16">
+  <div class="dotgrid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_70%_40%,black,transparent_65%)]"></div>
+  <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-20 pt-6 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-12">
     <div>
-      <p class="chip bg-brand-soft text-brand-dark" data-animate>Para cafeterías, panaderías, barberías y más</p>
-      <h1 class="mt-4 text-5xl font-extrabold leading-[1.02] sm:text-6xl" data-animate>Tu club de clientes, <span class="text-brand">en el celular</span> de tus clientes.</h1>
-      <p class="mt-5 max-w-lg text-lg text-ink-soft" data-animate>Tarjetas de sellos digitales que nunca se pierden: viven en Apple Wallet, Google Wallet o en la web. Sin apps, sin plástico, sin complicaciones.</p>
-      <div class="mt-8 flex flex-wrap gap-3" data-animate>
-        <a href="{% url 'accounts:register' %}" class="btn-primary btn-lg">Crea tu club gratis</a>
-        <a href="#como-funciona" class="btn-ghost btn-lg">¿Cómo funciona?</a>
+      <div class="flex flex-wrap gap-2" data-animate>
+        <span class="sticker -rotate-2 bg-ink text-white">📍 Hecho en Colombia</span>
+        <span class="sticker rotate-1 bg-white text-ink ring-1 ring-sand-dark">Sin apps · Sin plástico</span>
       </div>
-      <p class="mt-4 text-sm text-ink-soft" data-animate>Listo en 10 minutos · Sin tarjeta de crédito</p>
+      <h1 class="mt-6 text-[2.9rem] font-extrabold leading-[0.98] tracking-tight sm:text-7xl" data-animate>
+        La tarjeta de sellos que tus clientes <span class="scribble whitespace-nowrap">no pierden</span>.
+      </h1>
+      <p class="mt-6 max-w-lg text-lg leading-relaxed text-ink-soft" data-animate>
+        Tu cliente escanea un QR en el mostrador y la tarjeta de tu negocio queda en su <strong class="text-ink">Apple Wallet</strong>, <strong class="text-ink">Google Wallet</strong> o en su navegador. Tú le sumas sellos desde tu celular y miras quién vuelve.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-3" data-animate>
+        <a href="#demo" class="btn-primary btn-lg group">Agenda una demo <span class="transition group-hover:translate-x-1">→</span></a>
+        <a href="#como-funciona" class="btn-ghost btn-lg">Ver cómo funciona</a>
+      </div>
+      <div class="mt-10 flex items-center gap-6 text-sm text-ink-soft" data-animate>
+        <div><p class="font-display text-3xl font-extrabold text-ink">10 min</p><p>para tenerlo listo</p></div>
+        <div class="h-10 w-px bg-sand-dark"></div>
+        <div><p class="font-display text-3xl font-extrabold text-ink">0</p><p>apps por descargar</p></div>
+        <div class="h-10 w-px bg-sand-dark"></div>
+        <div><p class="font-display text-3xl font-extrabold text-ink">3</p><p>formas de guardarla</p></div>
+      </div>
     </div>
-    <!-- Animated demo card -->
-    <div class="relative mx-auto w-full max-w-sm" x-data="demoCard()" x-init="run()">
-      <div class="absolute -inset-6 -z-10 rounded-full bg-honey/30 blur-3xl"></div>
-      <div class="float-y rounded-[30px] bg-[#C8792B] p-6 text-white shadow-lift">
-        <div class="flex items-center gap-3">
-          <span class="grid h-11 w-11 place-items-center rounded-full bg-white text-2xl">🥐</span>
-          <div><p class="font-display text-xl font-bold leading-tight">Club Panadería Sol</p><p class="text-xs font-semibold text-white/75">Panadería Sol</p></div>
-          <div class="ml-auto text-right"><p class="text-[10px] font-bold uppercase tracking-wider text-white/75">Sellos</p><p class="font-display text-2xl font-extrabold" x-text="n + '/8'">5/8</p></div>
+
+    <!-- Phones -->
+    <div class="relative mx-auto h-[600px] w-full max-w-[520px]" data-animate>
+      <div class="absolute right-0 top-10 rotate-[7deg] scale-[0.92] opacity-95 transition duration-500 hover:rotate-[4deg]">{% include "public/_mock_google.html" %}</div>
+      <div class="absolute left-0 top-0 -rotate-[5deg] transition duration-500 hover:-rotate-[2deg] sm:left-6">{% include "public/_mock_apple.html" %}</div>
+      <!-- lock-screen notification -->
+      <div class="absolute -left-2 bottom-24 z-10 w-64 rounded-2xl bg-white/85 p-3 shadow-lift ring-1 ring-black/5 backdrop-blur sm:-left-8"
+           x-show="notif" x-transition:enter="transition duration-500" x-transition:enter-start="opacity-0 translate-y-3" x-transition:leave="transition duration-300" x-transition:leave-end="opacity-0">
+        <div class="flex items-start gap-2.5">
+          <img src="{% static 'img/screens/logo-sol.png' %}" alt="" class="h-8 w-8 rounded-lg bg-[#C8792B] p-0.5">
+          <div class="min-w-0 text-[12px] leading-snug"><p class="flex justify-between font-semibold"><span>Panadería Sol</span><span class="font-normal text-ink-soft">ahora</span></p><p x-text="notifText"></p></div>
         </div>
-        <div class="mt-5 grid grid-cols-4 gap-2.5">
-          <template x-for="i in 8" :key="i">
-            <div class="grid aspect-square place-items-center rounded-full text-xl transition-colors duration-300" :class="i <= n ? 'bg-white' : 'ring-2 ring-white/60'" :data-demo="i">
-              <span x-text="i === 8 ? '🎁' : (i <= n ? '🍞' : '')"></span>
-            </div>
-          </template>
-        </div>
-        <div class="mt-5 rounded-2xl bg-white/15 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-white/75">Recompensa</p><p class="font-semibold">Un pan dulce gratis</p></div>
       </div>
-      <div class="absolute -bottom-5 -left-4 rounded-2xl bg-white px-4 py-3 text-sm font-semibold shadow-lift" x-show="toast" x-transition>🔔 Te falta <span x-text="8 - n"></span> para tu premio</div>
+      <!-- rubber stamp -->
+      <div class="wiggle absolute -right-1 bottom-6 z-10 grid h-28 w-28 place-items-center rounded-full border-[5px] border-dashed border-brand bg-cream/80 text-center font-display text-sm font-extrabold uppercase leading-tight text-brand shadow-soft backdrop-blur sm:right-6">+1<br>sello</div>
     </div>
   </div>
 </section>
 
-<!-- 4 steps -->
-<section id="como-funciona" class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-  <h2 class="text-center text-4xl font-bold" data-animate>Cuatro pasos y listo</h2>
-  <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-    <div class="card" data-animate><p class="font-display text-4xl font-extrabold text-brand">1</p><h3 class="mt-2 text-xl font-bold">Créala</h3><p class="mt-1 text-ink-soft">Tu logo, tus colores, el ícono del sello, la meta y la recompensa.</p></div>
-    <div class="card" data-animate><p class="font-display text-4xl font-extrabold text-brand">2</p><h3 class="mt-2 text-xl font-bold">Publícala</h3><p class="mt-1 text-ink-soft">Descarga un póster con QR para el mostrador o comparte el enlace.</p></div>
-    <div class="card" data-animate><p class="font-display text-4xl font-extrabold text-brand">3</p><h3 class="mt-2 text-xl font-bold">Tus clientes</h3><p class="mt-1 text-ink-soft">Escanean, escriben nombre y correo, y la tarjeta queda en su celular.</p></div>
-    <div class="card" data-animate><p class="font-display text-4xl font-extrabold text-brand">4</p><h3 class="mt-2 text-xl font-bold">Míralo todo</h3><p class="mt-1 text-ink-soft">Visitas, clientes que regresan, nuevos miembros y horas pico.</p></div>
+<!-- ============ MARQUEE ============ -->
+<section class="-rotate-1 border-y-2 border-ink bg-honey py-3">
+  <div class="flex overflow-hidden whitespace-nowrap">
+    <div class="marquee flex shrink-0 gap-10 pr-10 font-display text-2xl font-extrabold">
+      {% for i in "12" %}{% for ex in examples %}<span>{{ ex.emoji }} {{ ex.name }}</span><span>✦</span>{% endfor %}<span>💅 Uñas</span><span>✦</span><span>🍔 Comida rápida</span><span>✦</span><span>🛒 Minimercado</span><span>✦</span>{% endfor %}
+    </div>
   </div>
 </section>
 
-<!-- Examples -->
-<section class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-  <h2 class="text-center text-4xl font-bold" data-animate>Para cualquier tipo de local</h2>
-  <div class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-    {% for ex in examples %}
-    <div class="rounded-3xl p-4 text-white shadow-soft transition hover:-translate-y-1" style="background: {{ ex.color }}" data-animate>
-      <p class="text-3xl">{{ ex.emoji }}</p>
-      <p class="mt-3 font-display text-lg font-bold leading-tight">{{ ex.name }}</p>
-      <p class="mt-1 text-xs text-white/80">{{ ex.goal }} sellos · {{ ex.reward }}</p>
+<!-- ============ PROBLEM ============ -->
+<section class="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+  <div class="grid items-center gap-10 lg:grid-cols-2">
+    <div data-reveal="left">
+      <p class="text-sm font-bold uppercase tracking-widest text-brand">El problema</p>
+      <h2 class="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">La tarjeta de cartón termina en la lavadora.</h2>
+      <p class="mt-5 text-lg text-ink-soft">Se arruga, se pierde o se queda en otra billetera. Y tú no sabes quién es tu cliente fiel, cada cuánto viene ni cuándo dejó de venir.</p>
+    </div>
+    <div class="grid grid-cols-2 gap-4" data-reveal="right">
+      <div class="rotate-[-3deg] rounded-3xl bg-white p-5 shadow-soft ring-1 ring-sand"><p class="text-3xl">🗑️</p><p class="mt-2 font-display text-lg font-bold line-through decoration-berry decoration-2">Tarjetas de cartón</p><p class="text-sm text-ink-soft">Se pierden y se copian.</p></div>
+      <div class="mt-8 rotate-[2deg] rounded-3xl bg-ink p-5 text-white shadow-lift"><p class="text-3xl">📱</p><p class="mt-2 font-display text-lg font-bold">SelloClub</p><p class="text-sm text-white/70">Vive en el celular. Imposible perderla.</p></div>
+      <div class="rotate-[2deg] rounded-3xl bg-white p-5 shadow-soft ring-1 ring-sand"><p class="text-3xl">🤷</p><p class="mt-2 font-display text-lg font-bold line-through decoration-berry decoration-2">“¿Quién es ese señor?”</p><p class="text-sm text-ink-soft">Cero datos de tus clientes.</p></div>
+      <div class="mt-8 rotate-[-2deg] rounded-3xl bg-brand p-5 text-white shadow-lift"><p class="text-3xl">📊</p><p class="mt-2 font-display text-lg font-bold">Sabes quién vuelve</p><p class="text-sm text-white/80">Y a quién extrañas.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="como-funciona" class="relative bg-ink py-24 text-white">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="max-w-2xl" data-reveal>
+      <p class="text-sm font-bold uppercase tracking-widest text-honey">Paso a paso</p>
+      <h2 class="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">Así funciona, de verdad.</h2>
+      <p class="mt-4 text-lg text-white/70">Estas son pantallas reales de SelloClub, con los datos de una panadería de ejemplo.</p>
+    </div>
+
+    {% for step in steps %}
+    <div class="mt-20 grid items-center gap-10 lg:grid-cols-2 {% if forloop.counter|divisibleby:2 %}lg:[&>*:first-child]:order-2{% endif %}">
+      <div data-reveal="{% if forloop.counter|divisibleby:2 %}right{% else %}left{% endif %}">
+        <div class="flex items-center gap-4">
+          <span class="grid h-14 w-14 shrink-0 rotate-[-6deg] place-items-center rounded-2xl bg-honey font-display text-3xl font-extrabold text-ink">{{ forloop.counter }}</span>
+          <h3 class="text-3xl font-extrabold">{{ step.title }}</h3>
+        </div>
+        <p class="mt-4 text-lg leading-relaxed text-white/75">{{ step.text }}</p>
+        <ul class="mt-5 space-y-2 text-white/85">{% for b in step.bullets %}<li class="flex gap-2"><span class="text-honey">✓</span>{{ b }}</li>{% endfor %}</ul>
+      </div>
+      <div class="flex justify-center" data-reveal="zoom">
+        {% if step.kind == "browser" %}<div class="w-full max-w-xl -rotate-1">{% include "public/_browser_shot.html" with src=step.img alt=step.title path=step.path %}</div>
+        {% elif step.kind == "paper" %}<img src="{% static step.img %}" alt="{{ step.title }}" class="w-64 rotate-3 rounded-sm shadow-lift ring-8 ring-white sm:w-72" loading="lazy">
+        {% else %}<div class="rotate-2">{% include "public/_phone_shot.html" with src=step.img alt=step.title %}</div>{% endif %}
+      </div>
     </div>
     {% endfor %}
   </div>
 </section>
 
-<!-- Wallets -->
-<section class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-  <div class="card grid items-center gap-8 bg-ink p-8 text-white ring-0 sm:p-12 lg:grid-cols-2" data-animate>
-    <div>
-      <h2 class="text-4xl font-bold">Sin descargar nada</h2>
-      <p class="mt-3 text-white/75">El cliente guarda la tarjeta en Apple Wallet o Google Wallet con un toque, o la abre en el navegador. Cada vez que suma un sello, la tarjeta se actualiza sola y le llega un aviso en la pantalla de bloqueo.</p>
+<!-- ============ WALLETS ============ -->
+<section id="wallets" class="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+  <div class="mx-auto max-w-2xl text-center" data-reveal>
+    <p class="text-sm font-bold uppercase tracking-widest text-brand">Así se ve en cada celular</p>
+    <h2 class="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">iPhone, Android o navegador: tu marca en todos.</h2>
+    <p class="mt-4 text-lg text-ink-soft">Cada sello actualiza la tarjeta sola y le avisa al cliente cuánto le falta para el premio.</p>
+    <button type="button" class="btn-dark mt-6" @click="stampNow()">Sumar un sello 👆</button>
+  </div>
+  <div class="mt-14 grid justify-items-center gap-12 md:grid-cols-3">
+    <div class="text-center" data-reveal data-delay="0">{% include "public/_mock_apple.html" %}<p class="mt-5 font-display text-xl font-bold">Apple Wallet</p><p class="text-sm text-ink-soft">Aviso en la pantalla de bloqueo</p></div>
+    <div class="text-center" data-reveal data-delay="0.1">{% include "public/_mock_google.html" %}<p class="mt-5 font-display text-xl font-bold">Google Wallet</p><p class="text-sm text-ink-soft">Se actualiza en segundos</p></div>
+    <div class="text-center" data-reveal data-delay="0.2">{% include "public/_phone_shot.html" with src="img/screens/card.webp" alt="Tarjeta web" width="w-[262px]" %}<p class="mt-5 font-display text-xl font-bold">Tarjeta web</p><p class="text-sm text-ink-soft">Funciona en cualquier celular</p></div>
+  </div>
+  <p class="mt-8 text-center text-xs text-ink-soft">Las vistas de Apple Wallet y Google Wallet son ilustraciones; cada Wallet ajusta tipografías y márgenes.</p>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {% for f in features %}
+    <div class="group rounded-3xl bg-white p-6 shadow-soft ring-1 ring-sand transition hover:-translate-y-1 hover:shadow-lift" data-reveal data-delay="{{ f.delay }}">
+      <p class="text-3xl transition group-hover:scale-110">{{ f.icon }}</p>
+      <p class="mt-3 font-display text-xl font-bold">{{ f.title }}</p>
+      <p class="mt-1 text-sm text-ink-soft">{{ f.text }}</p>
     </div>
-    <ul class="space-y-3 text-sm">
-      <li class="flex items-center gap-3 rounded-2xl bg-white/10 p-4">📱 <span>Apple Wallet y Google Wallet</span></li>
-      <li class="flex items-center gap-3 rounded-2xl bg-white/10 p-4">🌐 <span>Tarjeta web instalable, funciona en cualquier celular</span></li>
-      <li class="flex items-center gap-3 rounded-2xl bg-white/10 p-4">🔔 <span>Avisos automáticos al ganar el premio</span></li>
-      <li class="flex items-center gap-3 rounded-2xl bg-white/10 p-4">🔒 <span>Datos protegidos (Ley 1581 de 2012)</span></li>
-    </ul>
+    {% endfor %}
   </div>
 </section>
 
-<section class="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
-  <h2 class="text-4xl font-bold" data-animate>¿Listo para que vuelvan?</h2>
-  <p class="mt-3 text-lg text-ink-soft" data-animate>Crea tu club en 10 minutos.</p>
-  <a href="{% url 'accounts:register' %}" class="btn-primary btn-lg mt-8" data-animate>Crea tu club gratis</a>
+<!-- ============ FAQ ============ -->
+<section class="mx-auto max-w-3xl px-4 pb-24 sm:px-6">
+  <h2 class="text-center text-4xl font-extrabold" data-reveal>Preguntas frecuentes</h2>
+  <div class="mt-10 space-y-3">
+    {% for q in faqs %}
+    <details class="group rounded-2xl bg-white p-5 shadow-soft ring-1 ring-sand open:ring-brand/40" data-reveal>
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-bold">{{ q.q }}<span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sand transition group-open:rotate-45">+</span></summary>
+      <p class="mt-3 leading-relaxed text-ink-soft">{{ q.a }}</p>
+    </details>
+    {% endfor %}
+  </div>
 </section>
+
+<!-- ============ DEMO FORM ============ -->
+<section id="demo" class="px-4 pb-24 sm:px-6">
+  <div class="mx-auto grid max-w-6xl gap-10 overflow-hidden rounded-[2.5rem] bg-brand p-6 text-white shadow-lift sm:p-12 lg:grid-cols-[1fr_1.1fr]">
+    <div data-reveal="left">
+      <p class="text-sm font-bold uppercase tracking-widest text-white/80">Agenda tu demo</p>
+      <h2 class="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">Vamos a tu local y te lo dejamos funcionando.</h2>
+      <p class="mt-4 text-lg text-white/85">Te mostramos SelloClub con la tarjeta de tu negocio. Si te gusta, te creamos el acceso y sales con tu póster listo para imprimir.</p>
+      <ul class="mt-6 space-y-2 text-white/90"><li>☕ Visita en tu local o reunión virtual</li><li>🎨 Tu tarjeta diseñada en la demo</li><li>🖨️ Póster con QR listo para el mostrador</li></ul>
+      {% if CONTACT_WHATSAPP %}<a class="btn mt-8 bg-white text-ink hover:bg-cream" target="_blank" href="https://wa.me/{{ CONTACT_WHATSAPP }}?text={{ 'Hola! Quiero una demo de SelloClub'|urlencode }}">💬 Prefiero escribir por WhatsApp</a>{% endif %}
+    </div>
+    <form method="post" action="{% url 'public:demo' %}" class="rounded-3xl bg-cream p-5 text-ink sm:p-7" data-reveal="right" novalidate>
+      {% csrf_token %}
+      <div class="absolute -left-[9999px]" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+      {% if lead_form.errors %}<p class="mb-3 rounded-2xl bg-berry/10 p-3 text-sm text-berry">Revisa los campos marcados.</p>{% endif %}
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% field lead_form.name placeholder="Ej. Marta Gómez" %}
+        {% field lead_form.business_name placeholder="Ej. Panadería Sol" %}
+        {% field lead_form.category %}
+        {% field lead_form.city placeholder="Ej. Medellín" %}
+        {% field lead_form.phone placeholder="300 123 4567" inputmode="tel" %}
+        {% field lead_form.email placeholder="tucorreo@ejemplo.com" %}
+      </div>
+      <fieldset class="mt-4">
+        <legend class="label">{{ lead_form.preference.label }}</legend>
+        <div class="grid gap-2 sm:grid-cols-3">
+          {% for radio in lead_form.preference %}
+          <label class="cursor-pointer"><input type="radio" name="preference" value="{{ radio.data.value }}" class="peer sr-only" {% if radio.data.selected %}checked{% endif %}>
+            <span class="block h-full rounded-2xl bg-white p-3 text-sm font-semibold ring-1 ring-sand-dark transition peer-checked:bg-ink peer-checked:text-white">{{ radio.choice_label }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="mt-4">{% field lead_form.message placeholder="Ej. Tengo dos sedes" %}</div>
+      <button class="btn-dark btn-lg mt-5 w-full">Quiero mi demo</button>
+      <p class="mt-3 text-center text-xs text-ink-soft">Te escribimos por WhatsApp. Sin spam.</p>
+    </form>
+  </div>
+</section>
+</div>
 {% endblock %}
 {% block scripts %}
 <script>
-function demoCard() {
+function landing() {
+  const svgs = JSON.parse(document.getElementById('landing-svgs').textContent);
   return {
-    n: 5, toast: false,
-    run() {
-      setInterval(() => {
-        this.n = this.n >= 8 ? 1 : this.n + 1;
-        this.$nextTick(() => SC.pop(this.$el.querySelector(`[data-demo="${this.n}"]`)));
-        this.toast = this.n < 8;
-        if (this.n === 8) SC.confetti(["#C8792B", "#FFFFFF", "#F2B544"]);
-        setTimeout(() => this.toast = false, 1800);
-      }, 2400);
+    demo: { n: 5 }, notif: false, notifText: '', svgBread: svgs.bread, svgGift: svgs.gift, _t: null,
+    start() { this._t = setInterval(() => this.stampNow(true), 2600); },
+    stampNow(auto) {
+      if (!auto) { clearInterval(this._t); this._t = setInterval(() => this.stampNow(true), 4000); }
+      this.demo.n = this.demo.n >= 8 ? 1 : this.demo.n + 1;
+      const n = this.demo.n;
+      this.$nextTick(() => document.querySelectorAll(`[data-apple="${n}"],[data-google="${n}"]`).forEach((el) => SC.pop(el)));
+      this.notifText = n >= 8 ? '¡Ganaste un pan dulce gratis! Muéstralo en caja 🎁' : `Te falta${8 - n === 1 ? '' : 'n'} ${8 - n} sello${8 - n === 1 ? '' : 's'} para tu pan dulce gratis`;
+      this.notif = true; clearTimeout(this._n); this._n = setTimeout(() => (this.notif = false), 2000);
+      if (n >= 8 && !auto) SC.confetti(['#C8792B', '#FFFFFF', '#F2B544']);
+      if (!auto) SC.vibrate(30);
     },
   };
 }

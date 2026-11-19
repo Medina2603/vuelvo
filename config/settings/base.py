@@ -197,8 +197,18 @@ WALLETWALLET_API = env("WALLETWALLET_API", default="https://api.walletwallet.dev
 WALLETWALLET_PRO = env.bool("WALLETWALLET_PRO", default=False)
 WALLETWALLET_ENABLED = bool(WALLETWALLET_API_KEY) and not APPLE_WALLET_ENABLED
 
-# Optional: require this code to create an account, so only clients you sell to can sign up.
+# Who can create a business:
+# - PUBLIC_SIGNUP=False (default): nobody signs up alone. You create each client from /plataforma/
+#   after they pay; the landing page collects demo/meeting requests instead.
+# - PUBLIC_SIGNUP=True: open sign-up, optionally gated by SIGNUP_CODE.
+PUBLIC_SIGNUP = env.bool("PUBLIC_SIGNUP", default=False)
 SIGNUP_CODE = env("SIGNUP_CODE", default="")
+# Sales contact shown on the landing page and notified on each demo request.
+CONTACT_EMAIL = env("CONTACT_EMAIL", default="")
+CONTACT_WHATSAPP = env(
+    "CONTACT_WHATSAPP", default=""
+)  # digits with country code, e.g. 573001234567
+BOOKING_URL = env("BOOKING_URL", default="")  # optional Calendly / Google Calendar booking page
 
 # Google Wallet
 GOOGLE_WALLET_ISSUER_ID = env("GOOGLE_WALLET_ISSUER_ID", default="")

@@ -13,7 +13,9 @@ def save_program(form, business):
     program.refresh_from_db()
     logo = form.cleaned_data.get("logo")
     if logo:
-        business.logo = logo
+        from apps.core.images import optimize_logo
+
+        business.logo = optimize_logo(logo)
         business.save(update_fields=["logo", "updated_at"])
     refresh_program_passes(program)
     return program

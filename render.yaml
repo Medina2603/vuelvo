@@ -36,5 +36,9 @@ services:
         sync: false
       - key: WALLETWALLET_API_KEY  # Apple Wallet without Apple account (ww_live_...)
         sync: false
-      - key: SIGNUP_CODE           # only people with this code can create a business
+      - key: PUBLIC_SIGNUP         # False: you create each client from /plataforma/
+        value: "False"
+      - key: CONTACT_EMAIL         # where demo requests are emailed
+        sync: false
+      - key: CONTACT_WHATSAPP      # your WhatsApp with country code, e.g. 573001234567
         sync: false

@@ -6,6 +6,9 @@ def business(request):
         "APP_NAME": settings.APP_NAME,
         "APPLE_WALLET_ENABLED": settings.APPLE_WALLET_ENABLED,
         "GOOGLE_WALLET_ENABLED": settings.GOOGLE_WALLET_ENABLED,
+        "PUBLIC_SIGNUP": settings.PUBLIC_SIGNUP,
+        "CONTACT_WHATSAPP": settings.CONTACT_WHATSAPP,
+        "BOOKING_URL": settings.BOOKING_URL,
     }
     user = getattr(request, "user", None)
     if user is not None and user.is_authenticated and hasattr(request, "business"):

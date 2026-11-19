@@ -19,6 +19,11 @@ def register(request):
         return redirect("dashboard:home")
     invite_token = request.GET.get("invitacion") or request.POST.get("invitacion")
     invite = StaffInvite.objects.filter(token=invite_token).first() if invite_token else None
+    from django.conf import settings as conf
+
+    if not conf.PUBLIC_SIGNUP and invite is None:
+        messages.info(request, "Las cuentas se crean al contratar SelloClub. Agenda una demo.")
+        return redirect("/#demo")
     initial = {"email": invite.email} if invite else {}
     from django.conf import settings
 

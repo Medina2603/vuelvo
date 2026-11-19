@@ -1,0 +1,14 @@
+{% extends "public_base.html" %}
+{% block title %}¡Gracias! · SelloClub{% endblock %}
+{% block content %}
+<section class="mx-auto max-w-xl px-4 py-16 text-center">
+  <div class="stamp-in mx-auto grid h-24 w-24 rotate-[-8deg] place-items-center rounded-full border-4 border-dashed border-brand font-display text-xl font-extrabold text-brand">¡LISTO!</div>
+  <h1 class="mt-6 text-4xl font-extrabold">{% if lead %}Gracias, {{ lead.name }}{% else %}¡Gracias!{% endif %}</h1>
+  <p class="mt-3 text-lg text-ink-soft">Te escribimos por WhatsApp en menos de un día hábil para agendar {% if lead and lead.preference == 'visita' %}la visita a {{ lead.business_name }}{% else %}la demo{% endif %}.</p>
+  <div class="mt-8 flex flex-wrap justify-center gap-3">
+    {% if CONTACT_WHATSAPP %}<a class="btn-leaf btn-lg" target="_blank" href="https://wa.me/{{ CONTACT_WHATSAPP }}?text={{ 'Hola! Acabo de pedir una demo de SelloClub'|urlencode }}{% if lead %}{{ ' para '|urlencode }}{{ lead.business_name|urlencode }}{% endif %}">Escríbenos ya por WhatsApp</a>{% endif %}
+    {% if BOOKING_URL %}<a class="btn-dark btn-lg" target="_blank" href="{{ BOOKING_URL }}">Elegir fecha y hora</a>{% endif %}
+    <a class="btn-ghost btn-lg" href="/">Volver</a>
+  </div>
+</section>
+{% endblock %}

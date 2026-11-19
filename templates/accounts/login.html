@@ -13,4 +13,4 @@
   <a href="{% url 'accounts:password_reset' %}" class="block text-center text-sm font-semibold text-ink-soft hover:text-ink">¿Olvidaste tu contraseña?</a>
 </form>
 {% endblock %}
-{% block below %}¿No tienes cuenta? <a class="font-semibold text-brand" href="{% url 'accounts:register' %}">Crea tu club gratis</a>{% endblock %}
+{% block below %}¿Aún no tienes tu club? <a class="font-semibold text-brand" href="{% if PUBLIC_SIGNUP %}{% url 'accounts:register' %}{% else %}/#demo{% endif %}">{% if PUBLIC_SIGNUP %}Crea tu club{% else %}Agenda una demo{% endif %}</a>{% endblock %}

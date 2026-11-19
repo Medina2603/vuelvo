@@ -4,6 +4,7 @@ from django.urls import include, path
 
 from apps.core import views as core_views
 from apps.public import views as public_views
+from apps.public.urls import platform_patterns
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -18,6 +19,7 @@ urlpatterns = [
     path("", include("apps.members.urls")),
     path("wallet/apple/", include("apps.wallet_apple.urls")),
     path("wallet/google/", include("apps.wallet_google.urls")),
+    path("plataforma/", include(platform_patterns)),
     path("", include("apps.public.urls")),
 ]
 

@@ -1,0 +1,27 @@
+{% load static %}
+<div class="phone w-[262px] !rounded-[2.2rem]">
+  <div class="phone-screen aspect-[9/19.5] !rounded-[1.8rem] bg-white">
+    <div class="phone-punch"></div>
+    <div class="flex items-center justify-between px-5 pt-3 text-[10px] font-medium text-gray-700"><span>9:41</span><span>▾ ▮</span></div>
+    <div class="flex items-center gap-2 px-4 pt-5 text-[15px] font-medium text-gray-800"><span>←</span><span>Google Wallet</span></div>
+    <div class="mx-3 mt-4 overflow-hidden rounded-[20px] bg-[#C8792B] text-white shadow-md">
+      <div class="flex items-center gap-2 px-4 pt-4">
+        <img src="{% static 'img/screens/logo-sol.png' %}" alt="" class="h-7 w-7 rounded-full bg-white">
+        <span class="text-[12px]">Panadería Sol</span>
+      </div>
+      <div class="px-4 pt-2 text-[17px]">Club Panadería Sol</div>
+      <div class="grid grid-cols-2 px-4 pt-2 text-[11px]">
+        <div><div class="opacity-80">Sellos</div><div class="text-[16px]" x-text="demo.n + '/8'">5/8</div></div>
+        <div><div class="opacity-80">Premios</div><div class="text-[16px]" x-text="demo.n >= 8 ? 1 : 0">0</div></div>
+      </div>
+      <div class="flex justify-center py-3"><div class="rounded-xl bg-white p-2 text-center text-[8px] text-black">{% include "partials/fake_qr.html" %}<div>K7M2QX9PTA</div></div></div>
+      <div class="grid grid-cols-4 gap-1.5 bg-[#cf8538] px-6 py-3">
+        <template x-for="i in 8" :key="'g'+i">
+          <div class="grid aspect-square place-items-center rounded-full" :data-google="i" :class="i <= demo.n ? 'bg-white text-[#C8792B]' : 'ring-[1.5px] ring-white/60 text-white/50'">
+            <span class="block h-1/2 w-1/2" x-html="i === 8 ? svgGift : svgBread"></span>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+</div>

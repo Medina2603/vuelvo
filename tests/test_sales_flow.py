@@ -1,0 +1,124 @@
+from django.core import mail
+from django.urls import reverse
+
+from apps.accounts.models import User
+from apps.businesses.models import Business
+from apps.public.models import Lead
+
+LEAD = {
+    "name": "Marta",
+    "business_name": "Café Luna",
+    "category": "cafe",
+    "city": "Medellín",
+    "phone": "300 123 4567",
+    "email": "marta@example.com",
+    "preference": "visita",
+}
+
+
+def test_landing_has_demo_form_and_screens(client, db):
+    html = client.get("/").content.decode()
+    assert 'id="demo"' in html and "Agenda una demo" in html
+    assert "img/screens/dashboard" in html and "Google Wallet" in html
+
+
+def test_demo_request_saves_lead_and_notifies(client, db):
+    r = client.post(reverse("public:demo"), LEAD)
+    assert r.status_code == 200 and "Gracias, Marta" in r.content.decode()
+    lead = Lead.objects.get()
+    assert lead.whatsapp_digits == "573001234567"
+    assert mail.outbox[0].to == ["ventas@selloclub.test"]
+
+
+def test_demo_request_invalid_shows_errors(client, db):
+    r = client.post(reverse("public:demo"), LEAD | {"phone": "12"})
+    assert r.status_code == 200 and not Lead.objects.exists()
+    assert "Revisa los campos" in r.content.decode()
+
+
+def test_demo_honeypot(client, db):
+    client.post(reverse("public:demo"), LEAD | {"website": "x"})
+    assert not Lead.objects.exists()
+
+
+def test_public_signup_closed_redirects_to_demo(client, db, settings):
+    settings.PUBLIC_SIGNUP = False
+    r = client.get(reverse("accounts:register"))
+    assert r.status_code == 302 and r.url == "/#demo"
+    r = client.post(
+        reverse("accounts:register"),
+        {"first_name": "X", "email": "x@example.com", "password": "una-clave-larga-99"},
+    )
+    assert not User.objects.filter(email="x@example.com").exists()
+
+
+def test_onboarding_closed_for_non_staff(client, db, settings):
+    from .factories import UserFactory
+
+    settings.PUBLIC_SIGNUP = False
+    client.force_login(UserFactory())
+    assert client.get(reverse("businesses:onboarding")).status_code == 403
+
+
+def test_platform_requires_staff(owner_client):
+    r = owner_client.get(reverse("platform:home"))
+    assert r.status_code == 302
+
+
+def test_platform_creates_client_with_password_link(client, db):
+    staff = User.objects.create_user("yo@selloclub.co", "clave-larga-123", is_staff=True)
+    client.force_login(staff)
+    lead = Lead.objects.create(**LEAD)
+    r = client.post(
+        reverse("platform:home"),
+        {
+            "owner_name": "Marta",
+            "owner_email": "marta@example.com",
+            "business_name": "Café Luna",
+            "category": "cafe",
+            "city": "Medellín",
+            "lead": str(lead.pk),
+        },
+    )
+    assert r.status_code == 200
+    business = Business.objects.get(name="Café Luna")
+    owner = business.owner
+    assert owner.email == "marta@example.com" and not owner.has_usable_password()
+    assert business.memberships.get(user=owner).role == "owner"
+    lead.refresh_from_db()
+    assert lead.status == "cliente"
+    url = r.context["created"]["url"]
+    assert "/cuenta/recuperar/" in url and url in mail.outbox[-1].body
+    # The link lets the owner set a password
+    path = url.replace("https://testserver.example", "")
+    client.logout()
+    r = client.get(path, follow=True)
+    assert "Nueva contraseña" in r.content.decode()
+
+
+def test_platform_toggle_business(client, business):
+    staff = User.objects.create_user("yo@selloclub.co", "clave-larga-123", is_staff=True)
+    client.force_login(staff)
+    client.post(reverse("platform:toggle", args=[business.id]))
+    business.refresh_from_db()
+    assert not business.is_active
+
+
+def test_logo_is_optimized(owner_client, business):
+    import io
+
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (2400, 1200), "red").save(buf, "PNG")
+    data = {
+        "name": business.name,
+        "category": business.category,
+        "timezone": business.timezone,
+        "logo": SimpleUploadedFile("big.png", buf.getvalue(), content_type="image/png"),
+    }
+    owner_client.post(reverse("businesses:settings"), data)
+    business.refresh_from_db()
+    business.logo.open("rb")
+    assert max(Image.open(business.logo).size) == 800
