@@ -1,0 +1,12 @@
+.venv
+.git
+__pycache__
+*.pyc
+db.sqlite3
+media
+staticfiles
+.test-media
+.pytest_cache
+.ruff_cache
+.django_tailwind_cli
+.env

@@ -194,7 +194,7 @@ function cardEditor(){
       ['s.stamp_icon','s.background_color','s.foreground_color','demo'].forEach(k => this.$watch(k, () => this.refreshStrip()));
     },
     filled(){ return Math.min(this.demo, this.s.stamps_required) },
-    cols(){ const n=this.s.stamps_required; return n<=6 ? n : Math.ceil(n/2) > 6 ? 5 : Math.ceil(n/2) },
+    cols(){ const n=this.s.stamps_required; return n<=6 ? n : (n<=12 ? Math.ceil(n/2) : 5) },
     missingLabel(){ const m=this.s.stamps_required-this.filled(); return m<=0 ? '¡Premio listo!' : (m===1 ? '1 sello' : m+' sellos') },
     setBg(c){
       if(!/^#[0-9a-fA-F]{6}$/.test(c)) return;

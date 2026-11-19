@@ -70,7 +70,7 @@
             </div>
             <p class="font-display text-4xl font-extrabold leading-none" x-text="m.progress"></p>
           </div>
-          <div class="mt-4 grid gap-2" :style="`grid-template-columns: repeat(${m.required <= 6 ? m.required : (m.required <= 10 ? 5 : (m.required <= 12 ? 6 : 5))}, minmax(0,1fr))`">
+          <div class="mt-4 grid gap-2" :style="`grid-template-columns: repeat(${m.required <= 6 ? m.required : (m.required <= 8 ? 4 : (m.required <= 10 ? 5 : (m.required <= 12 ? 6 : 5)))}, minmax(0,1fr))`">
             <template x-for="i in m.required" :key="i">
               <div class="grid aspect-square place-items-center rounded-full" :data-stamp="i"
                    :style="i <= m.stamps_in_card ? 'background: {{ program.foreground_color }}; color: {{ program.background_color }}' : 'box-shadow: inset 0 0 0 2px {{ program.label_color }}; color: {{ program.label_color }}'">

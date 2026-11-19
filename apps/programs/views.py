@@ -48,7 +48,7 @@ def editor(request):
         "onboarding": onboarding,
         "palette": PALETTE,
         "icons": STAMP_ICONS,
-        "initial_json": json.dumps(initial, default=str),
+        "initial_json": json.loads(json.dumps(initial, default=str)),
         "svgs": stamp_svgs(),
     }
     return render(request, "programs/editor.html", ctx)

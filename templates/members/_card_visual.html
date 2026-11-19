@@ -13,7 +13,7 @@
     </div>
   </div>
   {% with n=program.stamps_required %}
-  <div class="relative mt-5 grid gap-2.5" style="grid-template-columns: repeat({% if n <= 6 %}{{ n }}{% elif n <= 10 %}5{% elif n <= 12 %}6{% else %}5{% endif %}, minmax(0, 1fr))" data-stamps data-filled="{{ member.stamps_in_card }}">
+  <div class="relative mt-5 grid gap-2.5" style="grid-template-columns: repeat({% if n <= 6 %}{{ n }}{% elif n <= 8 %}4{% elif n <= 10 %}5{% elif n <= 12 %}6{% else %}5{% endif %}, minmax(0, 1fr))" data-stamps data-filled="{{ member.stamps_in_card }}">
     {% for i in "x"|rjust:n|make_list %}
       {% with idx=forloop.counter %}
       <div class="grid aspect-square place-items-center rounded-full" data-stamp="{{ idx }}"
