@@ -152,7 +152,12 @@ EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
-EMAIL_TIMEOUT = 15
+EMAIL_TIMEOUT = 8
+# Render's free plan blocks outbound SMTP. Use an HTTPS email API instead, e.g. Brevo (free,
+# 300 emails/day): EMAIL_BACKEND=anymail.backends.brevo.EmailBackend + BREVO_API_KEY.
+if env("BREVO_API_KEY", default=""):
+    # A Brevo key wins over SMTP: free hosts like Render block outbound SMTP ports.
+    EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
 ANYMAIL = {
     "RESEND_API_KEY": env("RESEND_API_KEY", default=""),
     "POSTMARK_SERVER_TOKEN": env("POSTMARK_SERVER_TOKEN", default=""),

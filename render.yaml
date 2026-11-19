@@ -27,7 +27,7 @@ services:
         value: "587"
       - key: EMAIL_HOST_USER       # your Gmail address
         sync: false
-      - key: EMAIL_HOST_PASSWORD   # Gmail app password (16 letters)
+      - key: BREVO_API_KEY         # emails via Brevo API (Render free blocks SMTP)
         sync: false
       - key: DEFAULT_FROM_EMAIL    # e.g. SelloClub <tucorreo@gmail.com>
         sync: false

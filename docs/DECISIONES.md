@@ -94,3 +94,9 @@ Decisiones que no estaban en la spec, o que se apartan de ella, con su motivo.
     2026): 2 primeros meses a $40.000. Al crear un cliente con $40.000, la app programa el cambio a $59.900
     (`price_after`, `price_change_on`), que se aplica al registrar el primer pago desde esa fecha. Se quitaron
     Fundadores y Pro (Apple Wallet queda para después).
+32. **Correo por API (Brevo) en vez de SMTP**: Render gratis bloquea los puertos SMTP salientes ("Network is
+    unreachable"), así que Gmail SMTP no funciona ahí. Si existe `BREVO_API_KEY` se usa Brevo (plan gratis de
+    300 correos al día) mediante django-anymail.
+33. **Tareas en segundo plano sin worker**: sin Redis, `enqueue` ejecuta las tareas (correos, push de Apple,
+    Google Wallet) en un hilo después de responder, para que el usuario nunca espere. En los tests se ejecutan
+    en línea (`ENQUEUE_IN_THREAD=False`).

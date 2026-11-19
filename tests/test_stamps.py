@@ -126,7 +126,8 @@ def test_expire_rewards(member, program):
     assert CardEvent.objects.filter(kind="expire").count() == 1
 
 
-def test_stamp_enqueues_pass_update(member, monkeypatch):
+def test_stamp_enqueues_pass_update(member, monkeypatch, settings):
+    settings.CELERY_TASK_ALWAYS_EAGER = False  # with a broker the task goes to the worker
     calls = []
     from apps.stamps import tasks
 
@@ -310,3 +311,13 @@ def test_delete_member_anonymizes(owner_client, member):
     assert not member.is_active
     assert member.name == "Cliente eliminado"
     assert "@invalid" in member.email
+
+
+def test_without_broker_tasks_run_in_background_thread(member, monkeypatch, settings):
+    from apps.core import tasks_util
+
+    settings.ENQUEUE_IN_THREAD = True
+    started = []
+    monkeypatch.setattr(tasks_util, "_run_in_thread", lambda task, a, k: started.append(task.name))
+    add_stamps(member)
+    assert started == ["apps.stamps.tasks.update_member_passes"]
