@@ -2,7 +2,7 @@
 # Render → New → Blueprint → pick this repo. Then fill the variables marked sync: false.
 services:
   - type: web
-    name: selloclub
+    name: vuelvo
     runtime: docker
     plan: free
     region: ohio                   # same region as the Neon database (AWS us-east-2)
