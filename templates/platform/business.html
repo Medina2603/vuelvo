@@ -1,10 +1,10 @@
-{% extends "app_base.html" %}{% load ui humanize %}
+{% extends "platform/base.html" %}{% load ui humanize %}
 {% block title %}{{ b.name }} · Plataforma{% endblock %}
 {% block content %}
-{% include "platform/_nav.html" %}
+<a href="{% url 'platform:clients' %}" class="text-sm font-semibold text-brand">← Clientes</a>
 {% if new_password %}{% include "platform/_credentials.html" with name=b.owner.first_name email=b.owner.email password=new_password login_url=login_url join_url=join_url business_name=b.name %}{% endif %}
 
-<div class="mt-2 grid gap-6 lg:grid-cols-3">
+<div class="mt-4 grid gap-6 lg:grid-cols-3">
   <div class="space-y-6 lg:col-span-2">
     <div class="card" data-animate>
       <div class="flex flex-wrap items-start justify-between gap-3">
@@ -12,18 +12,21 @@
           <h2 class="truncate text-2xl font-bold">{{ b.name }}</h2>
           <p class="text-sm text-ink-soft">{{ b.get_category_display }}{% if b.city %} · {{ b.city }}{% endif %} · creado {{ b.created_at|date:"j M Y" }}</p>
         </div>
+        <div class="flex flex-wrap gap-2">
+        {% if b.reminder_url %}<a href="{{ b.reminder_url }}" target="_blank" class="btn-leaf px-4 py-2 text-sm">Recordar pago</a>{% endif %}
         <form method="post" action="{% url 'platform:toggle' b.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
           <button class="{% if b.is_active %}btn-danger{% else %}btn-leaf{% endif %} px-4 py-2 text-sm">{% if b.is_active %}Suspender{% else %}Activar{% endif %}</button>
         </form>
+        </div>
       </div>
       <dl class="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         <div class="rounded-2xl bg-cream p-3"><dt class="text-ink-soft">Estado</dt><dd class="font-semibold">{% if b.is_active %}Activo{% else %}Suspendido{% endif %}</dd></div>
-        <div class="rounded-2xl bg-cream p-3"><dt class="text-ink-soft">Clientes</dt><dd class="font-semibold">{{ b.n_members|intcomma }}</dd></div>
+        <div class="rounded-2xl bg-cream p-3"><dt class="text-ink-soft">Cobro</dt><dd>{% include "platform/_status.html" %}</dd></div>
         <div class="rounded-2xl bg-cream p-3"><dt class="text-ink-soft">Mensualidad</dt><dd class="font-semibold">${{ b.monthly_price|intcomma }}</dd></div>
         <div class="rounded-2xl bg-cream p-3"><dt class="text-ink-soft">Pagado hasta</dt><dd class="font-semibold {% if b.billing_status == 'vencido' %}text-berry{% endif %}">{{ b.paid_until|date:"j M Y"|default:"—" }}</dd></div>
       </dl>
       <div class="mt-4 space-y-1 text-sm">
-        <p>Dueño: <strong>{{ b.owner.first_name }}</strong> · {{ b.owner.email }}</p>
+        <p>Dueño: <strong>{{ b.owner.first_name }}</strong> · {{ b.owner.email }}{% if b.phone %} · {{ b.phone }}{% endif %}</p>
         <p>Página de inscripción: <a class="font-semibold text-brand underline" href="{{ join_url }}" target="_blank">{{ join_url }}</a></p>
         {% if b.billing_notes %}<p class="text-ink-soft">Notas: {{ b.billing_notes }}</p>{% endif %}
       </div>

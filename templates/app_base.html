@@ -24,7 +24,6 @@
     </div>
     {% endif %}
     <nav class="ml-auto hidden items-center gap-1 md:flex">
-      {% if user.is_staff %}<a href="{% url 'platform:home' %}" class="nav-link {% if '/plataforma/' in request.path %}active{% endif %}">Plataforma</a>{% endif %}
       {% if is_owner %}<a href="{{ home_url }}" class="nav-link {% if request.path == home_url %}active{% endif %}">Inicio</a>{% endif %}
       <a href="{{ scan_url }}" class="nav-link {% if request.path == scan_url %}active{% endif %}">Escanear</a>
       <a href="{{ clients_url }}" class="nav-link {% if clients_url in request.path %}active{% endif %}">Clientes</a>
@@ -38,11 +37,12 @@
       <div x-cloak x-show="open" @click.outside="open = false" x-transition class="absolute right-0 mt-2 w-56 rounded-2xl bg-white p-2 shadow-lift ring-1 ring-sand">
         <p class="truncate px-3 py-2 text-xs text-ink-soft">{{ user.email }}</p>
         {% if is_owner %}
+        <a href="{% url 'businesses:plan' %}" class="block rounded-xl px-3 py-2 text-sm hover:bg-sand">Mi plan</a>
         <a href="{{ team_url }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-sand">Equipo</a>
         <a href="{{ settings_url }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-sand">Datos del negocio</a>
         {% endif %}
         <a href="{% url 'accounts:password_change' %}" class="block rounded-xl px-3 py-2 text-sm hover:bg-sand">Cambiar contraseña</a>
-        {% if user.is_staff %}<a href="{% url 'platform:home' %}" class="block rounded-xl px-3 py-2 text-sm font-semibold text-brand hover:bg-brand-soft">Plataforma</a>{% endif %}
+        {% if user.is_staff %}<a href="{% url 'platform:home' %}" class="block rounded-xl px-3 py-2 text-sm font-semibold text-brand hover:bg-brand-soft">Ir al panel de administración</a>{% endif %}
         <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
           <button class="w-full rounded-xl px-3 py-2 text-left text-sm text-berry hover:bg-berry/5">Cerrar sesión</button>
         </form>
@@ -57,6 +57,10 @@
     <span class="text-2xl">🔑</span><span class="flex-1"><strong>Cambia tu contraseña.</strong> La que tienes te la dio {{ APP_NAME }}; elige una solo tuya.</span><span class="font-semibold text-brand">Cambiar →</span>
   </a>
   {% endif %}
+  {% if is_owner and current_business.monthly_price %}{% with st=current_business.billing_status %}{% if st == "vencido" or st == "por_vencer" %}
+  <a href="{% url 'businesses:plan' %}" class="mb-6 flex items-center gap-3 rounded-2xl p-4 text-sm ring-1 {% if st == 'vencido' %}bg-berry/10 ring-berry/30{% else %}bg-honey/20 ring-honey/50{% endif %}">
+    <span class="text-2xl">💳</span><span class="flex-1">{% if st == 'vencido' %}<strong>Tu mensualidad está vencida</strong> desde el {{ current_business.paid_until|date:"j M" }}.{% else %}<strong>Tu mensualidad vence</strong> el {{ current_business.paid_until|date:"j M" }}.{% endif %} Paga para que tu club siga activo.</span><span class="font-semibold text-brand">Pagar →</span>
+  </a>{% endif %}{% endwith %}{% endif %}
   {% block content %}{% endblock %}
 </main>
 

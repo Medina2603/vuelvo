@@ -1,0 +1,26 @@
+{% extends "platform/base.html" %}{% load humanize %}
+{% block title %}Solicitudes · Admin {{ APP_NAME }}{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold" data-animate>Solicitudes de demo</h1>
+<p class="mt-1 text-ink-soft" data-animate>Lo que llega desde el formulario de la página de inicio.</p>
+<div class="mt-6 overflow-hidden rounded-[var(--radius-card)] bg-white shadow-soft ring-1 ring-sand" data-animate>
+  <ul class="divide-y divide-sand">
+    {% for l in leads %}
+    <li class="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+      <div class="min-w-0 flex-1">
+        <p class="font-semibold">{{ l.business_name }} <span class="font-normal text-ink-soft">· {{ l.get_category_display }} · {{ l.city }}</span></p>
+        <p class="text-ink-soft">{{ l.name }} · {{ l.phone }}{% if l.email %} · {{ l.email }}{% endif %} · {{ l.get_preference_display }} · {{ l.created_at|naturaltime }}</p>
+        {% if l.message %}<p class="mt-1 text-ink-soft">“{{ l.message }}”</p>{% endif %}
+      </div>
+      <a class="btn-leaf px-3 py-1.5 text-xs" target="_blank" href="https://wa.me/{{ l.whatsapp_digits }}?text={{ 'Hola '|urlencode }}{{ l.name|urlencode }}{{ ', te escribo de Vuelvo por la demo para '|urlencode }}{{ l.business_name|urlencode }}">WhatsApp</a>
+      <form method="post" action="{% url 'platform:lead_status' l.id %}">{% csrf_token %}
+        <select name="status" class="rounded-full border-0 bg-sand px-3 py-1.5 text-xs font-semibold" onchange="this.form.submit()">
+          {% for v, label in l.STATUS_CHOICES %}<option value="{{ v }}" {% if v == l.status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </form>
+      {% if l.status != 'cliente' %}<a class="btn-primary px-3 py-1.5 text-xs" href="{% url 'platform:new' %}?lead={{ l.id }}">Crear cuenta</a>{% endif %}
+    </li>
+    {% empty %}<li class="px-4 py-12 text-center text-ink-soft">Aún no llegan solicitudes. Comparte la página en redes.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

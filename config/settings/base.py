@@ -209,6 +209,10 @@ CONTACT_WHATSAPP = env(
     "CONTACT_WHATSAPP", default=""
 )  # digits with country code, e.g. 573001234567
 BOOKING_URL = env("BOOKING_URL", default="")
+# Monthly subscription payments (manual for now): a payment link (Bold / Wompi / Mercado Pago)
+# and/or instructions (Nequi, Bre-B key, bank account) shown to business owners in "Mi plan".
+PAYMENT_LINK_URL = env("PAYMENT_LINK_URL", default="")
+PAYMENT_INSTRUCTIONS = env("PAYMENT_INSTRUCTIONS", default="")
 # Platform admin created on startup by `manage.py ensure_admin` (see Dockerfile).
 ADMIN_EMAIL = env("ADMIN_EMAIL", default="")
 # Data controller (Ley 1581 de 2012) shown in the privacy policy.

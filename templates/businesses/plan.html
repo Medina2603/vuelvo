@@ -1,0 +1,26 @@
+{% extends "app_base.html" %}{% load humanize %}
+{% block title %}Mi plan · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold" data-animate>Mi plan</h1>
+<p class="mt-1 text-ink-soft" data-animate>Tu suscripción a {{ APP_NAME }} para {{ b.name }}.</p>
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <div class="card lg:col-span-2" data-animate>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div><p class="text-sm text-ink-soft">Mensualidad</p><p class="font-display text-4xl font-bold">${{ b.monthly_price|intcomma }}</p></div>
+      {% if b.billing_status == 'al_dia' %}<span class="chip bg-leaf-soft px-3 py-1.5 text-leaf">✓ Al día</span>
+      {% elif b.billing_status == 'por_vencer' %}<span class="chip bg-honey/30 px-3 py-1.5">Vence pronto</span>
+      {% elif b.billing_status == 'vencido' %}<span class="chip bg-berry/10 px-3 py-1.5 text-berry">Pago vencido</span>{% endif %}
+    </div>
+    <p class="mt-4 text-sm">{% if b.paid_until %}Tu plan está pago hasta el <strong>{{ b.paid_until|date:"j \d\e F \d\e Y" }}</strong>.{% else %}Aún no hay pagos registrados.{% endif %}</p>
+    <h2 class="mt-6 text-lg font-bold">Pagos</h2>
+    <ul class="mt-2 divide-y divide-sand text-sm">
+      {% for p in payments %}<li class="flex flex-wrap justify-between gap-2 py-2"><span>{{ p.created_at|date:"j M Y" }}</span><span class="font-semibold">${{ p.amount|intcomma }}</span><span class="text-ink-soft">hasta {{ p.period_end|date:"j M Y" }}</span></li>
+      {% empty %}<li class="py-3 text-ink-soft">Sin pagos todavía.</li>{% endfor %}
+    </ul>
+  </div>
+  <div class="card h-fit" data-animate>
+    <h2 class="text-lg font-bold">Pagar</h2>
+    <div class="mt-3">{% include "businesses/_pay_options.html" %}</div>
+  </div>
+</div>
+{% endblock %}

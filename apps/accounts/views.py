@@ -46,6 +46,17 @@ class LoginView(auth_views.LoginView):
     authentication_form = LoginForm
     redirect_authenticated_user = True
 
+    def get_success_url(self):
+        url = self.get_redirect_url()
+        if url:
+            return url
+        from django.urls import reverse
+
+        user = self.request.user
+        if user.is_staff and not user.memberships.exists():
+            return reverse("platform:home")
+        return reverse("dashboard:home")
+
 
 class PasswordResetView(auth_views.PasswordResetView):
     template_name = "accounts/password_reset.html"

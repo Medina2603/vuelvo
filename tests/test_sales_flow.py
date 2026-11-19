@@ -70,7 +70,7 @@ def test_platform_creates_client_with_password_link(client, db):
     client.force_login(staff)
     lead = Lead.objects.create(**LEAD)
     r = client.post(
-        reverse("platform:home"),
+        reverse("platform:new"),
         {
             "owner_name": "Marta",
             "owner_email": "marta@example.com",

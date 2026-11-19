@@ -1,0 +1,6 @@
+<div class="space-y-3">
+  {% if payment_link %}<a href="{{ payment_link }}" target="_blank" rel="noopener" class="btn-primary btn-lg w-full">💳 Pagar mensualidad</a>{% endif %}
+  {% if payment_instructions %}<div class="rounded-2xl bg-cream p-4 text-sm"><p class="font-semibold">También puedes pagar así:</p><p class="mt-1 whitespace-pre-line text-ink-soft">{{ payment_instructions }}</p></div>{% endif %}
+  {% if whatsapp_paid %}<a href="{{ whatsapp_paid }}" target="_blank" rel="noopener" class="btn-leaf w-full">✅ Ya pagué, avisar por WhatsApp</a>{% endif %}
+  {% if not payment_link and not payment_instructions and not whatsapp_paid %}<p class="text-sm text-ink-soft">Escríbenos para coordinar el pago.</p>{% endif %}
+</div>

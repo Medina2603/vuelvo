@@ -1,0 +1,5 @@
+{% if not b.is_active %}<span class="chip bg-ink text-white">Suspendido</span>
+{% elif b.billing_status == 'vencido' %}<span class="chip bg-berry/10 text-berry">Vencido · {{ b.paid_until|date:"j M" }}</span>
+{% elif b.billing_status == 'por_vencer' %}<span class="chip bg-honey/30 text-ink">Vence {{ b.paid_until|date:"j M" }}</span>
+{% elif b.billing_status == 'al_dia' %}<span class="chip bg-leaf-soft text-leaf">Al día · {{ b.paid_until|date:"j M" }}</span>
+{% else %}<span class="chip bg-sand text-ink-soft">Sin pagos</span>{% endif %}

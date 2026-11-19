@@ -5,8 +5,15 @@ from apps.businesses.permissions import business_required
 from . import queries
 
 
-@business_required
 def home(request):
+    # Platform admins without a business of their own land on their separate panel.
+    if request.user.is_authenticated and request.user.is_staff and not request.business:
+        return redirect("platform:home")
+    return _business_home(request)
+
+
+@business_required
+def _business_home(request):
     if not request.membership.is_owner:
         return redirect("stamps:scanner")
     business = request.business

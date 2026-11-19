@@ -1,30 +1,102 @@
-"""Platform owner area (/plataforma/): demo requests, client accounts and billing. Staff only."""
+"""Platform owner panel (/plataforma/): subscribed clients, billing and demo requests.
+
+Separate from the businesses' app. "Clients" here are the businesses that pay for the service,
+not the end customers who collect stamps.
+"""
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
-from django.db.models import Count, Q
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from apps.businesses.models import Business
+from apps.businesses.models import Business, Payment
 
 from .forms import BillingForm, NewClientForm, PaymentForm, SetPasswordForm
 from .models import Lead
-from .services import create_client, platform_stats, register_payment, set_owner_password
+from .services import (
+    create_client,
+    platform_stats,
+    register_payment,
+    reminder_whatsapp_url,
+    set_owner_password,
+)
 
 staff_required = staff_member_required(login_url="accounts:login")
+
+FILTERS = {
+    "": "Todos",
+    "al_dia": "Al día",
+    "por_vencer": "Por vencer",
+    "vencido": "Vencidos",
+    "sin_pago": "Sin pagos",
+    "suspendido": "Suspendidos",
+}
 
 
 def _login_url():
     return settings.SITE_URL + reverse("accounts:login")
 
 
+def _join_url(business):
+    return settings.SITE_URL + reverse("members:join", args=[business.slug])
+
+
+def _with_reminders(businesses):
+    for b in businesses:
+        b.reminder_url = (
+            reminder_whatsapp_url(b) if b.billing_status in ("vencido", "por_vencer") else ""
+        )
+    return businesses
+
+
 @staff_required
 def home(request):
-    lead = None
+    today = timezone.localdate()
+    attention = list(
+        Business.objects.select_related("owner")
+        .filter(is_active=True, paid_until__lte=today + timezone.timedelta(days=5))
+        .order_by("paid_until")[:10]
+    )
+    ctx = {
+        "stats": platform_stats(),
+        "attention": _with_reminders(attention),
+        "leads": Lead.objects.filter(status="nuevo")[:5],
+        "recent_payments": Payment.objects.select_related("business")[:6],
+        "section": "home",
+    }
+    return render(request, "platform/home.html", ctx)
+
+
+@staff_required
+def clients(request):
+    q = request.GET.get("q", "").strip()
+    flt = request.GET.get("estado", "")
+    qs = Business.objects.select_related("owner").order_by("-is_active", "paid_until", "name")
+    if q:
+        qs = qs.filter(Q(name__icontains=q) | Q(owner__email__icontains=q) | Q(city__icontains=q))
+    items = list(qs[:500])
+    if flt == "suspendido":
+        items = [b for b in items if not b.is_active]
+    elif flt:
+        items = [b for b in items if b.is_active and b.billing_status == flt]
+    ctx = {
+        "clients": _with_reminders(items),
+        "q": q,
+        "estado": flt,
+        "filters": FILTERS,
+        "section": "clients",
+    }
+    return render(request, "platform/clients.html", ctx)
+
+
+@staff_required
+def new_client(request):
     initial = {}
+    lead = None
     if request.GET.get("lead"):
         lead = Lead.objects.filter(pk=request.GET["lead"]).first()
         if lead:
@@ -40,38 +112,28 @@ def home(request):
     created = None
     if request.method == "POST" and form.is_valid():
         data = form.cleaned_data
-        business, url = create_client(**data, by=request.user)
+        business, _url = create_client(**data, by=request.user)
         created = {
             "business": business,
             "email": data["owner_email"].lower(),
             "password": data["password"],
-            "login_url": _login_url(),
-            "join_url": settings.SITE_URL + reverse("members:join", args=[business.slug]),
         }
         messages.success(request, f"Creamos {business.name}. Copia los datos de acceso.")
         form = NewClientForm()
-    q = request.GET.get("q", "").strip()
-    businesses = Business.objects.select_related("owner").annotate(n_members=Count("members"))
-    if q:
-        businesses = businesses.filter(Q(name__icontains=q) | Q(owner__email__icontains=q))
     ctx = {
         "form": form,
         "created": created,
-        "stats": platform_stats(),
-        "leads": Lead.objects.exclude(status__in=["cliente", "descartado"])[:50],
-        "businesses": businesses.order_by("-is_active", "paid_until", "-created_at")[:300],
         "lead": lead,
-        "q": q,
+        "login_url": _login_url(),
+        "join_url": _join_url(created["business"]) if created else "",
+        "section": "new",
     }
-    return render(request, "platform/home.html", ctx)
+    return render(request, "platform/new_client.html", ctx)
 
 
 @staff_required
 def business_detail(request, business_id):
-    business = get_object_or_404(
-        Business.objects.select_related("owner").annotate(n_members=Count("members")),
-        pk=business_id,
-    )
+    business = get_object_or_404(Business.objects.select_related("owner"), pk=business_id)
     action = request.POST.get("action")
     pwd_form = SetPasswordForm(request.POST if action == "password" else None)
     pay_form = PaymentForm(
@@ -90,9 +152,7 @@ def business_detail(request, business_id):
             messages.success(request, "Contraseña actualizada. Envíasela al dueño.")
         elif action == "payment" and pay_form.is_valid():
             p = register_payment(business, by=request.user, **pay_form.cleaned_data)
-            messages.success(
-                request, f"Pago registrado. Queda al día hasta el {p.period_end:%d/%m/%Y}."
-            )
+            messages.success(request, f"Pago registrado. Al día hasta el {p.period_end:%d/%m/%Y}.")
             return redirect("platform:business", business_id=business.pk)
         elif action == "billing" and bill_form.is_valid():
             business.monthly_price = bill_form.cleaned_data["monthly_price"]
@@ -100,6 +160,7 @@ def business_detail(request, business_id):
             business.save(update_fields=["monthly_price", "billing_notes", "updated_at"])
             messages.success(request, "Datos de cobro guardados.")
             return redirect("platform:business", business_id=business.pk)
+    business.reminder_url = reminder_whatsapp_url(business)
     ctx = {
         "b": business,
         "pwd_form": pwd_form,
@@ -107,11 +168,28 @@ def business_detail(request, business_id):
         "bill_form": bill_form,
         "new_password": new_password,
         "login_url": _login_url(),
+        "join_url": _join_url(business),
         "payments": business.payments.select_related("registered_by")[:50],
         "team": business.memberships.select_related("user"),
-        "join_url": settings.SITE_URL + reverse("members:join", args=[business.slug]),
+        "section": "clients",
     }
     return render(request, "platform/business.html", ctx)
+
+
+@staff_required
+def leads(request):
+    ctx = {"leads": Lead.objects.all()[:200], "section": "leads"}
+    return render(request, "platform/leads.html", ctx)
+
+
+@staff_required
+def payments(request):
+    ctx = {
+        "payments": Payment.objects.select_related("business", "registered_by")[:300],
+        "section": "payments",
+        "stats": platform_stats(),
+    }
+    return render(request, "platform/payments.html", ctx)
 
 
 @staff_required
@@ -122,7 +200,7 @@ def lead_status(request, lead_id):
     if status in dict(Lead.STATUS_CHOICES):
         lead.status = status
         lead.save(update_fields=["status", "updated_at"])
-    return redirect("platform:home")
+    return redirect(request.POST.get("next") or "platform:leads")
 
 
 @staff_required
@@ -133,4 +211,4 @@ def toggle_business(request, business_id):
     business.save(update_fields=["is_active", "updated_at"])
     state = "activado" if business.is_active else "suspendido"
     messages.success(request, f"{business.name} quedó {state}.")
-    return redirect(request.POST.get("next") or "platform:home")
+    return redirect(request.POST.get("next") or "platform:clients")

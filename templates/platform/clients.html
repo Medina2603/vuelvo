@@ -1,0 +1,31 @@
+{% extends "platform/base.html" %}{% load humanize %}
+{% block title %}Clientes · Admin {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-3" data-animate>
+  <div><h1 class="text-3xl font-bold">Clientes</h1><p class="mt-1 text-ink-soft">Negocios suscritos a {{ APP_NAME }}.</p></div>
+  <a href="{% url 'platform:new' %}" class="btn-primary">➕ Nuevo cliente</a>
+</div>
+<form class="mt-5 space-y-3" data-animate>
+  <input class="input" type="search" name="q" value="{{ q }}" placeholder="Buscar por negocio, correo o ciudad">
+  <div class="flex flex-wrap gap-2">
+    {% for key, label in filters.items %}
+    <button name="estado" value="{{ key }}" class="chip px-3 py-1.5 ring-1 ring-sand-dark {% if estado == key %}bg-ink text-white{% else %}bg-white{% endif %}">{{ label }}</button>
+    {% endfor %}
+  </div>
+</form>
+<div class="mt-5 overflow-hidden rounded-[var(--radius-card)] bg-white shadow-soft ring-1 ring-sand" data-animate>
+  <ul class="divide-y divide-sand">
+    {% for b in clients %}
+    <li class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex-nowrap">
+      <a href="{% url 'platform:business' b.id %}" class="flex min-w-0 flex-1 items-center gap-3">
+        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-soft font-display font-bold uppercase text-brand">{{ b.name|slice:":1" }}</span>
+        <span class="min-w-0"><span class="block truncate font-semibold">{{ b.name }}</span><span class="block truncate text-xs text-ink-soft">{{ b.owner.email }}{% if b.city %} · {{ b.city }}{% endif %}</span></span>
+      </a>
+      <span class="w-24 text-right text-sm font-semibold">${{ b.monthly_price|intcomma }}</span>
+      {% include "platform/_status.html" %}
+      {% if b.reminder_url %}<a href="{{ b.reminder_url }}" target="_blank" class="btn-leaf px-3 py-1 text-xs">Recordar</a>{% endif %}
+    </li>
+    {% empty %}<li class="px-4 py-12 text-center text-ink-soft">No hay clientes con ese filtro.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

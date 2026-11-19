@@ -1,0 +1,19 @@
+{% extends "platform/base.html" %}{% load humanize %}
+{% block title %}Pagos · Admin {{ APP_NAME }}{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold" data-animate>Pagos</h1>
+<p class="mt-1 text-ink-soft" data-animate>Cobrado este mes: <strong class="text-ink">${{ stats.collected_month|intcomma }}</strong> · Ingreso mensual esperado: <strong class="text-ink">${{ stats.mrr|intcomma }}</strong></p>
+<div class="mt-6 overflow-hidden rounded-[var(--radius-card)] bg-white shadow-soft ring-1 ring-sand" data-animate>
+  <ul class="divide-y divide-sand text-sm">
+    {% for p in payments %}
+    <li class="flex flex-wrap items-center gap-3 px-4 py-3">
+      <a href="{% url 'platform:business' p.business_id %}" class="min-w-0 flex-1 truncate font-semibold hover:text-brand">{{ p.business.name }}</a>
+      <span class="font-semibold">${{ p.amount|intcomma }}</span>
+      <span class="text-ink-soft">hasta {{ p.period_end|date:"j M Y" }}</span>
+      <span class="hidden min-w-0 truncate text-ink-soft sm:inline">{{ p.note }}</span>
+      <span class="text-xs text-ink-soft">{{ p.created_at|date:"j M Y" }}</span>
+    </li>
+    {% empty %}<li class="px-4 py-12 text-center text-ink-soft">Aún no registras pagos. Se registran desde la ficha de cada cliente.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

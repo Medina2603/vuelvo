@@ -12,9 +12,17 @@ def _has_business(request):
 
 
 def _suspended(request):
+    from django.conf import settings
     from django.shortcuts import render
 
-    return render(request, "businesses/suspended.html", status=403)
+    from .plan import whatsapp_paid_url
+
+    ctx = {
+        "payment_link": settings.PAYMENT_LINK_URL,
+        "payment_instructions": settings.PAYMENT_INSTRUCTIONS,
+        "whatsapp_paid": whatsapp_paid_url(request.business) if settings.CONTACT_WHATSAPP else "",
+    }
+    return render(request, "businesses/suspended.html", ctx, status=403)
 
 
 def business_required(view):

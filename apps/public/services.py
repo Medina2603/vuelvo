@@ -70,22 +70,44 @@ def platform_stats() -> dict:
     from django.db.models import Sum
     from django.utils import timezone
 
-    from apps.businesses.models import Business
-    from apps.members.models import Member
-    from apps.stamps.models import CardEvent
+    from apps.businesses.models import Business, Payment
 
     active = Business.objects.filter(is_active=True)
     today = timezone.localdate()
+    month_start = today.replace(day=1)
     return {
-        "businesses": active.count(),
-        "members": Member.objects.filter(is_active=True, business__is_active=True).count(),
-        "stamps_30d": CardEvent.objects.filter(
-            kind="stamp", created_at__gte=timezone.now() - timedelta(days=30)
-        ).count(),
+        "clients": active.count(),
+        "suspended": Business.objects.filter(is_active=False).count(),
         "mrr": active.aggregate(s=Sum("monthly_price"))["s"] or 0,
         "overdue": active.filter(paid_until__lt=today).count(),
+        "due_soon": active.filter(
+            paid_until__gte=today, paid_until__lte=today + timedelta(days=5)
+        ).count(),
+        "collected_month": Payment.objects.filter(created_at__date__gte=month_start).aggregate(
+            s=Sum("amount")
+        )["s"]
+        or 0,
         "leads": Lead.objects.filter(status="nuevo").count(),
     }
+
+
+def reminder_whatsapp_url(business) -> str:
+    """WhatsApp link to remind the owner about the monthly payment (uses the business phone)."""
+    from urllib.parse import quote
+
+    digits = "".join(ch for ch in business.phone if ch.isdigit())
+    if len(digits) == 10 and digits.startswith("3"):
+        digits = "57" + digits
+    if len(digits) < 10:
+        return ""
+    when = business.paid_until.strftime("%d/%m/%Y") if business.paid_until else ""
+    verb = "venció" if business.billing_status == "vencido" else "vence"
+    text = (
+        f"Hola {business.owner.first_name}! Te recordamos que la mensualidad de "
+        f"{settings.APP_NAME} para {business.name} {verb} el {when}. "
+        f"Puedes ver cómo pagar en {settings.SITE_URL}/app/plan/"
+    )
+    return f"https://wa.me/{digits}?text={quote(text)}"
 
 
 @transaction.atomic

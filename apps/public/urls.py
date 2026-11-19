@@ -14,9 +14,13 @@ urlpatterns = [
 platform_patterns = (
     [
         path("", platform.home, name="home"),
-        path("solicitud/<uuid:lead_id>/estado/", platform.lead_status, name="lead_status"),
-        path("negocio/<uuid:business_id>/", platform.business_detail, name="business"),
-        path("negocio/<uuid:business_id>/activar/", platform.toggle_business, name="toggle"),
+        path("clientes/", platform.clients, name="clients"),
+        path("clientes/nuevo/", platform.new_client, name="new"),
+        path("clientes/<uuid:business_id>/", platform.business_detail, name="business"),
+        path("clientes/<uuid:business_id>/activar/", platform.toggle_business, name="toggle"),
+        path("solicitudes/", platform.leads, name="leads"),
+        path("solicitudes/<uuid:lead_id>/estado/", platform.lead_status, name="lead_status"),
+        path("pagos/", platform.payments, name="payments"),
     ],
     "platform",
 )

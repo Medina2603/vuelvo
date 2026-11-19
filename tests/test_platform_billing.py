@@ -33,7 +33,7 @@ def test_add_months():
 
 def test_create_client_with_password_and_first_payment(client, db):
     c = staff_client(client)
-    r = c.post(reverse("platform:home"), NEW)
+    r = c.post(reverse("platform:new"), NEW)
     assert r.status_code == 200
     html = r.content.decode()
     assert "inicial123" in html and "marta@example.com" in html
@@ -54,7 +54,7 @@ def test_create_client_with_password_and_first_payment(client, db):
 
 def test_owner_changes_password_clears_flag(client, db):
     c = staff_client(client)
-    c.post(reverse("platform:home"), NEW)
+    c.post(reverse("platform:new"), NEW)
     c.logout()
     owner = User.objects.get(email="marta@example.com")
     c.force_login(owner)
@@ -109,3 +109,58 @@ def test_billing_status(business):
 
 def test_platform_pages_need_staff(owner_client, business):
     assert owner_client.get(reverse("platform:business", args=[business.id])).status_code == 302
+
+
+def test_admin_login_goes_to_separate_panel(client, db):
+    User.objects.create_user("yo@vuelvo.co", "clave-larga-123", is_staff=True)
+    r = client.post(
+        reverse("accounts:login"), {"username": "yo@vuelvo.co", "password": "clave-larga-123"}
+    )
+    assert r.url == reverse("platform:home")
+    html = client.get(reverse("platform:home")).content.decode()
+    assert "Administración" in html and "Ingreso mensual" in html
+    assert "Escanear" not in html  # business app navigation is not shown
+    assert client.get(reverse("dashboard:home")).url == reverse("platform:home")
+
+
+def test_admin_pages_render(client, business):
+    c = staff_client(client)
+    for name in [
+        "platform:home",
+        "platform:clients",
+        "platform:new",
+        "platform:leads",
+        "platform:payments",
+    ]:
+        assert c.get(reverse(name)).status_code == 200, name
+    html = c.get(reverse("platform:clients")).content.decode()
+    assert business.name in html
+
+
+def test_clients_filter_by_status(client, business, other_business):
+    business.paid_until = timezone.localdate() - timedelta(days=2)
+    business.save()
+    c = staff_client(client)
+    html = c.get(reverse("platform:clients") + "?estado=vencido").content.decode()
+    assert business.name in html and other_business.name not in html
+
+
+def test_owner_plan_page_and_banner(owner_client, business, settings):
+    settings.PAYMENT_LINK_URL = "https://pagos.example/vuelvo"
+    business.monthly_price = 49900
+    business.paid_until = timezone.localdate() - timedelta(days=1)
+    business.save()
+    html = owner_client.get(reverse("businesses:plan")).content.decode()
+    assert "https://pagos.example/vuelvo" in html
+    assert "49.900" in html or "49,900" in html
+    assert (
+        "mensualidad está vencida" in owner_client.get(reverse("dashboard:home")).content.decode()
+    )
+
+
+def test_reminder_link_uses_business_phone(business):
+    from apps.public.services import reminder_whatsapp_url
+
+    business.phone = "320 410 4359"
+    business.paid_until = timezone.localdate() - timedelta(days=1)
+    assert reminder_whatsapp_url(business).startswith("https://wa.me/573204104359?text=")

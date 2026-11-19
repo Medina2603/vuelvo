@@ -47,6 +47,10 @@ services:
         value: Vuelvo
       - key: PRIVACY_PHONE
         value: "320 410 4359"
+      - key: PAYMENT_LINK_URL      # payment link (Bold / Wompi / Mercado Pago) shown in "Mi plan"
+        sync: false
+      - key: PAYMENT_INSTRUCTIONS  # e.g. "Nequi 320 410 4359 a nombre de ..."
+        sync: false
       - key: ADMIN_EMAIL           # your login for /plataforma/ (password link printed in Logs)
         sync: false
       - key: PRIVACY_EMAIL         # contact email shown in the privacy policy

@@ -83,3 +83,10 @@ Decisiones que no estaban en la spec, o que se apartan de ella, con su motivo.
 28. **Cobro manual**: `Business.monthly_price`, `paid_until` y el modelo `Payment`. "Registrar pago" extiende
     el período desde hoy o desde la fecha pagada (la que sea mayor) y reactiva el negocio. No hay suspensión
     automática: el panel marca "vencido" y tú decides.
+29. **Panel de administración separado** (`templates/platform/base.html`): menú lateral propio y, en celular,
+    pestañas abajo. El administrador entra directo ahí al iniciar sesión. Allí "clientes" son los negocios
+    suscritos; no se muestran los clientes finales ni los sellos.
+30. **Cobro mensual, versión 1 (manual)**: el dueño ve "Mi plan" (estado, historial y botón de pago con
+    `PAYMENT_LINK_URL` e instrucciones en `PAYMENT_INSTRUCTIONS`), además de un aviso cuando vence. El
+    administrador registra el pago y puede recordar por WhatsApp. Cobro automático con tarjeta (Mercado Pago o
+    Wompi) queda para una siguiente versión.
