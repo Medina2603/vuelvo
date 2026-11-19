@@ -10,13 +10,13 @@
 <div class="mt-6 grid gap-6 lg:grid-cols-3">
   <div class="card lg:col-span-2" data-animate>
     <h2 class="text-xl font-bold">Póster para imprimir</h2>
-    <div class="mt-4 grid gap-3 sm:grid-cols-3">
+    <div class="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
       {% for key, s in sizes.items %}
-      <a href="{% url 'programs:poster' key %}" class="group flex flex-col items-center gap-3 rounded-3xl bg-cream p-4 ring-1 ring-sand transition hover:-translate-y-0.5 hover:shadow-soft">
-        <div class="grid {% if key == 'tent' %}h-24 w-32{% else %}h-32 w-24{% endif %} place-items-center rounded-xl shadow-soft" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">
-          <span class="grid h-10 w-10 place-items-center rounded-lg bg-white text-[8px] text-black">QR</span>
+      <a href="{% url 'programs:poster' key %}" class="group flex flex-col items-center gap-2 rounded-2xl bg-cream p-2 text-center ring-1 ring-sand transition hover:-translate-y-0.5 hover:shadow-soft sm:gap-3 sm:rounded-3xl sm:p-4">
+        <div class="grid {% if key == 'tent' %}h-14 w-20 sm:h-24 sm:w-32{% else %}h-20 w-14 sm:h-32 sm:w-24{% endif %} place-items-center rounded-xl shadow-soft" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">
+          <span class="grid h-7 w-7 place-items-center rounded-md bg-white text-[7px] text-black sm:h-10 sm:w-10">QR</span>
         </div>
-        <span class="text-sm font-semibold">{{ s.label }}</span>
+        <span class="text-xs font-semibold leading-tight sm:text-sm">{{ s.label }}</span>
         <span class="text-xs text-brand group-hover:underline">Descargar PDF</span>
       </a>
       {% endfor %}

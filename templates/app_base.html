@@ -32,7 +32,7 @@
       <a href="{{ publish_url }}" class="nav-link {% if request.path == publish_url %}active{% endif %}">Publicar</a>
       {% endif %}
     </nav>
-    <div class="relative" x-data="{ open: false }">
+    <div class="relative ml-auto md:ml-0" x-data="{ open: false }">
       <button type="button" @click="open = !open" class="grid h-9 w-9 place-items-center rounded-full bg-ink text-sm font-bold uppercase text-white" aria-label="Menú de cuenta">{{ user.display_name|slice:":1" }}</button>
       <div x-cloak x-show="open" @click.outside="open = false" x-transition class="absolute right-0 mt-2 w-56 rounded-2xl bg-white p-2 shadow-lift ring-1 ring-sand">
         <p class="truncate px-3 py-2 text-xs text-ink-soft">{{ user.email }}</p>

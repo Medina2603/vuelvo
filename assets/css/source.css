@@ -57,7 +57,7 @@
   .btn-danger { @apply btn bg-white text-berry ring-1 ring-berry/30 hover:bg-berry/5; }
   .btn-lg { @apply px-7 py-4 text-base; }
 
-  .card { @apply rounded-[var(--radius-card)] bg-white/90 p-5 shadow-soft ring-1 ring-sand backdrop-blur-sm sm:p-6; }
+  .card { @apply min-w-0 rounded-[var(--radius-card)] bg-white/90 p-5 shadow-soft ring-1 ring-sand backdrop-blur-sm sm:p-6; }
   .label { @apply mb-1.5 block text-sm font-semibold text-ink; }
   .help { @apply mt-1 text-xs text-ink-soft; }
   .input {
