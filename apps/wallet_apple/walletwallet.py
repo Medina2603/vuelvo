@@ -39,7 +39,7 @@ def color_preset(hex_color: str) -> str:
     return min(PRESETS, key=lambda k: min(abs(hue - PRESETS[k]), 360 - abs(hue - PRESETS[k])))
 
 
-def payload(member) -> dict:
+def payload(member, pro: bool | None = None) -> dict:
     program = member.program
     business = member.business
     back = [
@@ -70,7 +70,7 @@ def payload(member) -> dict:
         "notification": status_message(member)[:256],
         "sharingProhibited": True,
     }
-    if settings.WALLETWALLET_PRO:
+    if settings.WALLETWALLET_PRO if pro is None else pro:
         from apps.programs.images import public_strip_url
         from apps.wallet_google.services import program_logo_url
 
@@ -96,12 +96,26 @@ def _check(response: httpx.Response, what: str) -> httpx.Response:
     return response
 
 
+def _is_plan_error(response: httpx.Response) -> bool:
+    """WalletWallet rejects Pro-only fields (color, images) on the free plan."""
+    return response.status_code in (400, 402, 403) and "pro" in response.text.lower()
+
+
+def _send(client: httpx.Client, method: str, url: str, member) -> httpx.Response:
+    """Send the branded (Pro) payload; if the plan does not allow it, retry with the basic one."""
+    response = client.request(method, url, json=payload(member))
+    if settings.WALLETWALLET_PRO and _is_plan_error(response):
+        logger.warning("WalletWallet Pro features rejected; falling back to the basic pass")
+        response = client.request(method, url, json=payload(member, pro=False))
+    return response
+
+
 def ensure_pass(member, client: httpx.Client | None = None) -> str:
     """Create the pass the first time and return the install page URL (shareUrl)."""
     if member.walletwallet_serial and member.walletwallet_url:
         return member.walletwallet_url
     client = client or _client()
-    data = _check(client.post("/api/passes", json=payload(member)), "create pass").json()
+    data = _check(_send(client, "POST", "/api/passes", member), "create pass").json()
     serial = data["serialNumber"]
     url = data.get("shareUrl") or f"https://pass.walletwallet.dev/p/{serial}"
     type(member).objects.filter(pk=member.pk).update(
@@ -120,5 +134,5 @@ def update_pass(member, client: httpx.Client | None = None) -> bool:
     if not member.is_active:
         _check(client.delete(f"/api/passes/{serial}"), "delete pass")
         return True
-    _check(client.put(f"/api/passes/{serial}", json=payload(member)), "update pass")
+    _check(_send(client, "PUT", f"/api/passes/{serial}", member), "update pass")
     return True

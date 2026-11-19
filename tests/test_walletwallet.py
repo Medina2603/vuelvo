@@ -141,3 +141,23 @@ def test_walletwallet_failure_never_breaks_stamping(settings, member):
         add_stamps(member)
     member.refresh_from_db()
     assert member.current_stamps == 1
+
+
+def test_pro_payload_falls_back_when_plan_rejects(settings, member):
+    settings.WALLETWALLET_ENABLED = True
+    settings.WALLETWALLET_API_KEY = "ww_live_test"
+    settings.WALLETWALLET_PRO = True
+    bodies = []
+
+    def handler(request):
+        body = json.loads(request.content)
+        bodies.append(body)
+        if "color" in body:
+            return httpx.Response(400, json={"error": "color is only available on the Pro plan"})
+        return httpx.Response(200, json={"serialNumber": "ww-9", "shareUrl": "https://p/ww-9"})
+
+    client = httpx.Client(
+        base_url="https://api.walletwallet.dev", transport=httpx.MockTransport(handler)
+    )
+    assert walletwallet.ensure_pass(member, client=client) == "https://p/ww-9"
+    assert "color" in bodies[0] and "colorPreset" in bodies[1]
