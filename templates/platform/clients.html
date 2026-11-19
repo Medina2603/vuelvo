@@ -23,7 +23,7 @@
       </a>
       <span class="w-24 text-right text-sm font-semibold">${{ b.monthly_price|intcomma }}</span>
       {% include "platform/_status.html" %}
-      {% if b.reminder_url %}<a href="{{ b.reminder_url }}" target="_blank" class="btn-leaf px-3 py-1 text-xs">Recordar</a>{% endif %}
+      {% if b.reminder_text %}<a href="#" data-wa-phone="{{ b.owner_whatsapp_digits }}" data-wa-text="{{ b.reminder_text }}" class="btn-leaf px-3 py-1.5 text-xs">Recordar</a>{% endif %}
     </li>
     {% empty %}<li class="px-4 py-12 text-center text-ink-soft">No hay clientes con ese filtro.</li>{% endfor %}
   </ul>

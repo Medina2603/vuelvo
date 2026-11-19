@@ -95,6 +95,25 @@
     });
   }
 
+  // WhatsApp links: <a data-wa-phone="57300..." data-wa-text="..."> or data-wa-text-from="#selector".
+  // Desktop opens WhatsApp Web (no app install needed); phones open the WhatsApp app.
+  function waUrl(phone, text) {
+    const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const t = encodeURIComponent(text || "");
+    const p = phone ? `phone=${phone}&` : "";
+    return mobile
+      ? `https://api.whatsapp.com/send?${p}text=${t}`
+      : `https://web.whatsapp.com/send?${p}text=${t}`;
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-wa-phone], [data-wa-text]");
+    if (!a) return;
+    e.preventDefault();
+    const src = a.dataset.waTextFrom ? document.querySelector(a.dataset.waTextFrom) : null;
+    const text = src ? (src.value !== undefined && src.tagName !== "PRE" ? src.value : src.innerText) : a.dataset.waText;
+    window.open(waUrl(a.dataset.waPhone, text), "_blank", "noopener");
+  });
+
   document.addEventListener("DOMContentLoaded", () => { enter(document); reveal(); });
   document.addEventListener("htmx:afterSwap", (e) => enter(e.target));
 })();

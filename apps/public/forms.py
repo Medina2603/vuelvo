@@ -44,6 +44,9 @@ class LeadForm(forms.ModelForm):
 class NewClientForm(forms.Form):
     owner_name = forms.CharField(label="Nombre del dueño", max_length=60)
     owner_email = forms.EmailField(label="Correo del dueño (será su usuario)")
+    owner_whatsapp = forms.CharField(
+        label="WhatsApp del dueño", max_length=20, help_text="Ej. 300 123 4567"
+    )
     password = forms.CharField(
         label="Contraseña inicial",
         min_length=8,
@@ -76,5 +79,6 @@ class PaymentForm(forms.Form):
 
 
 class BillingForm(forms.Form):
+    owner_whatsapp = forms.CharField(label="WhatsApp del dueño", max_length=20, required=False)
     monthly_price = forms.IntegerField(label="Mensualidad (COP)", min_value=0)
     billing_notes = forms.CharField(label="Notas de cobro", max_length=200, required=False)

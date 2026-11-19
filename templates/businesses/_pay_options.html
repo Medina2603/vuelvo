@@ -1,7 +1,7 @@
 <div class="space-y-3">
   {% if payment_link %}<a href="{{ payment_link }}" target="_blank" rel="noopener" class="btn-primary btn-lg w-full">💳 Pagar mensualidad</a>{% endif %}
-  {% if whatsapp_pay %}<a href="{{ whatsapp_pay }}" target="_blank" rel="noopener" class="{% if payment_link %}btn-ghost{% else %}btn-primary btn-lg{% endif %} w-full">💬 Pagar por WhatsApp</a>{% endif %}
+  {% if whatsapp_pay %}<a href="{{ whatsapp_pay }}" data-wa-phone="{{ CONTACT_WHATSAPP }}" data-wa-text="{{ whatsapp_pay_text }}" target="_blank" rel="noopener" class="{% if payment_link %}btn-ghost{% else %}btn-primary btn-lg{% endif %} w-full">💬 Pagar por WhatsApp</a>{% endif %}
   {% if payment_instructions %}<div class="rounded-2xl bg-cream p-4 text-sm"><p class="font-semibold">También puedes pagar así:</p><p class="mt-1 whitespace-pre-line text-ink-soft">{{ payment_instructions }}</p></div>{% endif %}
-  {% if whatsapp_paid %}<a href="{{ whatsapp_paid }}" target="_blank" rel="noopener" class="btn-leaf w-full">✅ Ya pagué, avisar</a>{% endif %}
+  {% if whatsapp_paid %}<a href="{{ whatsapp_paid }}" data-wa-phone="{{ CONTACT_WHATSAPP }}" data-wa-text="{{ whatsapp_paid_text }}" target="_blank" rel="noopener" class="btn-leaf w-full">✅ Ya pagué, avisar</a>{% endif %}
   <p class="text-xs text-ink-soft">Por WhatsApp te enviamos el link de pago. Apenas confirmemos, tu plan queda al día.</p>
 </div>

@@ -79,6 +79,7 @@ def test_platform_creates_client_with_password_link(client, db):
             "city": "Medellín",
             "lead": str(lead.pk),
             "password": "inicial123",
+            "owner_whatsapp": "3001234567",
         },
     )
     assert r.status_code == 200

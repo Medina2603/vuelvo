@@ -119,23 +119,15 @@ def platform_stats() -> dict:
     }
 
 
-def reminder_whatsapp_url(business) -> str:
-    """WhatsApp link to remind the owner about the monthly payment (uses the business phone)."""
-    from urllib.parse import quote
-
-    digits = "".join(ch for ch in business.phone if ch.isdigit())
-    if len(digits) == 10 and digits.startswith("3"):
-        digits = "57" + digits
-    if len(digits) < 10:
-        return ""
+def reminder_text(business) -> str:
     when = business.paid_until.strftime("%d/%m/%Y") if business.paid_until else ""
     verb = "venció" if business.billing_status == "vencido" else "vence"
-    text = (
+    price = f"${business.monthly_price:,}".replace(",", ".")
+    return (
         f"Hola {business.owner.first_name}! Te recordamos que la mensualidad de "
-        f"{settings.APP_NAME} para {business.name} {verb} el {when}. "
-        f"Puedes ver cómo pagar en {settings.SITE_URL}/app/plan/"
+        f"{settings.APP_NAME} para {business.name} ({price}) {verb} el {when}. "
+        "¿Te enviamos el link de pago?"
     )
-    return f"https://wa.me/{digits}?text={quote(text)}"
 
 
 @transaction.atomic
@@ -148,6 +140,7 @@ def create_client(
     city="",
     lead=None,
     password="",
+    owner_whatsapp="",
     monthly_price=0,
     first_payment=False,
     by=None,
@@ -164,6 +157,9 @@ def create_client(
     if password:
         set_owner_password(user, password)
     business = create_business(user, name=business_name, category=category, city=city)
+    if owner_whatsapp:
+        business.owner_whatsapp = owner_whatsapp.strip()
+        business.save(update_fields=["owner_whatsapp"])
     if monthly_price:
         from django.utils import timezone
 

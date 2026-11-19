@@ -21,7 +21,7 @@ from .services import (
     create_client,
     platform_stats,
     register_payment,
-    reminder_whatsapp_url,
+    reminder_text,
     set_owner_password,
 )
 
@@ -47,9 +47,8 @@ def _join_url(business):
 
 def _with_reminders(businesses):
     for b in businesses:
-        b.reminder_url = (
-            reminder_whatsapp_url(b) if b.billing_status in ("vencido", "por_vencer") else ""
-        )
+        due = b.billing_status in ("vencido", "por_vencer")
+        b.reminder_text = reminder_text(b) if due and b.owner_whatsapp_digits else ""
     return businesses
 
 
@@ -121,6 +120,7 @@ def new_client(request):
             "business": business,
             "email": data["owner_email"].lower(),
             "password": data["password"],
+            "phone": business.owner_whatsapp_digits,
         }
         messages.success(request, f"Creamos {business.name}. Copia los datos de acceso.")
         form = NewClientForm()
@@ -146,7 +146,11 @@ def business_detail(request, business_id):
     )
     bill_form = BillingForm(
         request.POST if action == "billing" else None,
-        initial={"monthly_price": business.monthly_price, "billing_notes": business.billing_notes},
+        initial={
+            "monthly_price": business.monthly_price,
+            "billing_notes": business.billing_notes,
+            "owner_whatsapp": business.owner_whatsapp,
+        },
     )
     new_password = None
     if request.method == "POST":
@@ -161,10 +165,13 @@ def business_detail(request, business_id):
         elif action == "billing" and bill_form.is_valid():
             business.monthly_price = bill_form.cleaned_data["monthly_price"]
             business.billing_notes = bill_form.cleaned_data["billing_notes"]
-            business.save(update_fields=["monthly_price", "billing_notes", "updated_at"])
+            business.owner_whatsapp = bill_form.cleaned_data["owner_whatsapp"].strip()
+            business.save(
+                update_fields=["monthly_price", "billing_notes", "owner_whatsapp", "updated_at"]
+            )
             messages.success(request, "Datos de cobro guardados.")
             return redirect("platform:business", business_id=business.pk)
-    business.reminder_url = reminder_whatsapp_url(business)
+    business.reminder_text = reminder_text(business) if business.owner_whatsapp_digits else ""
     ctx = {
         "b": business,
         "pwd_form": pwd_form,

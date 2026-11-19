@@ -63,6 +63,7 @@ class Business(TimeStampedModel):
     monthly_price = models.PositiveIntegerField("mensualidad (COP)", default=0)
     paid_until = models.DateField("pagado hasta", null=True, blank=True)
     billing_notes = models.CharField("notas de cobro", max_length=200, blank=True)
+    owner_whatsapp = models.CharField("WhatsApp del dueño", max_length=20, blank=True)
     # Scheduled price change (e.g. promo: 2 months at $40.000, then $59.900)
     price_after = models.PositiveIntegerField("precio después de la promo", null=True, blank=True)
     price_change_on = models.DateField("cambia de precio el", null=True, blank=True)
@@ -84,6 +85,14 @@ class Business(TimeStampedModel):
     @property
     def instagram_handle(self):
         return self.instagram.lstrip("@").strip()
+
+    @property
+    def owner_whatsapp_digits(self) -> str:
+        """Owner WhatsApp in international format (falls back to the business phone)."""
+        digits = "".join(ch for ch in (self.owner_whatsapp or self.phone) if ch.isdigit())
+        if len(digits) == 10 and digits.startswith("3"):
+            digits = "57" + digits
+        return digits if len(digits) >= 10 else ""
 
     @property
     def billing_status(self) -> str:

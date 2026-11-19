@@ -13,7 +13,7 @@
         {% if l.plan %}<p class="mt-1"><span class="chip bg-honey/30">Plan: {{ l.plan|title }}</span></p>{% endif %}
         {% if l.message %}<p class="mt-1 text-ink-soft">“{{ l.message }}”</p>{% endif %}
       </div>
-      <a class="btn-leaf px-3 py-1.5 text-xs" target="_blank" href="https://wa.me/{{ l.whatsapp_digits }}?text={{ 'Hola '|urlencode }}{{ l.name|urlencode }}{{ ', te escribo de Vuelvo por la demo para '|urlencode }}{{ l.business_name|urlencode }}">WhatsApp</a>
+      <a href="#" class="btn-leaf px-3 py-1.5 text-xs" data-wa-phone="{{ l.whatsapp_digits }}" data-wa-text="Hola {{ l.name }}, te escribo de {{ APP_NAME }} por la demo para {{ l.business_name }}.">WhatsApp</a>
       <form method="post" action="{% url 'platform:lead_status' l.id %}">{% csrf_token %}
         <select name="status" class="rounded-full border-0 bg-sand px-3 py-1.5 text-xs font-semibold" onchange="this.form.submit()">
           {% for v, label in l.STATUS_CHOICES %}<option value="{{ v }}" {% if v == l.status %}selected{% endif %}>{{ label }}</option>{% endfor %}

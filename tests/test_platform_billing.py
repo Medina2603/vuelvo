@@ -17,6 +17,7 @@ def staff_client(client):
 NEW = {
     "owner_name": "Marta",
     "owner_email": "marta@example.com",
+    "owner_whatsapp": "300 123 4567",
     "password": "inicial123",
     "business_name": "Café Luna",
     "category": "cafe",
@@ -158,12 +159,21 @@ def test_owner_plan_page_and_banner(owner_client, business, settings):
     )
 
 
-def test_reminder_link_uses_business_phone(business):
-    from apps.public.services import reminder_whatsapp_url
+def test_reminder_uses_owner_whatsapp(business):
+    from apps.public.services import reminder_text
 
-    business.phone = "320 410 4359"
+    business.phone = "604 444 5566"
+    business.owner_whatsapp = "320 410 4359"
+    business.monthly_price = 59900
     business.paid_until = timezone.localdate() - timedelta(days=1)
-    assert reminder_whatsapp_url(business).startswith("https://wa.me/573204104359?text=")
+    assert business.owner_whatsapp_digits == "573204104359"
+    assert "venció" in reminder_text(business) and "$59.900" in reminder_text(business)
+
+
+def test_credentials_card_has_whatsapp_button(client, db):
+    c = staff_client(client)
+    html = c.post(reverse("platform:new"), NEW).content.decode()
+    assert 'data-wa-phone="573001234567"' in html and "Enviar por WhatsApp" in html
 
 
 def test_promo_price_switches_after_two_months(client, db):

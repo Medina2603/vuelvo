@@ -21,7 +21,7 @@
       <li class="flex flex-wrap items-center gap-3 py-3">
         <a href="{% url 'platform:business' b.id %}" class="min-w-0 flex-1"><p class="truncate font-semibold">{{ b.name }}</p><p class="truncate text-xs text-ink-soft">{{ b.owner.first_name }} · ${{ b.monthly_price|intcomma }}/mes</p></a>
         {% include "platform/_status.html" %}
-        {% if b.reminder_url %}<a href="{{ b.reminder_url }}" target="_blank" class="btn-leaf px-3 py-1.5 text-xs">Recordar</a>{% endif %}
+        {% if b.reminder_text %}<a href="#" data-wa-phone="{{ b.owner_whatsapp_digits }}" data-wa-text="{{ b.reminder_text }}" class="btn-leaf px-3 py-1.5 text-xs">Recordar</a>{% endif %}
       </li>
       {% empty %}<li class="py-6 text-center text-ink-soft">🎉 Todos tus clientes están al día.</li>{% endfor %}
     </ul>

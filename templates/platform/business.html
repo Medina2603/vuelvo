@@ -2,7 +2,7 @@
 {% block title %}{{ b.name }} · Plataforma{% endblock %}
 {% block content %}
 <a href="{% url 'platform:clients' %}" class="text-sm font-semibold text-brand">← Clientes</a>
-{% if new_password %}{% include "platform/_credentials.html" with name=b.owner.first_name email=b.owner.email password=new_password login_url=login_url join_url=join_url business_name=b.name %}{% endif %}
+{% if new_password %}{% include "platform/_credentials.html" with name=b.owner.first_name email=b.owner.email password=new_password login_url=login_url join_url=join_url business_name=b.name phone=b.owner_whatsapp_digits %}{% endif %}
 
 <div class="mt-4 grid gap-6 lg:grid-cols-3">
   <div class="space-y-6 lg:col-span-2">
@@ -13,7 +13,7 @@
           <p class="text-sm text-ink-soft">{{ b.get_category_display }}{% if b.city %} · {{ b.city }}{% endif %} · creado {{ b.created_at|date:"j M Y" }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
-        {% if b.reminder_url %}<a href="{{ b.reminder_url }}" target="_blank" class="btn-leaf px-4 py-2 text-sm">Recordar pago</a>{% endif %}
+        {% if b.reminder_text %}<a href="#" data-wa-phone="{{ b.owner_whatsapp_digits }}" data-wa-text="{{ b.reminder_text }}" class="btn-leaf px-4 py-2 text-sm">Recordar pago</a>{% endif %}
         <form method="post" action="{% url 'platform:toggle' b.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
           <button class="{% if b.is_active %}btn-danger{% else %}btn-leaf{% endif %} px-4 py-2 text-sm">{% if b.is_active %}Suspender{% else %}Activar{% endif %}</button>
         </form>
@@ -26,7 +26,8 @@
         <div class="rounded-2xl bg-cream p-3"><dt class="text-ink-soft">Pagado hasta</dt><dd class="font-semibold {% if b.billing_status == 'vencido' %}text-berry{% endif %}">{{ b.paid_until|date:"j M Y"|default:"—" }}</dd></div>
       </dl>
       <div class="mt-4 space-y-1 text-sm">
-        <p>Dueño: <strong>{{ b.owner.first_name }}</strong> · {{ b.owner.email }}{% if b.phone %} · {{ b.phone }}{% endif %}</p>
+        <p>Dueño: <strong>{{ b.owner.first_name }}</strong> · {{ b.owner.email }}{% if b.owner_whatsapp %} · WhatsApp {{ b.owner_whatsapp }}{% elif b.phone %} · {{ b.phone }}{% endif %}</p>
+        {% if not b.owner_whatsapp_digits %}<p class="text-berry">Falta el WhatsApp del dueño para enviarle mensajes (agrégalo en "Datos de cobro").</p>{% endif %}
         <p>Página de inscripción: <a class="font-semibold text-brand underline" href="{{ join_url }}" target="_blank">{{ join_url }}</a></p>
         {% if b.billing_notes %}<p class="text-ink-soft">Notas: {{ b.billing_notes }}</p>{% endif %}
         {% if b.price_change_on %}<p><span class="chip bg-honey/30">Desde el {{ b.price_change_on|date:"j M Y" }} pasa a ${{ b.price_after|intcomma }}/mes</span></p>{% endif %}
@@ -65,7 +66,7 @@
     </form>
     <form method="post" class="card space-y-3" data-animate>{% csrf_token %}<input type="hidden" name="action" value="billing">
       <h2 class="text-lg font-bold">Datos de cobro</h2>
-      {% field bill_form.monthly_price inputmode="numeric" %}{% field bill_form.billing_notes placeholder="Ej. paga los 5 de cada mes" %}
+      {% field bill_form.owner_whatsapp inputmode="tel" placeholder="300 123 4567" %}{% field bill_form.monthly_price inputmode="numeric" %}{% field bill_form.billing_notes placeholder="Ej. paga los 5 de cada mes" %}
       <button class="btn-ghost w-full">Guardar</button>
     </form>
   </div>
