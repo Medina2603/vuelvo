@@ -69,9 +69,16 @@
     },
     countUp(el, to, duration) {
       if (!el) return;
-      if (reduce || !M) { el.textContent = to; return; }
-      const from = parseInt(el.textContent, 10) || 0;
-      M.animate((p) => { el.textContent = Math.round(from + (to - from) * p).toLocaleString("es-CO"); }, { duration: duration || 0.8, easing: "ease-out" });
+      const fmt = (n) => Math.round(n).toLocaleString("es-CO");
+      if (reduce) { el.textContent = fmt(to); return; }
+      const ms = (duration || 0.8) * 1000;
+      const t0 = performance.now();
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / ms);
+        el.textContent = fmt(to * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
     },
   };
 
