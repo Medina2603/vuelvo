@@ -209,6 +209,8 @@ CONTACT_WHATSAPP = env(
     "CONTACT_WHATSAPP", default=""
 )  # digits with country code, e.g. 573001234567
 BOOKING_URL = env("BOOKING_URL", default="")
+# Platform admin created on startup by `manage.py ensure_admin` (see Dockerfile).
+ADMIN_EMAIL = env("ADMIN_EMAIL", default="")
 # Data controller (Ley 1581 de 2012) shown in the privacy policy.
 PRIVACY_OWNER = env("PRIVACY_OWNER", default="Vuelvo")
 PRIVACY_OWNER_ID = env("PRIVACY_OWNER_ID", default="")  # cédula o NIT

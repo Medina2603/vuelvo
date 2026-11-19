@@ -122,3 +122,17 @@ def test_logo_is_optimized(owner_client, business):
     business.refresh_from_db()
     business.logo.open("rb")
     assert max(Image.open(business.logo).size) == 800
+
+
+def test_ensure_admin(db, settings, capsys):
+    from django.core.management import call_command
+
+    settings.ADMIN_EMAIL = "Jefe@Example.com"
+    call_command("ensure_admin")
+    user = User.objects.get(email="jefe@example.com")
+    assert user.is_staff and user.is_superuser and not user.has_usable_password()
+    assert "/cuenta/recuperar/" in capsys.readouterr().out
+    user.set_password("una-clave-larga-99")
+    user.save()
+    call_command("ensure_admin")
+    assert "ADMIN PASSWORD LINK" not in capsys.readouterr().out

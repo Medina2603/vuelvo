@@ -47,5 +47,7 @@ services:
         value: Vuelvo
       - key: PRIVACY_PHONE
         value: "320 410 4359"
+      - key: ADMIN_EMAIL           # your login for /plataforma/ (password link printed in Logs)
+        sync: false
       - key: PRIVACY_EMAIL         # contact email shown in the privacy policy
         sync: false
