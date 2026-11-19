@@ -15,12 +15,13 @@ def _suspended(request):
     from django.conf import settings
     from django.shortcuts import render
 
-    from .plan import whatsapp_paid_url
+    from .plan import whatsapp_paid_url, whatsapp_pay_url
 
     ctx = {
         "payment_link": settings.PAYMENT_LINK_URL,
         "payment_instructions": settings.PAYMENT_INSTRUCTIONS,
         "whatsapp_paid": whatsapp_paid_url(request.business) if settings.CONTACT_WHATSAPP else "",
+        "whatsapp_pay": whatsapp_pay_url(request.business) if settings.CONTACT_WHATSAPP else "",
     }
     return render(request, "businesses/suspended.html", ctx, status=403)
 

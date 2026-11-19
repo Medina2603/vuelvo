@@ -1,0 +1,39 @@
+# Weekly PostgreSQL backup (Neon) stored as a private GitHub artifact for 90 days.
+# Setup: GitHub repo → Settings → Secrets and variables → Actions → New repository secret
+#   name: DATABASE_URL   value: the Neon connection string (postgresql://...)
+name: Backup base de datos
+
+on:
+  schedule:
+    - cron: "0 8 * * 1"   # Mondays 03:00 Colombia
+  workflow_dispatch: {}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Skip if secret is missing
+        id: check
+        run: |
+          if [ -z "${{ secrets.DATABASE_URL }}" ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Install pg_dump 18 (newer client dumps older servers too)
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-18
+      - name: Dump
+        if: steps.check.outputs.skip != 'true'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          /usr/lib/postgresql/18/bin/pg_dump "$DATABASE_URL" --no-owner --no-privileges -Fc -f vuelvo-$(date +%F).dump
+          ls -lh *.dump
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.skip != 'true'
+        with:
+          name: vuelvo-db-${{ github.run_id }}
+          path: "*.dump"
+          retention-days: 90
