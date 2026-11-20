@@ -244,8 +244,10 @@ def csrf_failure(request, reason=""):
         if request.user.is_authenticated:
             return redirect("dashboard:home")
         messages.info(request, "Tu sesión se renovó. Escribe de nuevo tu correo y contraseña.")
+        from urllib.parse import quote
+
         next_url = request.POST.get("next") or request.GET.get("next") or ""
-        return redirect(f"{login_url}?next={next_url}" if next_url else login_url)
+        return redirect(f"{login_url}?next={quote(next_url)}" if next_url else login_url)
     return render(request, "errors/csrf.html", status=403)
 
 

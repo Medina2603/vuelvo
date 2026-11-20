@@ -53,6 +53,16 @@ FILTERS = {
 }
 
 
+def _safe_next(request, fallback):
+    """Only follow `next` if it points to this site."""
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    nxt = request.POST.get("next", "")
+    if nxt and url_has_allowed_host_and_scheme(nxt, {request.get_host()}, request.is_secure()):
+        return nxt
+    return fallback
+
+
 def _login_url():
     return settings.SITE_URL + reverse("accounts:login")
 
@@ -245,7 +255,7 @@ def lead_status(request, lead_id):
     if status in dict(Lead.STATUS_CHOICES):
         lead.status = status
         lead.save(update_fields=["status", "updated_at"])
-    return redirect(request.POST.get("next") or "platform:leads")
+    return redirect(_safe_next(request, "platform:leads"))
 
 
 @staff_required
@@ -256,4 +266,4 @@ def toggle_business(request, business_id):
     business.save(update_fields=["is_active", "updated_at"])
     state = "activado" if business.is_active else "suspendido"
     messages.success(request, f"{business.name} quedó {state}.")
-    return redirect(request.POST.get("next") or "platform:clients")
+    return redirect(_safe_next(request, "platform:clients"))

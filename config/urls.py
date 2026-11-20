@@ -1,10 +1,14 @@
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
+from django_ratelimit.decorators import ratelimit
 
 from apps.core import views as core_views
 from apps.public import views as public_views
 from apps.public.urls import platform_patterns
+
+admin.site.login = ratelimit(key="ip", rate="20/h", method="POST", block=True)(admin.site.login)
+admin.site.site_header = "Administración técnica de Vuelvo"
 
 urlpatterns = [
     path("admin/", admin.site.urls),
