@@ -1,4 +1,5 @@
 import json
+from functools import lru_cache
 from pathlib import Path
 
 from django.conf import settings
@@ -14,9 +15,6 @@ from .categories import PALETTE, STAMP_ICONS
 from .forms import ProgramForm
 from .images import render_strip
 from .services import save_program
-
-
-from functools import lru_cache
 
 
 @lru_cache(maxsize=1)
