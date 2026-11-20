@@ -107,3 +107,8 @@ Decisiones que no estaban en la spec, o que se apartan de ella, con su motivo.
     por el personal, así crear cuentas falsas no da ningún beneficio.
 35. **Recuperar tarjeta**: `/u/<negocio>/recuperar/` reenvía el enlace al correo registrado buscando por correo
     o celular; la respuesta es siempre la misma (no revela si alguien está inscrito). Límite de 5 por hora por IP.
+36. **Miembros entran directo a su tarjeta**: si el celular ya tiene la cookie de la tarjeta, el QR redirige a
+    la tarjeta. Si alguien se inscribe con un correo o celular existente, se abre su tarjeta en vez de crear
+    otra. "¿Ya eres parte del club?" abre la tarjeta solo con el celular (`/u/<negocio>/entrar/`, límite de 10
+    por hora por IP). Decisión del dueño: priorizar la comodidad. Quien conozca el celular de alguien podría
+    abrir su tarjeta, pero los sellos y canjes los hace el cajero en persona y el canje muestra el nombre.

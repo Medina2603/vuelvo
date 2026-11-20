@@ -69,17 +69,8 @@ def join(request, slug):
     program = business.program
     if request.method == "GET" and request.GET.get("otra") != "1":
         mine = device_member(request, business)
-        if mine:
-            return render(
-                request,
-                "members/join_has_card.html",
-                {
-                    "business": business,
-                    "program": program,
-                    "member": mine,
-                    "card_url": mine.card_url(absolute=False),
-                },
-            )
+        if mine:  # already a member on this phone: straight to the card
+            return redirect(mine.card_url(absolute=False))
     form = EnrollForm(request.POST or None)
     already = None
     if request.method == "POST":
@@ -99,6 +90,8 @@ def join(request, slug):
             if created:
                 url = reverse("members:done", args=[slug, member.serial_number])
                 return remember_device(redirect(f"{url}?t={card_token(member)}"), member)
+            if member and member.is_active:  # already in the club: open their card
+                return remember_device(redirect(member.card_url(absolute=False)), member)
             already = member
     if already:
         return render(request, "members/join_existing.html", {"business": business})
@@ -157,6 +150,28 @@ def card(request, serial):
     if request.htmx:
         return render(request, "members/_card_live.html", ctx)
     return remember_device(render(request, "members/card.html", ctx), member)
+
+
+@ratelimit(key="ip", rate="10/h", method="POST", block=True)
+def enter(request, slug):
+    """'Ya soy del club': open the card by phone number."""
+    from .services import find_member
+
+    business = _business(slug)
+    if request.method != "POST":
+        return redirect("members:join", slug=slug)
+    phone = (request.POST.get("celular") or "").strip()
+    member = find_member(business.program, phone=phone) if phone else None
+    if member and member.is_active:
+        return remember_device(redirect(member.card_url(absolute=False)), member)
+    ctx = {
+        "business": business,
+        "program": business.program,
+        "form": EnrollForm(initial={"phone": phone}),
+        "enter_error": "No encontramos ese celular en el club. Inscríbete abajo, es gratis.",
+        "enter_phone": phone,
+    }
+    return render(request, "members/join.html", ctx)
 
 
 @ratelimit(key="ip", rate="5/h", method="POST", block=True)

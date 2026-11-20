@@ -60,15 +60,15 @@ def test_join_welcome_stamps_credited_on_first_visit(client, business):
     }
 
 
-def test_duplicate_email_does_not_duplicate_and_resends(client, business):
+def test_duplicate_email_opens_existing_card(client, business):
     url = reverse("members:join", args=[business.slug])
     client.post(url, join_data())
-    mail.outbox.clear()
-    response = client.post(url, join_data(email="LAURA@example.com", name="Otra"))
-    assert response.status_code == 200
-    assert "Ya eres parte del club" in response.content.decode()
+    member = Member.objects.get()
+    response = client.post(
+        url, join_data(email="LAURA@example.com", name="Otra", phone="3110000000")
+    )
+    assert response.status_code == 302 and response.url == member.card_url(absolute=False)
     assert Member.objects.count() == 1
-    assert len(mail.outbox) == 1
 
 
 def test_same_email_in_other_business_is_a_new_member(client, business, other_business):
@@ -144,15 +144,16 @@ def test_same_phone_different_email_is_same_person(client, business):
     url = reverse("members:join", args=[business.slug])
     client.post(url, join_data())
     r = client.post(url, join_data(email="otro@example.com", phone="300 123 4567"))
-    assert "Ya eres parte del club" in r.content.decode()
+    assert r.status_code == 302 and "/c/" in r.url
     assert Member.objects.count() == 1
 
 
 def test_device_remembers_card_on_rescan(client, business):
     url = reverse("members:join", args=[business.slug])
     client.post(url, join_data())
-    html = client.get(url).content.decode()
-    assert "Ya tienes tu tarjeta" in html and "Abrir mi tarjeta" in html
+    member = Member.objects.get()
+    r = client.get(url)
+    assert r.status_code == 302 and r.url == member.card_url(absolute=False)
     assert "Tu correo" in client.get(url + "?otra=1").content.decode()
 
 
@@ -165,3 +166,15 @@ def test_recover_sends_link_without_revealing(client, business):
     assert "Revisa tu correo" in r.content.decode() and len(mail.outbox) == 1
     r = client.post(rec, {"contacto": "nadie@example.com"})
     assert "Revisa tu correo" in r.content.decode() and len(mail.outbox) == 1
+
+
+def test_enter_with_phone_opens_card(client, business):
+    from django.test import Client
+
+    client.post(reverse("members:join", args=[business.slug]), join_data())
+    member = Member.objects.get()
+    other = Client()  # another phone, no cookie
+    r = other.post(reverse("members:enter", args=[business.slug]), {"celular": "300 123 4567"})
+    assert r.status_code == 302 and r.url == member.card_url(absolute=False)
+    r = other.post(reverse("members:enter", args=[business.slug]), {"celular": "3119999999"})
+    assert r.status_code == 200 and "No encontramos ese celular" in r.content.decode()

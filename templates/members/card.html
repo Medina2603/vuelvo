@@ -31,6 +31,7 @@
     {% if program.terms %}<details class="mt-3"><summary class="cursor-pointer font-semibold">Términos y condiciones</summary><p class="mt-2 whitespace-pre-line text-ink-soft">{{ program.terms }}</p></details>{% endif %}
   </div>
   {% endif %}
+  <p class="mt-6 text-center text-sm"><a href="{% url 'members:join' business.slug %}?otra=1" class="text-ink-soft underline">Inscribir a otra persona en este celular</a></p>
   {% include "members/_vuelvo_promo.html" %}
 </div>
 {% endblock %}
