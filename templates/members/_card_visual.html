@@ -1,37 +1,52 @@
-{# The visual card. Needs: member, program, business, svgs #}
-<div class="relative overflow-hidden rounded-[28px] p-5 shadow-lift" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">
-  <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-10" style="background: {{ program.foreground_color }}"></div>
-  <div class="relative flex items-center gap-3">
-    {% if business.logo %}<img src="{{ business.logo.url }}" alt="{{ business.name }}" class="h-11 w-11 rounded-full bg-white object-contain p-1">{% endif %}
-    <div class="min-w-0">
-      <p class="truncate font-display text-xl font-bold leading-tight">{{ program.name }}</p>
-      <p class="truncate text-xs font-semibold" style="color: {{ program.label_color }}">{{ business.name }}</p>
+{% load ui %}{# The visual card (web). Needs: member, program, business, stamp_svg, svgs #}
+{% with n=program.stamps_required filled=member.stamps_in_card %}
+<div class="relative isolate overflow-hidden rounded-[30px] p-5 sm:p-6" style="color: {{ program.foreground_color }}; background: radial-gradient(120% 90% at 0% 0%, {{ program.bg_light }} 0%, {{ program.background_color }} 45%, {{ program.bg_dark }} 100%); box-shadow: 0 24px 50px -18px {{ program.bg_dark }}, inset 0 1px 0 rgb(255 255 255 / .25);">
+  {# texture + glow #}
+  <div class="pointer-events-none absolute inset-0 -z-10 opacity-[.13]" style="background-image: radial-gradient({{ program.foreground_color }} 1.2px, transparent 1.2px); background-size: 14px 14px;"></div>
+  <div class="pointer-events-none absolute -right-20 -top-24 -z-10 h-64 w-64 rounded-full blur-2xl" style="background: {{ program.foreground_color }}; opacity: .14"></div>
+  <div class="pointer-events-none absolute -left-24 bottom-0 -z-10 h-48 w-48 rounded-full blur-3xl" style="background: #D4AF37; opacity: .18"></div>
+
+  <div class="flex items-center gap-3">
+    {% if business.logo %}<img src="{{ business.logo.url }}" alt="{{ business.name }}" class="h-12 w-12 rounded-2xl bg-white object-contain p-1 shadow-lg ring-2" style="--tw-ring-color: {{ program.foreground_color }}33">{% endif %}
+    <div class="min-w-0 flex-1">
+      <p class="truncate text-[11px] font-bold uppercase tracking-[.18em]" style="color: {{ program.label_color }}">{{ business.name }}</p>
+      <p class="truncate font-display text-xl font-extrabold leading-tight sm:text-2xl">{{ program.name }}</p>
     </div>
-    <div class="ml-auto text-right">
-      <p class="text-[10px] font-bold uppercase tracking-wider" style="color: {{ program.label_color }}">Sellos</p>
-      <p class="font-display text-2xl font-extrabold leading-none" data-progress>{{ member.progress_label }}</p>
+    <div class="shrink-0 rounded-2xl px-3 py-1.5 text-center backdrop-blur" style="background: color-mix(in srgb, {{ program.foreground_color }} 16%, transparent)">
+      <p class="font-display text-2xl font-extrabold leading-none" data-progress>{{ filled }}<span class="text-base opacity-70">/{{ n }}</span></p>
+      <p class="text-[9px] font-bold uppercase tracking-wider" style="color: {{ program.label_color }}">sellos</p>
     </div>
   </div>
-  {% with n=program.stamps_required %}
-  <div class="relative mt-5 grid gap-2.5" style="grid-template-columns: repeat({% if n <= 6 %}{{ n }}{% elif n <= 8 %}4{% elif n <= 10 %}5{% elif n <= 12 %}6{% else %}5{% endif %}, minmax(0, 1fr))" data-stamps data-filled="{{ member.stamps_in_card }}">
-    {% for i in "x"|rjust:n|make_list %}
-      {% with idx=forloop.counter %}
+
+  <div class="mt-5 grid gap-2.5 sm:gap-3" style="grid-template-columns: repeat({% if n <= 6 %}{{ n }}{% elif n <= 8 %}4{% elif n <= 10 %}5{% elif n <= 12 %}6{% else %}5{% endif %}, minmax(0, 1fr))" data-stamps data-filled="{{ filled }}">
+    {% for i in "x"|rjust:n|make_list %}{% with idx=forloop.counter %}
+      {% if idx <= filled %}
       <div class="grid aspect-square place-items-center rounded-full" data-stamp="{{ idx }}"
-           {% if idx <= member.stamps_in_card %}style="background: {{ program.foreground_color }}; color: {{ program.background_color }}"{% else %}style="box-shadow: inset 0 0 0 2px {{ program.label_color }}; color: {{ program.label_color }}; opacity: .85"{% endif %}>
-        <span class="block h-1/2 w-1/2">{% if forloop.last %}{{ svgs.gift|safe }}{% else %}{{ stamp_svg|safe }}{% endif %}</span>
+           style="background: radial-gradient(circle at 35% 30%, #fff, {{ program.foreground_color }} 70%); color: {{ program.background_color }}; box-shadow: 0 6px 14px -6px rgb(0 0 0 / .45), inset 0 -3px 0 rgb(0 0 0 / .08); transform: rotate({% cycle '-8' '5' '-3' '9' '-6' '3' '7' '-4' %}deg);">
+        <span class="block h-[55%] w-[55%]">{% if forloop.last %}{{ "gift"|icon_svg }}{% else %}{{ program|stamp_svg }}{% endif %}</span>
       </div>
-      {% endwith %}
-    {% endfor %}
+      {% elif forloop.last %}
+      <div class="grid aspect-square place-items-center rounded-full" data-stamp="{{ idx }}" style="background: linear-gradient(140deg, #F0D27A, #D4AF37); color: #3b2a05; box-shadow: 0 0 0 3px rgb(255 255 255 / .35), 0 8px 18px -8px #D4AF37;">
+        <span class="block h-1/2 w-1/2">{{ "gift"|icon_svg }}</span>
+      </div>
+      {% else %}
+      <div class="relative grid aspect-square place-items-center rounded-full" data-stamp="{{ idx }}" style="border: 2px dashed {{ program.label_color }}; color: {{ program.label_color }}; background: color-mix(in srgb, {{ program.foreground_color }} 7%, transparent);">
+        {% if idx == filled|add:1 %}<span class="absolute inset-0 animate-ping rounded-full opacity-30" style="border: 2px solid {{ program.foreground_color }}"></span>{% endif %}
+        <span class="block h-1/2 w-1/2 opacity-45">{{ program|stamp_svg }}</span>
+      </div>
+      {% endif %}
+    {% endwith %}{% endfor %}
   </div>
-  {% endwith %}
-  <div class="relative mt-5 grid grid-cols-2 gap-3 text-sm">
-    <div class="rounded-2xl p-3" style="background: color-mix(in srgb, {{ program.foreground_color }} 12%, transparent)">
-      <p class="text-[10px] font-bold uppercase tracking-wider" style="color: {{ program.label_color }}">Recompensa</p>
-      <p class="font-semibold leading-snug">{{ program.reward_title }}</p>
+
+  {# progress #}
+  <div class="mt-5">
+    <div class="h-2.5 overflow-hidden rounded-full" style="background: color-mix(in srgb, {{ program.foreground_color }} 18%, transparent)">
+      <div class="h-full rounded-full" style="width: {% widthratio filled n 100 %}%; background: linear-gradient(90deg, #F0D27A, #D4AF37);"></div>
     </div>
-    <div class="rounded-2xl p-3" style="background: color-mix(in srgb, {{ program.foreground_color }} 12%, transparent)">
-      <p class="text-[10px] font-bold uppercase tracking-wider" style="color: {{ program.label_color }}">Te faltan</p>
-      <p class="font-semibold leading-snug">{{ member.missing_label }}</p>
+    <div class="mt-2 flex items-center justify-between gap-3 text-sm">
+      <p class="font-semibold">{% if member.rewards_available %}🎁 ¡Premio listo!{% else %}Te faltan <strong>{{ member.missing_label }}</strong>{% endif %}</p>
+      <p class="truncate text-right text-xs" style="color: {{ program.label_color }}">Premio: <span class="font-bold" style="color: {{ program.foreground_color }}">{{ program.reward_title }}</span></p>
     </div>
   </div>
 </div>
+{% endwith %}

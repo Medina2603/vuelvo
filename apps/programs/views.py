@@ -16,6 +16,10 @@ from .images import render_strip
 from .services import save_program
 
 
+from functools import lru_cache
+
+
+@lru_cache(maxsize=1)
 def stamp_svgs() -> dict[str, str]:
     base = Path(settings.BASE_DIR) / "static" / "stamps"
     names = [n for n, _ in STAMP_ICONS] + ["gift"]

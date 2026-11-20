@@ -2,7 +2,8 @@
 {% block title %}Únete a {{ program.name }}{% endblock %}
 {% block theme_color %}{{ program.background_color }}{% endblock %}
 {% block body %}
-<div class="mx-auto min-h-screen max-w-md">
+<div class="pointer-events-none fixed inset-0 -z-0" style="background: linear-gradient(180deg, {{ program.bg_soft }} 0%, #FAF8EE 60%);"></div>
+<div class="relative mx-auto min-h-screen max-w-md">
   {% include "members/_join_header.html" %}
   <div class="-mt-10 px-4 pb-12">
     <div class="card mb-4" data-animate x-data="{ open: {% if enter_error %}true{% else %}false{% endif %} }">

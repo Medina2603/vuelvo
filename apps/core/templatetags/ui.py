@@ -36,3 +36,18 @@ def pluralize_es(value, forms="sello,sellos"):
         return singular if int(value) == 1 else plural
     except (TypeError, ValueError):
         return plural
+
+
+@register.filter
+def icon_svg(name):
+    """Inline SVG markup of a stamp icon by name (files in static/stamps/)."""
+    from django.utils.safestring import mark_safe
+
+    from apps.programs.views import stamp_svgs
+
+    return mark_safe(stamp_svgs().get(str(name), ""))
+
+
+@register.filter
+def stamp_svg(program):
+    return icon_svg(getattr(program, "stamp_icon", "star"))

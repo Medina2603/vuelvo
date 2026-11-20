@@ -30,6 +30,12 @@ def _data_uri(png: bytes | None) -> str:
     return f"data:image/png;base64,{base64.b64encode(png).decode()}" if png else ""
 
 
+def _stamp_svg(name: str, color: str) -> str:
+    from apps.programs.views import stamp_svgs
+
+    return stamp_svgs().get(name, "").replace("currentColor", color)
+
+
 def poster_context(business) -> dict:
     program = business.program
     return {
@@ -40,6 +46,9 @@ def poster_context(business) -> dict:
         "logo": _data_uri(logo_png(business, 600, 600)),
         "app_name": settings.APP_NAME,
         "soft_bg": mix(program.background_color, "#FFFFFF", 0.88),
+        "stamp_svg": _stamp_svg(program.stamp_icon, program.background_color),
+        "gift_svg": _stamp_svg("gift", "#3B2A05"),
+        "stamps": list(range(program.stamps_required)),
         "fonts_dir": FONTS_DIR.as_uri(),
     }
 

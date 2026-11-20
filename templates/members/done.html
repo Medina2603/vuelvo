@@ -2,7 +2,8 @@
 {% block title %}¡Listo! · {{ program.name }}{% endblock %}
 {% block theme_color %}{{ program.background_color }}{% endblock %}
 {% block body %}
-<div class="mx-auto min-h-screen max-w-md px-4 pb-12 pt-8" x-data="{ ios: /iPhone|iPad|iPod/.test(navigator.userAgent), android: /Android/.test(navigator.userAgent) }">
+<div class="pointer-events-none fixed inset-0 -z-0" style="background: linear-gradient(180deg, {{ program.bg_soft }} 0%, #FAF8EE 70%);"></div>
+<div class="relative mx-auto min-h-screen max-w-md px-4 pb-12 pt-8" x-data="{ ios: /iPhone|iPad|iPod/.test(navigator.userAgent), android: /Android/.test(navigator.userAgent) }">
   <div class="text-center" data-animate>
     <div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-leaf text-3xl text-white shadow-soft">✓</div>
     <h1 class="mt-4 text-3xl font-extrabold">¡Bienvenido, {{ member.name }}!</h1>

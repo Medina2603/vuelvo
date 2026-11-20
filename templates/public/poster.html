@@ -7,27 +7,42 @@
   @font-face { font-family: "Lato"; font-weight: 900; src: url("{{ fonts_dir }}/Lato-Black.ttf"); }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Lato", sans-serif; color: {{ program.foreground_color }}; }
-  .panel { position: relative; height: {{ panel_height }}; padding: {% if size == 'media' %}0.45in 0.4in{% else %}0.7in 0.6in{% endif %}; background: {{ program.background_color }}; text-align: center; overflow: hidden; }
-  .blob { position: absolute; border-radius: 50%; background: {{ program.foreground_color }}; opacity: .08; }
-  .logo { height: {% if size == 'media' %}0.8in{% else %}1.2in{% endif %}; max-width: 2.6in; object-fit: contain; background: #fff; border-radius: 999px; padding: 0.12in; }
-  .biz { margin-top: 0.15in; font-size: {% if size == 'media' %}11pt{% else %}14pt{% endif %}; letter-spacing: 2pt; text-transform: uppercase; color: {{ program.label_color }}; font-weight: 700; }
-  h1 { margin: 0.1in 0 0; font-size: {% if size == 'media' %}28pt{% else %}40pt{% endif %}; line-height: 1.05; font-weight: 900; }
-  .goal { margin: 0.18in auto 0; max-width: 6in; font-size: {% if size == 'media' %}14pt{% else %}20pt{% endif %}; line-height: 1.3; }
-  .goal strong { font-weight: 900; }
-  .qrbox { display: inline-block; margin-top: 0.3in; background: #fff; padding: 0.2in; border-radius: 0.25in; }
-  .qrbox svg { width: {% if size == 'media' %}2.4in{% elif size == 'tent' %}2.1in{% else %}3.6in{% endif %}; height: auto; display: block; }
-  .hint { margin-top: 0.2in; font-size: {% if size == 'media' %}11pt{% else %}15pt{% endif %}; font-weight: 700; }
-  .url { margin-top: 0.06in; font-size: 9pt; color: {{ program.label_color }}; }
-  .foot { position: absolute; left: 0; right: 0; bottom: 0.25in; font-size: 8pt; color: {{ program.label_color }}; }
+  .panel { position: relative; height: {{ panel_height }}; overflow: hidden; text-align: center;
+    padding: {% if size == 'media' %}0.4in 0.35in{% else %}0.6in 0.55in{% endif %};
+    background: radial-gradient(circle at 50% 0%, {{ program.bg_light }} 0%, {{ program.background_color }} 45%, {{ program.bg_dark }} 100%); }
+  .dots { position: absolute; inset: 0; opacity: .12; background-image: radial-gradient({{ program.foreground_color }} 1.4px, transparent 1.5px); background-size: 16px 16px; }
+  .glow { position: absolute; border-radius: 50%; }
+  .glow-a { width: 5in; height: 5in; right: -2in; top: -2.2in; background: {{ program.foreground_color }}; opacity: .10; }
+  .glow-b { width: 4in; height: 4in; left: -1.8in; bottom: -1.6in; background: #D4AF37; opacity: .22; }
+  .logo { position: relative; height: {% if size == 'media' %}0.8in{% else %}1.15in{% endif %}; max-width: 2.6in; background: #fff; border-radius: 0.3in; padding: 0.1in; border: 4px solid rgba(255,255,255,.35); }
+  .logo-sm { height: 0.45in; vertical-align: middle; background: #fff; border-radius: 0.12in; padding: 0.04in; margin-right: 0.1in; }
+  .biz { position: relative; margin-top: 0.14in; font-size: {% if size == 'media' %}10pt{% else %}13pt{% endif %}; letter-spacing: 3pt; text-transform: uppercase; color: {{ program.label_color }}; font-weight: 900; }
+  h1 { position: relative; margin: 0.08in 0 0; font-size: {% if size == 'media' %}30pt{% else %}46pt{% endif %}; line-height: 1.0; font-weight: 900; letter-spacing: -1pt; }
+  .hl { color: #F0D27A; }
+  .goal { position: relative; margin: 0.16in auto 0; font-size: {% if size == 'media' %}13pt{% else %}19pt{% endif %}; line-height: 1.35; }
+  .reward { display: inline-block; margin-top: 0.08in; padding: 0.06in 0.22in; border-radius: 999px; background: linear-gradient(135deg, #F0D27A, #D4AF37); color: #3B2A05; font-weight: 900; }
+  .stamprow { position: relative; margin: 0.18in auto 0; }
+  .st { display: inline-block; width: {% if size == 'media' %}0.32in{% else %}0.42in{% endif %}; height: {% if size == 'media' %}0.32in{% else %}0.42in{% endif %}; margin: 0 0.03in; border-radius: 50%; border: 2px dashed {{ program.label_color }}; vertical-align: middle; padding: 0.06in; }
+  .st.on { background: {{ program.foreground_color }}; border: none; }
+  .st.on svg, .st.gift svg { width: 100%; height: 100%; }
+  .st.gift { background: linear-gradient(135deg, #F0D27A, #D4AF37); border: none; }
+  .small .st { width: 0.28in; height: 0.28in; padding: 0.04in; }
+  .qrcard { position: relative; display: inline-block; margin-top: 0.24in; background: #fff; border-radius: 0.3in; padding: 0.34in 0.24in 0.22in; box-shadow: 0 0.1in 0.3in rgba(0,0,0,.25); border: 5px solid #F0D27A; }
+  .qrtag { position: absolute; top: -0.18in; left: 50%; transform: translateX(-50%); background: {{ program.bg_dark }}; color: #fff; font-weight: 900; letter-spacing: 3pt; font-size: {% if size == 'media' %}9pt{% else %}12pt{% endif %}; padding: 0.06in 0.22in; border-radius: 999px; white-space: nowrap; }
+  .qr svg { width: {% if size == 'media' %}2.1in{% elif size == 'tent' %}2.1in{% else %}3.1in{% endif %}; height: auto; display: block; }
+  .steps { position: relative; margin-top: 0.22in; font-size: {% if size == 'media' %}9pt{% else %}12pt{% endif %}; font-weight: 700; }
+  .steps span { display: inline-block; margin: 0 0.08in; }
+  .steps b { display: inline-block; width: 0.24in; height: 0.24in; line-height: 0.24in; border-radius: 50%; background: #F0D27A; color: #3B2A05; margin-right: 0.04in; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0.22in; font-size: 8pt; color: {{ program.label_color }}; }
   .tent .half { height: 4.25in; overflow: hidden; }
   .tent .flip { transform: rotate(180deg); }
-  .tent .panel { padding: 0.45in 0.7in; }
+  .tent .panel { padding: 0.45in 0.7in; text-align: left; }
   .tent-grid { position: relative; width: 100%; height: 3.35in; border-collapse: collapse; }
-  .tent-text { text-align: left; vertical-align: middle; padding-right: 0.4in; }
+  .tent-text { vertical-align: middle; padding-right: 0.3in; }
   .tent-qr { width: 3in; text-align: right; vertical-align: middle; }
-  .tent h1 { font-size: 30pt; } .tent .goal { font-size: 15pt; margin: 0.12in 0 0; }
-  .tent .qrbox { margin-top: 0; padding: 0.14in; } .tent .qrbox svg { width: 2.6in; }
-  .tent .logo { height: 0.6in; } .tent .hint { margin-top: 0.14in; font-size: 12pt; }
+  .tent h1 { font-size: 32pt; } .tent .goal { font-size: 14pt; margin: 0.1in 0 0; }
+  .tent .biz { margin-top: 0; } .tent .stamprow { margin: 0.12in 0 0; }
+  .tent .qrcard { margin-top: 0.15in; padding: 0.26in 0.16in 0.14in; }
   .fold { border-top: 1px dashed {{ program.label_color }}; }
 </style></head>
 <body>

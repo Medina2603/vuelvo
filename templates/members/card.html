@@ -8,8 +8,9 @@
 <link rel="apple-touch-icon" href="{% url 'members:card_icon' member.serial_number %}?t={{ token }}">
 {% endblock %}
 {% block body %}
-<div class="mx-auto min-h-screen max-w-md px-4 pb-16 pt-6" x-data="{ installTip: false }">
-  <p class="mb-3 text-center text-sm text-ink-soft">Hola, <strong class="text-ink">{{ member.name }}</strong> 👋</p>
+<div class="pointer-events-none fixed inset-0 -z-0" style="background: linear-gradient(180deg, {{ program.bg_soft }} 0%, #FAF8EE 70%);"></div>
+<div class="relative mx-auto min-h-screen max-w-md px-4 pb-16 pt-6" x-data="{ installTip: false }">
+  <p class="mb-4 text-center font-display text-lg font-bold">Hola, {{ member.name }} 👋</p>
   {% include "members/_card_live.html" %}
 
   {% if member.is_active %}

@@ -19,7 +19,7 @@ def join_data(**overrides):
 
 def test_join_page_shows_goal(client, business):
     html = client.get(reverse("members:join", args=[business.slug])).content.decode()
-    assert "Junta <strong>8 sellos</strong>" in html
+    assert "Junta <strong>8</strong> sellos" in html
     assert "Ley 1581" in html
 
 

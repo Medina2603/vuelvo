@@ -57,5 +57,17 @@ class LoyaltyProgram(TimeStampedModel):
         self.label_color = mix(self.foreground_color, self.background_color, 0.25)
 
     @property
+    def bg_dark(self):
+        return mix(self.background_color, "#000000", 0.28)
+
+    @property
+    def bg_light(self):
+        return mix(self.background_color, "#FFFFFF", 0.18)
+
+    @property
+    def bg_soft(self):
+        return mix(self.background_color, "#FFFFFF", 0.88)
+
+    @property
     def goal_phrase(self):
         return f"Junta {self.stamps_required} sellos y gana: {self.reward_title}"

@@ -16,16 +16,22 @@
   </div>
   {% endif %}
 
-  <div class="mt-4 rounded-3xl bg-white p-5 text-center shadow-soft">
-    <div class="mx-auto w-56 max-w-full [&_svg]:h-auto [&_svg]:w-full">{{ qr|safe }}</div>
-    <p class="mt-2 font-mono text-lg font-bold tracking-[0.25em]">{{ member.short_code }}</p>
-    <p class="text-xs text-ink-soft">Muéstrale este código a quien te atiende</p>
+  <div class="mt-5 overflow-hidden rounded-[28px] bg-white text-center shadow-lift ring-1 ring-black/5">
+    <p class="py-2.5 text-xs font-bold uppercase tracking-[.2em]" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">Muestra este código en caja</p>
+    <div class="relative mx-auto my-5 w-60 max-w-[78%] p-3">
+      <span class="absolute left-0 top-0 h-7 w-7 rounded-tl-xl border-l-4 border-t-4" style="border-color: {{ program.background_color }}"></span>
+      <span class="absolute right-0 top-0 h-7 w-7 rounded-tr-xl border-r-4 border-t-4" style="border-color: {{ program.background_color }}"></span>
+      <span class="absolute bottom-0 left-0 h-7 w-7 rounded-bl-xl border-b-4 border-l-4" style="border-color: {{ program.background_color }}"></span>
+      <span class="absolute bottom-0 right-0 h-7 w-7 rounded-br-xl border-b-4 border-r-4" style="border-color: {{ program.background_color }}"></span>
+      <div class="[&_svg]:h-auto [&_svg]:w-full [&_svg]:[shape-rendering:crispEdges]">{{ qr|safe }}</div>
+    </div>
+    <p class="pb-5 font-mono text-xl font-extrabold tracking-[.3em] text-ink" aria-label="Código {{ member.short_code }}" data-code="{{ member.short_code }}">{{ member.short_code|slice:":4" }} {{ member.short_code|slice:"4:8" }} {{ member.short_code|slice:"8:" }}</p>
   </div>
 
   <div class="mt-4 grid grid-cols-3 gap-2 text-center">
-    <div class="rounded-2xl bg-white p-3 shadow-soft"><p class="font-display text-2xl font-bold">{{ member.total_visits }}</p><p class="text-xs text-ink-soft">visitas</p></div>
-    <div class="rounded-2xl bg-white p-3 shadow-soft"><p class="font-display text-2xl font-bold">{{ member.rewards_redeemed }}</p><p class="text-xs text-ink-soft">premios</p></div>
-    <div class="rounded-2xl bg-white p-3 shadow-soft"><p class="font-display text-2xl font-bold">{{ member.extra_stamps }}</p><p class="text-xs text-ink-soft">extra</p></div>
+    <div class="rounded-2xl p-3 shadow-soft" style="background: {{ program.bg_soft }}"><p class="text-lg">🚶</p><p class="font-display text-2xl font-extrabold leading-none" style="color: {{ program.bg_dark }}">{{ member.total_visits }}</p><p class="mt-1 text-xs font-semibold text-ink-soft">visitas</p></div>
+    <div class="rounded-2xl p-3 shadow-soft" style="background: {{ program.bg_soft }}"><p class="text-lg">🎁</p><p class="font-display text-2xl font-extrabold leading-none" style="color: {{ program.bg_dark }}">{{ member.rewards_redeemed }}</p><p class="mt-1 text-xs font-semibold text-ink-soft">premios</p></div>
+    <div class="rounded-2xl p-3 shadow-soft" style="background: {{ program.bg_soft }}"><p class="text-lg">✨</p><p class="font-display text-2xl font-extrabold leading-none" style="color: {{ program.bg_dark }}">{{ member.extra_stamps }}</p><p class="mt-1 text-xs font-semibold text-ink-soft">extra</p></div>
   </div>
   {% endif %}
 </div>

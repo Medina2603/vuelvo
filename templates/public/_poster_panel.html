@@ -1,25 +1,24 @@
 <div class="panel">
-  <div class="blob" style="width:4in;height:4in;right:-1.5in;top:-1.5in"></div>
-  <div class="blob" style="width:3in;height:3in;left:-1.2in;bottom:-1in"></div>
+  <div class="dots"></div>
+  <div class="glow glow-a"></div><div class="glow glow-b"></div>
   {% if size == 'tent' %}
   <table class="tent-grid"><tr>
     <td class="tent-text">
-      {% if logo %}<img class="logo" src="{{ logo }}" alt="">{% endif %}
-      <div class="biz">{{ business.name }}</div>
-      <h1>Únete al club de {{ business.name }}</h1>
-      <p class="goal">Junta <strong>{{ program.stamps_required }} sellos</strong> y gana:<br><strong>{{ program.reward_title }}</strong></p>
-      <div class="hint">Escanéalo con la cámara de tu celular</div>
+      <div class="biz">{% if logo %}<img class="logo-sm" src="{{ logo }}" alt="">{% endif %}{{ business.name }}</div>
+      <h1>Únete a nuestro <span class="hl">club</span></h1>
+      <p class="goal">Junta <strong>{{ program.stamps_required }} sellos</strong> y gana <strong>{{ program.reward_title }}</strong></p>
+      <div class="stamprow small">{% for i in stamps %}<span class="st {% if forloop.last %}gift{% elif forloop.counter <= 2 %}on{% endif %}">{% if forloop.last %}{{ gift_svg|safe }}{% elif forloop.counter <= 2 %}{{ stamp_svg|safe }}{% endif %}</span>{% endfor %}</div>
     </td>
-    <td class="tent-qr"><div class="qrbox">{{ qr_svg|safe }}</div></td>
+    <td class="tent-qr"><div class="qrcard"><div class="qrtag">ESCANÉAME</div><div class="qr">{{ qr_svg|safe }}</div></div></td>
   </tr></table>
   {% else %}
   {% if logo %}<img class="logo" src="{{ logo }}" alt="">{% endif %}
   <div class="biz">{{ business.name }}</div>
-  <h1>Únete al club de {{ business.name }}</h1>
-  <p class="goal">Junta <strong>{{ program.stamps_required }} sellos</strong> y gana:<br><strong>{{ program.reward_title }}</strong></p>
-  <div class="qrbox">{{ qr_svg|safe }}</div>
-  <div class="hint">Escanéalo con la cámara de tu celular</div>
-  <div class="url">{{ join_url }}</div>
-  <div class="foot">Tarjeta digital por {{ app_name }} · Apple Wallet · Google Wallet · Web</div>
+  <h1>Únete a nuestro <span class="hl">club</span> de clientes</h1>
+  <p class="goal">Junta <strong>{{ program.stamps_required }} sellos</strong> y gana<br><span class="reward">🎁 {{ program.reward_title }}</span></p>
+  <div class="stamprow">{% for i in stamps %}<span class="st {% if forloop.last %}gift{% elif forloop.counter <= 2 %}on{% endif %}">{% if forloop.last %}{{ gift_svg|safe }}{% elif forloop.counter <= 2 %}{{ stamp_svg|safe }}{% endif %}</span>{% endfor %}</div>
+  <div class="qrcard"><div class="qrtag">ESCANÉAME</div><div class="qr">{{ qr_svg|safe }}</div></div>
+  <div class="steps"><span><b>1</b> Escanea con tu cámara</span><span><b>2</b> Escribe tu nombre</span><span><b>3</b> ¡Junta sellos!</span></div>
+  <div class="foot">Sin apps · Apple Wallet · Google Wallet · Web — {{ app_name }}</div>
   {% endif %}
 </div>
