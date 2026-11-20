@@ -141,6 +141,7 @@ CELERY_BEAT_SCHEDULE = {
 }
 
 RATELIMIT_ENABLE = env.bool("RATELIMIT_ENABLE", default=True)
+CSRF_FAILURE_VIEW = "apps.public.views.csrf_failure"
 RATELIMIT_VIEW = "apps.public.views.ratelimited"
 
 # Email

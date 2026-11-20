@@ -106,3 +106,30 @@ def test_switch_business(client, owner, business):
     client.post(reverse("businesses:switch", args=[second.id]))
     response = client.get(reverse("businesses:settings"))
     assert response.context["form"].instance == second
+
+
+def test_login_with_stale_csrf_token_recovers(owner, db):
+    from django.test import Client
+
+    c = Client(enforce_csrf_checks=True)
+    c.get(reverse("accounts:login"))
+    r = c.post(
+        reverse("accounts:login"),
+        {
+            "username": owner.email,
+            "password": "clave-segura-123",
+            "csrfmiddlewaretoken": "token-viejo",
+        },
+    )
+    assert r.status_code == 302 and r.url.startswith(reverse("accounts:login"))
+    r = c.get(r.url)
+    assert "Escribe de nuevo tu correo" in r.content.decode()
+
+
+def test_stale_csrf_when_already_logged_in_goes_to_panel(owner_client):
+    from django.test import Client
+
+    c = Client(enforce_csrf_checks=True)
+    c.cookies = owner_client.cookies
+    r = c.post(reverse("accounts:login"), {"csrfmiddlewaretoken": "x"})
+    assert r.status_code == 302 and r.url == reverse("dashboard:home")

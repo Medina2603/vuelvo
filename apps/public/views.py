@@ -222,6 +222,21 @@ def health(request):
     return JsonResponse({"ok": True})
 
 
+def csrf_failure(request, reason=""):
+    """Expired/mismatched form token (old tab, back button, two tabs). Recover instead of a 403."""
+    from django.contrib import messages
+    from django.urls import reverse
+
+    login_url = reverse("accounts:login")
+    if request.path.startswith(login_url):
+        if request.user.is_authenticated:
+            return redirect("dashboard:home")
+        messages.info(request, "Tu sesión se renovó. Escribe de nuevo tu correo y contraseña.")
+        next_url = request.POST.get("next") or request.GET.get("next") or ""
+        return redirect(f"{login_url}?next={next_url}" if next_url else login_url)
+    return render(request, "errors/csrf.html", status=403)
+
+
 def ratelimited(request, exception=None):
     return render(request, "errors/429.html", status=429)
 
