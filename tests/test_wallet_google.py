@@ -188,3 +188,15 @@ def test_editor_save_upserts_class(fake_wallet, owner_client, program):
 
     owner_client.post(reverse("programs:editor"), form_data(program, reward_title="Combo"))
     assert any(path.startswith("/loyaltyClass") for _, path in fake_wallet.calls)
+
+
+def test_platform_google_sync_button(fake_wallet, client, business):
+    from django.urls import reverse
+
+    from apps.accounts.models import User
+
+    staff = User.objects.create_user("yo@vuelvo.co", "clave-larga-123", is_staff=True)
+    client.force_login(staff)
+    r = client.post(reverse("platform:google_sync", args=[business.id]), follow=True)
+    assert "Listo: la tarjeta de Google Wallet existe" in r.content.decode()
+    assert any(m == "POST" for m, _ in fake_wallet.calls)

@@ -188,6 +188,24 @@ def business_detail(request, business_id):
 
 
 @staff_required
+@require_POST
+def google_sync(request, business_id):
+    """Create/update the business's Google Wallet class right now (also checks credentials)."""
+    business = get_object_or_404(Business.objects.select_related("program"), pk=business_id)
+    if not settings.GOOGLE_WALLET_ENABLED:
+        messages.error(request, "Google Wallet no está configurado.")
+        return redirect("platform:business", business_id=business.pk)
+    from apps.wallet_google.services import upsert_class
+
+    try:
+        class_id = upsert_class(business.program)
+        messages.success(request, f"Listo: la tarjeta de Google Wallet existe ({class_id}).")
+    except Exception as exc:  # show the real reason to the admin
+        messages.error(request, f"Google Wallet respondió con un error: {exc}"[:300])
+    return redirect("platform:business", business_id=business.pk)
+
+
+@staff_required
 def leads(request):
     ctx = {"leads": Lead.objects.all()[:200], "section": "leads"}
     return render(request, "platform/leads.html", ctx)

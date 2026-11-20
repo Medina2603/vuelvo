@@ -18,6 +18,7 @@ platform_patterns = (
         path("clientes/nuevo/", platform.new_client, name="new"),
         path("clientes/<uuid:business_id>/", platform.business_detail, name="business"),
         path("clientes/<uuid:business_id>/activar/", platform.toggle_business, name="toggle"),
+        path("clientes/<uuid:business_id>/google/", platform.google_sync, name="google_sync"),
         path("solicitudes/", platform.leads, name="leads"),
         path("solicitudes/<uuid:lead_id>/estado/", platform.lead_status, name="lead_status"),
         path("pagos/", platform.payments, name="payments"),
