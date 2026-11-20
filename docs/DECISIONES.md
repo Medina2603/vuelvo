@@ -100,3 +100,10 @@ Decisiones que no estaban en la spec, o que se apartan de ella, con su motivo.
 33. **Tareas en segundo plano sin worker**: sin Redis, `enqueue` ejecuta las tareas (correos, push de Apple,
     Google Wallet) en un hilo después de responder, para que el usuario nunca espere. En los tests se ejecutan
     en línea (`ENQUEUE_IN_THREAD=False`).
+34. **Anti-abuso en la inscripción**: celular obligatorio y una tarjeta por persona y negocio (deduplicación por
+    correo **o** celular). El celular recuerda su tarjeta con una cookie firmada (`vc_<negocio>`, 2 años): al
+    volver a escanear el QR muestra "Ya tienes tu tarjeta" (con opción "Inscribir a otra persona"). Los
+    sellos de bienvenida quedan pendientes (`welcome_pending`) y se acreditan en la primera visita escaneada
+    por el personal, así crear cuentas falsas no da ningún beneficio.
+35. **Recuperar tarjeta**: `/u/<negocio>/recuperar/` reenvía el enlace al correo registrado buscando por correo
+    o celular; la respuesta es siempre la misma (no revela si alguien está inscrito). Límite de 5 por hora por IP.

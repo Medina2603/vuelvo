@@ -21,11 +21,65 @@ def _business(slug):
     return business
 
 
+DEVICE_SALT = "vuelvo.device"
+DEVICE_MAX_AGE = 60 * 60 * 24 * 730  # 2 years
+
+
+def _device_cookie_name(business) -> str:
+    return f"vc_{business.slug}"[:60]
+
+
+def remember_device(response, member):
+    """Remember on this phone which card it holds, so re-scanning the QR opens it."""
+    response.set_signed_cookie(
+        _device_cookie_name(member.business),
+        str(member.serial_number),
+        salt=DEVICE_SALT,
+        max_age=DEVICE_MAX_AGE,
+        httponly=True,
+        samesite="Lax",
+        secure=request_is_secure(response),
+    )
+    return response
+
+
+def request_is_secure(response) -> bool:
+    from django.conf import settings
+
+    return settings.SITE_URL.startswith("https://")
+
+
+def device_member(request, business):
+    serial = request.get_signed_cookie(
+        _device_cookie_name(business), default=None, salt=DEVICE_SALT, max_age=DEVICE_MAX_AGE
+    )
+    if not serial:
+        return None
+    return (
+        Member.objects.select_related("business", "program")
+        .filter(serial_number=serial, business=business, is_active=True)
+        .first()
+    )
+
+
 @ratelimit(key="ip", rate="10/h", method="POST", block=True)
 def join(request, slug):
     """Public signup page: the QR on the poster points here."""
     business = _business(slug)
     program = business.program
+    if request.method == "GET" and request.GET.get("otra") != "1":
+        mine = device_member(request, business)
+        if mine:
+            return render(
+                request,
+                "members/join_has_card.html",
+                {
+                    "business": business,
+                    "program": program,
+                    "member": mine,
+                    "card_url": mine.card_url(absolute=False),
+                },
+            )
     form = EnrollForm(request.POST or None)
     already = None
     if request.method == "POST":
@@ -44,7 +98,7 @@ def join(request, slug):
             )
             if created:
                 url = reverse("members:done", args=[slug, member.serial_number])
-                return redirect(f"{url}?t={card_token(member)}")
+                return remember_device(redirect(f"{url}?t={card_token(member)}"), member)
             already = member
     if already:
         return render(request, "members/join_existing.html", {"business": business})
@@ -69,7 +123,7 @@ def done(request, slug, serial):
     ctx = {"member": member, "business": member.business, "program": member.program}
     ctx.update(wallet_links(member))
     ctx["card_url"] = member.card_url(absolute=False)
-    return render(request, "members/done.html", ctx)
+    return remember_device(render(request, "members/done.html", ctx), member)
 
 
 def privacy(request, slug):
@@ -102,7 +156,32 @@ def card(request, serial):
     ctx = _card_context(member)
     if request.htmx:
         return render(request, "members/_card_live.html", ctx)
-    return render(request, "members/card.html", ctx)
+    return remember_device(render(request, "members/card.html", ctx), member)
+
+
+@ratelimit(key="ip", rate="5/h", method="POST", block=True)
+def recover(request, slug):
+    """Lost card: send the card link to the email on file. Never reveals if someone exists."""
+    from .services import find_member, send_card_email_async
+
+    business = _business(slug)
+    sent = False
+    if request.method == "POST":
+        value = (request.POST.get("contacto") or "").strip()
+        if value:
+            member = find_member(
+                business.program,
+                email=value if "@" in value else "",
+                phone="" if "@" in value else value,
+            )
+            if member and member.is_active:
+                send_card_email_async(member)
+        sent = True
+    return render(
+        request,
+        "members/recover.html",
+        {"business": business, "program": business.program, "sent": sent},
+    )
 
 
 def card_manifest(request, serial):

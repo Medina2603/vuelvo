@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Recuperar mi tarjeta · {{ business.name }}{% endblock %}
+{% block theme_color %}{{ program.background_color }}{% endblock %}
+{% block body %}
+<div class="mx-auto min-h-screen max-w-md">
+  {% include "members/_join_header.html" %}
+  <div class="-mt-10 px-4 pb-12">
+    <div class="card space-y-4" data-animate>
+      {% if sent %}
+        <p class="text-center text-4xl">💌</p>
+        <h2 class="text-center text-xl font-bold">Revisa tu correo</h2>
+        <p class="text-center text-ink-soft">Si estás inscrito en {{ business.name }}, te enviamos el enlace de tu tarjeta al correo que registraste. Mira también la carpeta de spam.</p>
+        <p class="text-center text-sm text-ink-soft">¿No te llega? Pídele a quien te atiende que busque tu tarjeta por tu celular.</p>
+        <a href="{% url 'members:join' business.slug %}" class="btn-ghost w-full">Volver</a>
+      {% else %}
+        <h2 class="text-xl font-bold">¿Perdiste tu tarjeta?</h2>
+        <p class="text-sm text-ink-soft">Escribe el correo o el celular con el que te inscribiste y te enviamos el enlace a tu correo.</p>
+        <form method="post" class="space-y-3">{% csrf_token %}
+          <input class="input" name="contacto" required placeholder="tucorreo@ejemplo.com o 300 123 4567" autocomplete="email">
+          <button class="btn btn-lg w-full" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">Enviarme mi tarjeta</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

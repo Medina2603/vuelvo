@@ -1,9 +1,12 @@
-<div id="card-live" hx-get="{% url 'members:card' member.serial_number %}?t={{ token }}" hx-trigger="every 30s, visibilitychange[document.visibilityState === 'visible'] from:document" hx-swap="outerHTML"
+{% load ui %}<div id="card-live" hx-get="{% url 'members:card' member.serial_number %}?t={{ token }}" hx-trigger="every 30s, visibilitychange[document.visibilityState === 'visible'] from:document" hx-swap="outerHTML"
      data-serial="{{ member.serial_number }}" data-current="{{ member.current_stamps }}" data-rewards="{{ member.rewards_available }}" data-active="{{ member.is_active|yesno:'1,0' }}">
   {% if not member.is_active %}
     <div class="rounded-3xl bg-white p-6 text-center shadow-soft"><p class="font-display text-2xl font-bold">Esta tarjeta fue eliminada</p><p class="mt-2 text-ink-soft">Tus datos se borraron a tu solicitud.</p></div>
   {% else %}
   {% include "members/_card_visual.html" %}
+  {% if member.welcome_pending %}
+  <div class="mt-4 rounded-3xl bg-leaf-soft p-4 text-sm text-leaf"><strong>🎁 Tienes {{ member.welcome_pending }} {{ member.welcome_pending|pluralize_es }} de regalo.</strong> Se suman en tu primera visita al local.</div>
+  {% endif %}
 
   {% if member.rewards_available %}
   <div class="mt-4 flex items-center gap-3 rounded-3xl bg-honey p-4 text-ink shadow-soft" data-reward-banner>

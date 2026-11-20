@@ -123,7 +123,7 @@ def test_delete_member_revokes_pass(ww, member):
 def test_done_page_shows_apple_button_with_walletwallet(ww, client, business):
     r = client.post(
         reverse("members:join", args=[business.slug]),
-        {"name": "Ana", "email": "ana@example.com", "consent": "on"},
+        {"name": "Ana", "email": "ana@example.com", "phone": "3001112233", "consent": "on"},
     )
     html = client.get(r.url).content.decode()
     assert "Agregar a Apple Wallet" in html and "/wallet/apple/instalar/" in html

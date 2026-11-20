@@ -4,7 +4,7 @@ from django import forms
 class EnrollForm(forms.Form):
     name = forms.CharField(label="Tu nombre", max_length=80)
     email = forms.EmailField(label="Tu correo")
-    phone = forms.CharField(label="Celular (opcional)", max_length=30, required=False)
+    phone = forms.CharField(label="Tu celular", max_length=30, required=True)
     consent = forms.BooleanField(
         label="",
         required=True,

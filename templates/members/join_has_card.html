@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Tu tarjeta de {{ business.name }}{% endblock %}
+{% block theme_color %}{{ program.background_color }}{% endblock %}
+{% block body %}
+<div class="mx-auto min-h-screen max-w-md">
+  {% include "members/_join_header.html" %}
+  <div class="-mt-10 px-4 pb-12">
+    <div class="card space-y-4 text-center" data-animate>
+      <p class="text-4xl">🎉</p>
+      <h2 class="text-2xl font-bold">Hola, {{ member.name }}</h2>
+      <p class="text-ink-soft">Ya tienes tu tarjeta de {{ business.name }} en este celular. Llevas <strong class="text-ink">{{ member.progress_label }}</strong> sellos.</p>
+      <a href="{{ card_url }}" class="btn btn-lg w-full" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">Abrir mi tarjeta</a>
+      <a href="?otra=1" class="block text-sm text-ink-soft underline">Inscribir a otra persona</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

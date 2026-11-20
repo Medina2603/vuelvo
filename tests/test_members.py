@@ -42,13 +42,22 @@ def test_join_requires_consent(client, business):
     assert not Member.objects.exists()
 
 
-def test_join_welcome_stamps(client, business):
+def test_join_welcome_stamps_credited_on_first_visit(client, business):
+    from apps.stamps.services import add_stamps
+
     business.program.welcome_stamps = 2
     business.program.save()
     client.post(reverse("members:join", args=[business.slug]), join_data())
     member = Member.objects.get()
-    assert member.current_stamps == 2
-    assert CardEvent.objects.get(member=member).kind == "welcome"
+    assert member.current_stamps == 0 and member.welcome_pending == 2
+    assert not CardEvent.objects.filter(member=member).exists()
+    add_stamps(member)
+    member.refresh_from_db()
+    assert member.current_stamps == 3 and member.welcome_pending == 0
+    assert set(CardEvent.objects.filter(member=member).values_list("kind", flat=True)) == {
+        "welcome",
+        "stamp",
+    }
 
 
 def test_duplicate_email_does_not_duplicate_and_resends(client, business):
@@ -79,8 +88,8 @@ def test_honeypot_stores_nothing(client, business):
 def test_join_rate_limit(client, business, settings):
     url = reverse("members:join", args=[business.slug])
     for i in range(10):
-        client.post(url, join_data(email=f"p{i}@example.com"))
-    response = client.post(url, join_data(email="extra@example.com"))
+        client.post(url, join_data(email=f"p{i}@example.com", phone=f"30012345{i:02d}"))
+    response = client.post(url, join_data(email="extra@example.com", phone="3009999999"))
     assert response.status_code == 429
     assert Member.objects.count() == 10
 
@@ -124,3 +133,35 @@ def test_inactive_business_join_404(client, business):
     business.is_active = False
     business.save()
     assert client.get(reverse("members:join", args=[business.slug])).status_code == 404
+
+
+def test_join_requires_phone(client, business):
+    r = client.post(reverse("members:join", args=[business.slug]), join_data(phone=""))
+    assert r.status_code == 200 and not Member.objects.exists()
+
+
+def test_same_phone_different_email_is_same_person(client, business):
+    url = reverse("members:join", args=[business.slug])
+    client.post(url, join_data())
+    r = client.post(url, join_data(email="otro@example.com", phone="300 123 4567"))
+    assert "Ya eres parte del club" in r.content.decode()
+    assert Member.objects.count() == 1
+
+
+def test_device_remembers_card_on_rescan(client, business):
+    url = reverse("members:join", args=[business.slug])
+    client.post(url, join_data())
+    html = client.get(url).content.decode()
+    assert "Ya tienes tu tarjeta" in html and "Abrir mi tarjeta" in html
+    assert "Tu correo" in client.get(url + "?otra=1").content.decode()
+
+
+def test_recover_sends_link_without_revealing(client, business):
+    url = reverse("members:join", args=[business.slug])
+    client.post(url, join_data())
+    mail.outbox.clear()
+    rec = reverse("members:recover", args=[business.slug])
+    r = client.post(rec, {"contacto": "3001234567"})
+    assert "Revisa tu correo" in r.content.decode() and len(mail.outbox) == 1
+    r = client.post(rec, {"contacto": "nadie@example.com"})
+    assert "Revisa tu correo" in r.content.decode() and len(mail.outbox) == 1

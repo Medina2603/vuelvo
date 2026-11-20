@@ -41,6 +41,8 @@ class Member(TimeStampedModel):
     last_visit_at = models.DateTimeField(null=True, blank=True)
     pass_updated_at = models.DateTimeField(auto_now_add=True)
     google_object_id = models.CharField(max_length=200, blank=True)
+    # Welcome stamps are credited on the first in-store visit (anti-abuse), not at signup.
+    welcome_pending = models.PositiveSmallIntegerField(default=0)
     walletwallet_serial = models.CharField(max_length=64, blank=True)
     walletwallet_url = models.URLField(blank=True)
     is_active = models.BooleanField(default=True)

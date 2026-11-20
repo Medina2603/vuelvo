@@ -78,6 +78,19 @@ def add_stamps(member, *, staff=None, count: int = 1, force: bool = False, now=N
             raise CooldownError(int(elapsed.total_seconds() // 60), program.stamp_cooldown_minutes)
 
     before = m.rewards_available
+    if m.welcome_pending:
+        CardEvent.objects.create(
+            member=m,
+            business=m.business,
+            staff=staff,
+            kind=CardEvent.WELCOME,
+            stamps_delta=m.welcome_pending,
+            note="Sellos de bienvenida (primera visita)",
+            created_at=now,
+        )
+        m.current_stamps += m.welcome_pending
+        m.total_stamps += m.welcome_pending
+        m.welcome_pending = 0
     m.current_stamps += count
     m.total_stamps += count
     m.total_visits += 1

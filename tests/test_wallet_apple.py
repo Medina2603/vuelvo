@@ -320,7 +320,7 @@ def test_credentials_loader_accepts_der(apple, apple_creds):
 def test_done_page_shows_apple_button(apple, client, business):
     response = client.post(
         reverse("members:join", args=[business.slug]),
-        {"name": "Ana", "email": "ana@example.com", "consent": "on"},
+        {"name": "Ana", "email": "ana@example.com", "phone": "3001112233", "consent": "on"},
     )
     assert "Agregar a Apple Wallet" in client.get(response.url).content.decode()
 

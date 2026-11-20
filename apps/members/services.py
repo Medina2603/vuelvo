@@ -2,13 +2,25 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.core.tasks_util import enqueue
-from apps.stamps.models import CardEvent
 
 from .models import Member
 
 
-def find_member(program, email):
-    return Member.objects.filter(program=program, email__iexact=email.strip()).first()
+def _digits(phone: str) -> str:
+    return "".join(ch for ch in (phone or "") if ch.isdigit())
+
+
+def find_member(program, email="", phone=""):
+    """Existing card for this person in this program, by email or by phone (last 10 digits)."""
+    email = (email or "").strip()
+    if email:
+        m = Member.objects.filter(program=program, email__iexact=email).first()
+        if m:
+            return m
+    digits = _digits(phone)
+    if len(digits) >= 7:
+        return Member.objects.filter(program=program, phone__endswith=digits[-10:]).first()
+    return None
 
 
 def enroll(
@@ -27,7 +39,7 @@ def enroll(
     Returns (member, created). Existing members get their card link re-sent by email.
     """
     email = email.strip().lower()
-    existing = find_member(program, email)
+    existing = find_member(program, email, phone)
     if existing:
         if send_email and existing.is_active:
             send_card_email_async(existing)
@@ -44,22 +56,11 @@ def enroll(
                 consent_at=now,
                 marketing_opt_in=marketing_opt_in,
                 source=source,
-                current_stamps=program.welcome_stamps,
-                total_stamps=program.welcome_stamps,
+                welcome_pending=program.welcome_stamps,
             )
-            if program.welcome_stamps:
-                CardEvent.objects.create(
-                    member=member,
-                    business=program.business,
-                    staff=staff,
-                    kind=CardEvent.WELCOME,
-                    stamps_delta=program.welcome_stamps,
-                    note="Sellos de bienvenida",
-                    created_at=now,
-                )
     except IntegrityError:
         # Concurrent signup with the same email: return the winner.
-        return find_member(program, email), False
+        return find_member(program, email, phone), False
     if send_email:
         send_card_email_async(member)
     return member, True
