@@ -2,7 +2,6 @@
 
 import base64
 import io
-import textwrap
 from pathlib import Path
 
 from django.conf import settings
@@ -72,51 +71,227 @@ def _font(size: int, weight: str = "Regular"):
     return ImageFont.truetype(str(FONTS_DIR / f"Lato-{weight}.ttf"), size)
 
 
-def social_png(business) -> bytes:
-    """1080×1080 square for Instagram / WhatsApp status."""
-    program = business.program
+GOLD = (212, 175, 55)
+GOLD_LIGHT = (240, 210, 122)
+INK = (59, 42, 5)
+
+
+def _gradient(size, top, mid, bottom):
+    """Vertical 3-stop gradient (built as a 1px column, then stretched: fast on small CPUs)."""
+    w, h = size
+    col = Image.new("RGB", (1, h))
+    px = col.load()
+    for y in range(h):
+        t = y / max(1, h - 1)
+        a, b, u = (top, mid, t * 2) if t < 0.5 else (mid, bottom, (t - 0.5) * 2)
+        px[0, y] = tuple(round(a[i] + (b[i] - a[i]) * u) for i in range(3))
+    return col.resize((w, h))
+
+
+def _decorate(img, program):
+    """Dot texture + soft glows, like the web card."""
+    from PIL import ImageFilter
+
+    w, h = img.size
+    fg = hex_to_rgb(program.foreground_color)
+    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(overlay)
+    step = max(18, w // 60)
+    for y in range(0, h, step):
+        for x in range(0, w, step):
+            d.ellipse([x, y, x + 3, y + 3], fill=(*fg, 34))
+    glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    g = ImageDraw.Draw(glow)
+    g.ellipse([int(w * 0.62), -int(h * 0.25), int(w * 1.25), int(h * 0.38)], fill=(*fg, 40))
+    g.ellipse([-int(w * 0.3), int(h * 0.7), int(w * 0.35), int(h * 1.25)], fill=(*GOLD, 70))
+    glow = glow.filter(ImageFilter.GaussianBlur(w // 18))
+    base = img.convert("RGBA")
+    base.alpha_composite(glow)
+    base.alpha_composite(overlay)
+    return base
+
+
+def _pill(draw, center_x, y, text, font, fill, text_fill, pad_x=34, pad_y=16):
+    tw = draw.textlength(text, font=font)
+    h = font.size + pad_y * 2
+    box = [center_x - tw / 2 - pad_x, y, center_x + tw / 2 + pad_x, y + h]
+    draw.rounded_rectangle(box, radius=h / 2, fill=fill)
+    draw.text((center_x, y + h / 2), text, font=font, fill=text_fill, anchor="mm")
+    return h
+
+
+def _stamp_row(img, program, center_x, y, size):
+    from apps.programs.images import _icon_mask
+
+    n = program.stamps_required
+    gap = size // 5
+    total = n * size + (n - 1) * gap
+    if total > img.width - 120:
+        size = int((img.width - 120 - (n - 1) * gap) / n)
+        total = n * size + (n - 1) * gap
+    x = center_x - total // 2
+    d = ImageDraw.Draw(img)
+    fg = hex_to_rgb(program.foreground_color)
     bg = hex_to_rgb(program.background_color)
+    label = hex_to_rgb(program.label_color)
+    for i in range(n):
+        box = [x, y, x + size, y + size]
+        last = i == n - 1
+        if last:
+            d.ellipse(box, fill=GOLD)
+            mask = _icon_mask("gift", int(size * 0.58))
+            color = INK
+        elif i < 2:
+            d.ellipse(box, fill=fg)
+            mask = _icon_mask(program.stamp_icon, int(size * 0.58))
+            color = bg
+        else:
+            d.ellipse(box, outline=label, width=max(3, size // 16))
+            mask = None
+        if mask is not None:
+            off = (size - mask.size[0]) // 2
+            img.paste(Image.new("RGBA", mask.size, (*color, 255)), (x + off, y + off), mask)
+        x += size + gap
+    return size
+
+
+def _qr_card(img, url, center_x, y, qr_size, tag_bg):
+    d = ImageDraw.Draw(img)
+    pad = qr_size // 12
+    card_w = qr_size + pad * 2
+    x0 = center_x - card_w // 2
+    border = max(6, qr_size // 50)
+    d.rounded_rectangle(
+        [x0 - border, y - border, x0 + card_w + border, y + card_w + border],
+        radius=qr_size // 7,
+        fill=GOLD_LIGHT,
+    )
+    d.rounded_rectangle([x0, y, x0 + card_w, y + card_w], radius=qr_size // 8, fill=(255, 255, 255))
+    qr = Image.open(io.BytesIO(qr_png(url, size=qr_size, border=1)))
+    img.paste(qr, (x0 + pad, y + pad))
+    tag_font = _font(max(22, qr_size // 14), "Black")
+    _pill(
+        d,
+        center_x,
+        y - border - tag_font.size,
+        "ESCANÉAME",
+        tag_font,
+        tag_bg,
+        (255, 255, 255),
+        pad_x=28,
+        pad_y=10,
+    )
+    return card_w + border * 2
+
+
+def social_png(business) -> bytes:
+    """1080×1080 square for Instagram / WhatsApp status, matching the poster design."""
+    program = business.program
     fg = hex_to_rgb(program.foreground_color)
     label = hex_to_rgb(program.label_color)
     size = 1080
-    img = Image.new("RGB", (size, size), bg)
-    draw = ImageDraw.Draw(img)
-    draw.ellipse(
-        [700, -220, 1300, 380],
-        fill=hex_to_rgb(mix(program.background_color, program.foreground_color, 0.1)),
+    img = _decorate(
+        _gradient(
+            (size, size),
+            hex_to_rgb(program.bg_light),
+            hex_to_rgb(program.background_color),
+            hex_to_rgb(program.bg_dark),
+        ),
+        program,
     )
-
-    y = 90
-    logo = logo_png(business, 180, 180)
+    d = ImageDraw.Draw(img)
+    cx, y = size // 2, 56
+    logo = logo_png(business, 130, 130)
     if logo:
         li = Image.open(io.BytesIO(logo)).convert("RGBA")
-        img.paste(li, ((size - li.width) // 2, y), li)
-        y += li.height + 30
-    draw.text(
-        (size // 2, y), business.name.upper(), font=_font(34, "Bold"), fill=label, anchor="ma"
+        bw, bh = li.width + 30, li.height + 30
+        d.rounded_rectangle(
+            [cx - bw // 2, y, cx + bw // 2, y + bh], radius=34, fill=(255, 255, 255)
+        )
+        img.paste(li, (cx - li.width // 2, y + 15), li)
+        y += bh + 22
+    d.text(
+        (cx, y), "  ".join(business.name.upper()), font=_font(24, "Bold"), fill=label, anchor="ma"
     )
-    y += 64
-    for line in textwrap.wrap(f"Únete al club de {business.name}", width=22)[:2]:
-        draw.text((size // 2, y), line, font=_font(76, "Black"), fill=fg, anchor="ma")
-        y += 84
-    y += 10
-    for line in textwrap.wrap(
-        f"Junta {program.stamps_required} sellos y gana: {program.reward_title}", width=36
-    )[:2]:
-        draw.text((size // 2, y), line, font=_font(40), fill=fg, anchor="ma")
-        y += 52
-    qr_size = min(400, size - y - 140)
-    qr = Image.open(io.BytesIO(qr_png(join_url(business), size=qr_size, border=2)))
-    card = Image.new("RGB", (qr_size + 40, qr_size + 40), (255, 255, 255))
-    card.paste(qr, (20, 20))
-    img.paste(card, ((size - card.width) // 2, y + 20))
-    draw.text(
-        (size // 2, size - 70),
+    y += 50
+    head, word = "Únete a nuestro ", "club"
+    f = _font(74, "Black")
+    w_head, w_word = d.textlength(head, font=f), d.textlength(word, font=f)
+    x0 = cx - (w_head + w_word) / 2
+    d.text((x0, y), head, font=f, fill=fg)
+    d.text((x0 + w_head, y), word, font=f, fill=GOLD_LIGHT)
+    y += 96
+    d.text(
+        (cx, y),
+        f"Junta {program.stamps_required} sellos y gana",
+        font=_font(36, "Bold"),
+        fill=fg,
+        anchor="ma",
+    )
+    y += 56
+    y += (
+        _pill(
+            d,
+            cx,
+            y,
+            f"🎁 {program.reward_title}"[:40].replace("🎁 ", ""),
+            _font(36, "Black"),
+            GOLD,
+            INK,
+        )
+        + 26
+    )
+    _stamp_row(img, program, cx, y, 54)
+    y += 54 + 60
+    qr_size = max(300, min(360, size - y - 140))
+    _qr_card(img, join_url(business), cx, y, qr_size, hex_to_rgb(program.bg_dark))
+    d.text(
+        (cx, size - 62),
         "Escanéalo con la cámara de tu celular",
-        font=_font(32, "Bold"),
-        fill=label,
+        font=_font(30, "Bold"),
+        fill=fg,
         anchor="ma",
     )
     out = io.BytesIO()
-    img.save(out, "PNG", optimize=True)
+    img.convert("RGB").save(out, "PNG", optimize=True)
+    return out.getvalue()
+
+
+def qr_sticker_png(business) -> bytes:
+    """Printable QR sticker (1200×1500): QR in a branded frame with a call to action."""
+    program = business.program
+    w, h = 1200, 1500
+    fg = hex_to_rgb(program.foreground_color)
+    img = _decorate(
+        _gradient(
+            (w, h),
+            hex_to_rgb(program.bg_light),
+            hex_to_rgb(program.background_color),
+            hex_to_rgb(program.bg_dark),
+        ),
+        program,
+    )
+    d = ImageDraw.Draw(img)
+    cx = w // 2
+    d.text(
+        (cx, 70),
+        "  ".join(business.name.upper()),
+        font=_font(36, "Bold"),
+        fill=hex_to_rgb(program.label_color),
+        anchor="ma",
+    )
+    d.text((cx, 130), "Únete al club", font=_font(92, "Black"), fill=fg, anchor="ma")
+    _stamp_row(img, program, cx, 265, 70)
+    _qr_card(img, join_url(business), cx, 440, 760, hex_to_rgb(program.bg_dark))
+    _pill(
+        d,
+        cx,
+        h - 150,
+        f"Junta {program.stamps_required} sellos y gana: {program.reward_title}"[:52],
+        _font(38, "Black"),
+        GOLD,
+        INK,
+    )
+    out = io.BytesIO()
+    img.convert("RGB").save(out, "PNG", optimize=True)
     return out.getvalue()

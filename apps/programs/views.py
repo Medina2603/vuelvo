@@ -124,8 +124,8 @@ def social_download(request):
 
 @owner_required
 def qr_download(request, fmt):
-    from apps.members.qr import qr_png, qr_svg
-    from apps.public.poster import join_url
+    from apps.members.qr import qr_svg
+    from apps.public.poster import join_url, qr_sticker_png
 
     if fmt not in ("svg", "png"):
         return HttpResponseBadRequest("Formato inválido")
@@ -133,6 +133,6 @@ def qr_download(request, fmt):
     if fmt == "svg":
         response = HttpResponse(qr_svg(url, border=2), content_type="image/svg+xml")
     else:
-        response = HttpResponse(qr_png(url, size=1200), content_type="image/png")
+        response = HttpResponse(qr_sticker_png(request.business), content_type="image/png")
     response["Content-Disposition"] = f'attachment; filename="qr-{request.business.slug}.{fmt}"'
     return response

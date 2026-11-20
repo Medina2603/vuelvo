@@ -54,3 +54,10 @@ def test_qr_downloads(owner_client, fmt, ctype):
 
 def test_staff_cannot_download_poster(staff_client):
     assert staff_client.get(reverse("programs:poster", args=["carta"])).status_code == 403
+
+
+def test_qr_sticker_png(business):
+    from apps.public.poster import qr_sticker_png
+
+    img = Image.open(io.BytesIO(qr_sticker_png(business)))
+    assert img.size == (1200, 1500)
