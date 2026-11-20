@@ -176,5 +176,26 @@ def test_enter_with_phone_opens_card(client, business):
     other = Client()  # another phone, no cookie
     r = other.post(reverse("members:enter", args=[business.slug]), {"celular": "300 123 4567"})
     assert r.status_code == 302 and r.url == member.card_url(absolute=False)
-    r = other.post(reverse("members:enter", args=[business.slug]), {"celular": "3119999999"})
-    assert r.status_code == 200 and "No encontramos ese celular" in r.content.decode()
+    r = other.post(
+        reverse("members:enter", args=[business.slug]), {"celular": "3119999999"}, follow=True
+    )
+    html = r.content.decode()
+    assert "No encontramos ese celular" in html and 'value="3119999999"' in html
+    # the signup form still posts to the join URL and works
+    assert f'action="{reverse("members:join", args=[business.slug])}"' in html
+    r = other.post(
+        reverse("members:join", args=[business.slug]),
+        join_data(email="nuevo@example.com", phone="3119999999"),
+    )
+    assert r.status_code == 302 and Member.objects.count() == 2
+
+
+def test_enter_validates_phone_format(client, business):
+    url = reverse("members:enter", args=[business.slug])
+    for value, msg in [
+        ("", "Escribe tu número"),
+        ("12", "no parece válido"),
+        ("abc", "Escribe tu número"),
+    ]:
+        html = client.post(url, {"celular": value}, follow=True).content.decode()
+        assert msg in html

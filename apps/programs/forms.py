@@ -11,6 +11,9 @@ MAX_LOGO_BYTES = 2 * 1024 * 1024
 class ProgramForm(forms.ModelForm):
     logo = forms.ImageField(label="Logo del negocio", required=False)
     stamp_icon = forms.ChoiceField(label="Ícono del sello", choices=STAMP_ICONS)
+    pattern = forms.ChoiceField(
+        label="Fondo de la tarjeta", choices=LoyaltyProgram.PATTERN_CHOICES, required=False
+    )
 
     class Meta:
         model = LoyaltyProgram
@@ -23,6 +26,7 @@ class ProgramForm(forms.ModelForm):
             "background_color",
             "foreground_color",
             "label_color",
+            "pattern",
             "welcome_stamps",
             "allow_multiple_stamps",
             "max_stamps_per_visit",
@@ -39,6 +43,9 @@ class ProgramForm(forms.ModelForm):
             "reward_expiration_days": "Opcional. Si lo dejas vacío, el premio no vence.",
             "welcome_stamps": "Regala 0, 1 o 2 sellos al inscribirse.",
         }
+
+    def clean_pattern(self):
+        return self.cleaned_data.get("pattern") or self.instance.pattern or "dots"
 
     def clean_stamps_required(self):
         value = self.cleaned_data["stamps_required"]

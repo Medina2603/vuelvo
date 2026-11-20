@@ -29,6 +29,18 @@ def _data_uri(png: bytes | None) -> str:
     return f"data:image/png;base64,{base64.b64encode(png).decode()}" if png else ""
 
 
+def _pattern_css(program) -> str:
+    from apps.programs.patterns import css
+
+    return css(program, 1.5)
+
+
+def _pattern_opacity(program) -> str:
+    from apps.programs.patterns import opacity
+
+    return f"{opacity(program):.2f}"
+
+
 def _stamp_svg(name: str, color: str) -> str:
     from apps.programs.views import stamp_svgs
 
@@ -48,6 +60,8 @@ def poster_context(business) -> dict:
         "stamp_svg": _stamp_svg(program.stamp_icon, program.background_color),
         "gift_svg": _stamp_svg("gift", "#3B2A05"),
         "stamps": list(range(program.stamps_required)),
+        "pattern_css": _pattern_css(program),
+        "pattern_opacity": _pattern_opacity(program),
         "fonts_dir": FONTS_DIR.as_uri(),
     }
 
@@ -94,21 +108,16 @@ def _decorate(img, program):
 
     w, h = img.size
     fg = hex_to_rgb(program.foreground_color)
-    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(overlay)
-    step = max(18, w // 60)
-    for y in range(0, h, step):
-        for x in range(0, w, step):
-            d.ellipse([x, y, x + 3, y + 3], fill=(*fg, 34))
     glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
     g = ImageDraw.Draw(glow)
     g.ellipse([int(w * 0.62), -int(h * 0.25), int(w * 1.25), int(h * 0.38)], fill=(*fg, 40))
     g.ellipse([-int(w * 0.3), int(h * 0.7), int(w * 0.35), int(h * 1.25)], fill=(*GOLD, 70))
     glow = glow.filter(ImageFilter.GaussianBlur(w // 18))
+    from apps.programs.patterns import draw as draw_pattern
+
     base = img.convert("RGBA")
     base.alpha_composite(glow)
-    base.alpha_composite(overlay)
-    return base
+    return draw_pattern(base, program)
 
 
 def _pill(draw, center_x, y, text, font, fill, text_fill, pad_x=34, pad_y=16):

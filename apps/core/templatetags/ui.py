@@ -51,3 +51,19 @@ def icon_svg(name):
 @register.filter
 def stamp_svg(program):
     return icon_svg(getattr(program, "stamp_icon", "star"))
+
+
+@register.filter
+def pattern_css(program, scale=1.0):
+    from django.utils.safestring import mark_safe
+
+    from apps.programs.patterns import css
+
+    return mark_safe(css(program, float(scale)))
+
+
+@register.filter
+def pattern_opacity(program):
+    from apps.programs.patterns import opacity
+
+    return f"{opacity(program):.2f}"

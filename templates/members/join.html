@@ -6,7 +6,7 @@
 <div class="relative mx-auto min-h-screen max-w-md">
   {% include "members/_join_header.html" %}
   <div class="-mt-10 px-4 pb-12">
-    <div class="card mb-4" data-animate x-data="{ open: {% if enter_error %}true{% else %}false{% endif %} }">
+    <div id="entrar" class="card mb-4" data-animate x-data="{ open: {% if enter_error %}true{% else %}false{% endif %} }">
       <button type="button" class="flex w-full items-center justify-between gap-3 text-left" @click="open = !open">
         <span><span class="block font-display text-lg font-bold">¿Ya eres parte del club?</span><span class="text-sm text-ink-soft">Entra con tu celular y abre tu tarjeta</span></span>
         <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-lg" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}" x-text="open ? '−' : '→'">→</span>
@@ -15,9 +15,9 @@
         <input class="input" name="celular" type="tel" inputmode="tel" autocomplete="tel" placeholder="300 123 4567" value="{{ enter_phone|default:'' }}" required>
         <button class="btn shrink-0 px-5" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">Entrar</button>
       </form>
-      {% if enter_error %}<p class="mt-2 text-sm text-berry">{{ enter_error }}</p>{% endif %}
+      {% if enter_error %}<p class="mt-3 flex gap-2 rounded-2xl bg-berry/10 p-3 text-sm font-semibold text-berry" role="alert"><span>⚠️</span><span>{{ enter_error }}</span></p>{% endif %}
     </div>
-    <form method="post" class="card space-y-4" novalidate data-animate>
+    <form method="post" action="{% url 'members:join' business.slug %}{% if request.GET.src %}?src={{ request.GET.src|urlencode }}{% endif %}" class="card space-y-4" novalidate data-animate>
       {% csrf_token %}
       <h2 class="text-xl font-bold">¿Primera vez? Crea tu tarjeta gratis</h2>
       {% if program.welcome_stamps %}<p class="chip bg-leaf-soft text-leaf">🎉 Te regalamos {{ program.welcome_stamps }} {{ program.welcome_stamps|pluralize_es }} en tu primera visita</p>{% endif %}

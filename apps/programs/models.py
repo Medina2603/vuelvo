@@ -9,6 +9,14 @@ from .categories import STAMP_ICONS
 
 class LoyaltyProgram(TimeStampedModel):
     STRIP_CHOICES = [("grid", "Cuadrícula"), ("row", "Fila")]
+    PATTERN_CHOICES = [
+        ("dots", "Pepitas"),
+        ("none", "Liso"),
+        ("grid", "Cuadrícula"),
+        ("stripes", "Rayas"),
+        ("waves", "Ondas"),
+        ("icons", "Íconos del sello"),
+    ]
 
     business = models.OneToOneField(
         "businesses.Business", on_delete=models.CASCADE, related_name="program"
@@ -44,6 +52,9 @@ class LoyaltyProgram(TimeStampedModel):
     label_color = models.CharField("color de etiquetas", max_length=7, default="#FFE3D6")
     stamp_icon = models.CharField("ícono del sello", max_length=20, choices=STAMP_ICONS)
     strip_style = models.CharField(max_length=10, choices=STRIP_CHOICES, default="grid")
+    pattern = models.CharField(
+        "fondo de la tarjeta", max_length=10, choices=PATTERN_CHOICES, default="dots"
+    )
 
     design_version = models.PositiveIntegerField(default=1)
     google_class_id = models.CharField(max_length=200, blank=True)

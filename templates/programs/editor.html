@@ -78,6 +78,23 @@
       </div>
     </section>
 
+    <section class="card space-y-4" data-animate>
+      <div><h2 class="text-xl font-bold">Fondo de la tarjeta</h2><p class="text-sm text-ink-soft">Se ve en la tarjeta web, la página de inscripción, los pósteres y las imágenes.</p></div>
+      <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
+        {% for value, label in form.fields.pattern.choices %}
+        <label class="cursor-pointer">
+          <input type="radio" name="pattern" value="{{ value }}" x-model="s.pattern" class="peer sr-only">
+          <span class="block overflow-hidden rounded-2xl ring-2 ring-transparent transition peer-checked:ring-ink peer-focus-visible:ring-brand">
+            <span class="relative block aspect-[4/3]" :style="`background: ${s.background_color}`">
+              <span class="absolute inset-0" :style="patternStyle('{{ value }}')"></span>
+            </span>
+            <span class="block bg-white py-1.5 text-center text-[11px] font-semibold">{{ label }}</span>
+          </span>
+        </label>
+        {% endfor %}
+      </div>
+    </section>
+
     <section class="card" x-data="{ open: {% if form.errors %}true{% else %}false{% endif %} }" data-animate>
       <button type="button" class="flex w-full items-center justify-between" @click="open = !open">
         <h2 class="text-xl font-bold">Opciones avanzadas</h2>
@@ -151,7 +168,8 @@
     </div>
 
     <!-- Web card -->
-    <div x-show="tab==='web'" x-transition.opacity x-cloak class="mx-auto w-full max-w-[340px] rounded-[28px] p-5 shadow-lift" :style="`background:${s.background_color};color:${s.foreground_color}`">
+    <div x-show="tab==='web'" x-transition.opacity x-cloak class="relative isolate mx-auto w-full max-w-[340px] overflow-hidden rounded-[28px] p-5 shadow-lift" :style="`background:${s.background_color};color:${s.foreground_color}`">
+      <div class="pointer-events-none absolute inset-0 -z-10" :style="patternStyle(s.pattern)"></div>
       <div class="flex items-center gap-3">
         <template x-if="s.logo_url"><img :src="s.logo_url" class="h-10 w-10 rounded-full bg-white object-contain p-1" alt=""></template>
         <div class="min-w-0"><div class="truncate font-display text-lg font-bold" x-text="s.name"></div><div class="truncate text-xs" :style="`color:${s.label_color}`" x-text="s.business_name"></div></div>
@@ -203,6 +221,21 @@ function cardEditor(){
         const fg = contrast(c,'#FFFFFF') >= contrast(c,'#1F1A17') ? '#FFFFFF' : '#1F1A17';
         this.s.foreground_color = fg; this.s.label_color = mixHex(fg, c, 0.25);
       }
+    },
+    patternStyle(name){
+      const fg = this.s.foreground_color || '#FFFFFF';
+      const op = {icons: .16, grid: .10, stripes: .10, waves: .12}[name] ?? .13;
+      let bg = '';
+      if (name === 'none') return 'opacity:0';
+      if (name === 'grid') bg = `background-image: linear-gradient(${fg} 1px, transparent 1px), linear-gradient(90deg, ${fg} 1px, transparent 1px); background-size: 18px 18px;`;
+      else if (name === 'stripes') bg = `background-image: repeating-linear-gradient(45deg, ${fg} 0 2px, transparent 2px 13px);`;
+      else if (name === 'waves') bg = `background-image: repeating-radial-gradient(circle at 0 0, transparent 0 12px, ${fg} 12px 13.5px); background-size: 44px 44px;`;
+      else if (name === 'icons') {
+        const svg = (this.svgs[this.s.stamp_icon] || '').replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+        const tile = `<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 48 48'><g transform='translate(4 4) rotate(-12 10 10) scale(0.8)' fill='none' stroke='${fg}' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>${svg}</g><g transform='translate(28 28) rotate(14 10 10) scale(0.6)' fill='none' stroke='${fg}' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'>${svg}</g></svg>`;
+        bg = `background-image: url("data:image/svg+xml,${encodeURIComponent(tile)}"); background-size: 56px;`;
+      } else bg = `background-image: radial-gradient(${fg} 1.3px, transparent 1.4px); background-size: 15px 15px;`;
+      return `opacity:${op}; ${bg}`;
     },
     previewLogo(e){ const f=e.target.files[0]; if(f){ this.s.logo_url = URL.createObjectURL(f) } },
     refreshStrip(){

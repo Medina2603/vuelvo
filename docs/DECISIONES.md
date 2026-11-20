@@ -112,3 +112,11 @@ Decisiones que no estaban en la spec, o que se apartan de ella, con su motivo.
     otra. "¿Ya eres parte del club?" abre la tarjeta solo con el celular (`/u/<negocio>/entrar/`, límite de 10
     por hora por IP). Decisión del dueño: priorizar la comodidad. Quien conozca el celular de alguien podría
     abrir su tarjeta, pero los sellos y canjes los hace el cajero en persona y el canje muestra el nombre.
+
+## 36. Fondo de tarjeta personalizable
+`LoyaltyProgram.pattern` (pepitas, liso, cuadrícula, rayas, ondas, íconos del sello). Una sola fuente
+(`apps/programs/patterns.py`) genera CSS para la web/póster y dibujo Pillow para imágenes.
+
+## 37. "Ya soy del club" con PRG
+El POST de entrar por celular valida formato y redirige a la inscripción con el error en sesión
+(evita que el formulario de inscripción quede apuntando a /entrar/).

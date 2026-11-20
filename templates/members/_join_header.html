@@ -1,5 +1,5 @@
 {% load ui %}<div class="relative isolate overflow-hidden px-5 pb-20 pt-10 text-center" style="color: {{ program.foreground_color }}; background: radial-gradient(120% 100% at 50% 0%, {{ program.bg_light }} 0%, {{ program.background_color }} 50%, {{ program.bg_dark }} 100%);">
-  <div class="pointer-events-none absolute inset-0 -z-10 opacity-[.12]" style="background-image: radial-gradient({{ program.foreground_color }} 1.3px, transparent 1.3px); background-size: 16px 16px;"></div>
+  <div class="pointer-events-none absolute inset-0 -z-10" style="opacity: {{ program|pattern_opacity }}; {{ program|pattern_css }}"></div>
   {# floating stamps #}
   <span class="float-y pointer-events-none absolute left-5 top-8 -z-10 block h-12 w-12 -rotate-12 opacity-25">{{ program|stamp_svg }}</span>
   <span class="float-y pointer-events-none absolute right-6 top-24 -z-10 block h-9 w-9 rotate-12 opacity-20" style="animation-delay: -2s">{{ program|stamp_svg }}</span>

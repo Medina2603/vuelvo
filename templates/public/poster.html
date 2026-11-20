@@ -10,7 +10,7 @@
   .panel { position: relative; height: {{ panel_height }}; overflow: hidden; text-align: center;
     padding: {% if size == 'media' %}0.4in 0.35in{% else %}0.6in 0.55in{% endif %};
     background: radial-gradient(circle at 50% 0%, {{ program.bg_light }} 0%, {{ program.background_color }} 45%, {{ program.bg_dark }} 100%); }
-  .dots { position: absolute; inset: 0; opacity: .12; background-image: radial-gradient({{ program.foreground_color }} 1.4px, transparent 1.5px); background-size: 16px 16px; }
+  .dots { position: absolute; top: 0; left: 0; right: 0; bottom: 0; opacity: {{ pattern_opacity }}; {{ pattern_css|safe }} }
   .glow { position: absolute; border-radius: 50%; }
   .glow-a { width: 5in; height: 5in; right: -2in; top: -2.2in; background: {{ program.foreground_color }}; opacity: .10; }
   .glow-b { width: 4in; height: 4in; left: -1.8in; bottom: -1.6in; background: #D4AF37; opacity: .22; }

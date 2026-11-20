@@ -123,3 +123,23 @@ def test_editor_initial_state_is_an_object(owner_client, program):
     data = json.loads(raw)
     assert isinstance(data, dict)
     assert data["background_color"] == program.background_color
+
+
+def test_pattern_is_saved_and_rendered(owner_client, program, member):
+    owner_client.post(reverse("programs:editor"), form_data(program, pattern="stripes"))
+    program.refresh_from_db()
+    assert program.pattern == "stripes"
+    html = owner_client.get(member.card_url(absolute=False)).content.decode()
+    assert "repeating-linear-gradient(45deg" in html
+
+
+def test_every_pattern_renders_everywhere(program, business):
+    from apps.programs.patterns import PATTERNS, css
+    from apps.public.poster import poster_pdf, social_png
+
+    for p in PATTERNS:
+        program.pattern = p
+        program.save()
+        assert (css(program) == "") == (p == "none")
+        assert social_png(business)[:4] == b"\x89PNG"
+    assert poster_pdf(business, "media").startswith(b"%PDF")

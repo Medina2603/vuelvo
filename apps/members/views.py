@@ -71,7 +71,9 @@ def join(request, slug):
         mine = device_member(request, business)
         if mine:  # already a member on this phone: straight to the card
             return redirect(mine.card_url(absolute=False))
-    form = EnrollForm(request.POST or None)
+    enter_error = request.session.pop("enter_error", "")
+    enter_phone = request.session.pop("enter_phone", "")
+    form = EnrollForm(request.POST or None, initial={"phone": enter_phone} if enter_phone else None)
     already = None
     if request.method == "POST":
         if form.is_bot:
@@ -95,9 +97,14 @@ def join(request, slug):
             already = member
     if already:
         return render(request, "members/join_existing.html", {"business": business})
-    return render(
-        request, "members/join.html", {"business": business, "program": program, "form": form}
-    )
+    ctx = {
+        "business": business,
+        "program": program,
+        "form": form,
+        "enter_error": enter_error,
+        "enter_phone": enter_phone,
+    }
+    return render(request, "members/join.html", ctx)
 
 
 def _member_from_token(request, serial):
@@ -154,24 +161,27 @@ def card(request, serial):
 
 @ratelimit(key="ip", rate="10/h", method="POST", block=True)
 def enter(request, slug):
-    """'Ya soy del club': open the card by phone number."""
+    """'Ya soy del club': open the card by phone number (POST → redirect, errors via session)."""
     from .services import find_member
 
     business = _business(slug)
     if request.method != "POST":
         return redirect("members:join", slug=slug)
-    phone = (request.POST.get("celular") or "").strip()
-    member = find_member(business.program, phone=phone) if phone else None
-    if member and member.is_active:
-        return remember_device(redirect(member.card_url(absolute=False)), member)
-    ctx = {
-        "business": business,
-        "program": business.program,
-        "form": EnrollForm(initial={"phone": phone}),
-        "enter_error": "No encontramos ese celular en el club. Inscríbete abajo, es gratis.",
-        "enter_phone": phone,
-    }
-    return render(request, "members/join.html", ctx)
+    phone = (request.POST.get("celular") or "").strip()[:30]
+    digits = "".join(ch for ch in phone if ch.isdigit())
+    error = ""
+    if not digits:
+        error = "Escribe tu número de celular."
+    elif not 7 <= len(digits) <= 15:
+        error = "Ese número no parece válido. Revísalo, por ejemplo 300 123 4567."
+    else:
+        member = find_member(business.program, phone=phone)
+        if member and member.is_active:
+            return remember_device(redirect(member.card_url(absolute=False)), member)
+        error = "No encontramos ese celular en el club. ¿Primera vez? Inscríbete abajo, es gratis."
+    request.session["enter_error"] = error
+    request.session["enter_phone"] = phone
+    return redirect(reverse("members:join", args=[slug]) + "?otra=1#entrar")
 
 
 @ratelimit(key="ip", rate="5/h", method="POST", block=True)

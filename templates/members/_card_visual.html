@@ -2,7 +2,7 @@
 {% with n=program.stamps_required filled=member.stamps_in_card %}
 <div class="relative isolate overflow-hidden rounded-[30px] p-5 sm:p-6" style="color: {{ program.foreground_color }}; background: radial-gradient(120% 90% at 0% 0%, {{ program.bg_light }} 0%, {{ program.background_color }} 45%, {{ program.bg_dark }} 100%); box-shadow: 0 24px 50px -18px {{ program.bg_dark }}, inset 0 1px 0 rgb(255 255 255 / .25);">
   {# texture + glow #}
-  <div class="pointer-events-none absolute inset-0 -z-10 opacity-[.13]" style="background-image: radial-gradient({{ program.foreground_color }} 1.2px, transparent 1.2px); background-size: 14px 14px;"></div>
+  <div class="pointer-events-none absolute inset-0 -z-10" style="opacity: {{ program|pattern_opacity }}; {{ program|pattern_css }}"></div>
   <div class="pointer-events-none absolute -right-20 -top-24 -z-10 h-64 w-64 rounded-full blur-2xl" style="background: {{ program.foreground_color }}; opacity: .14"></div>
   <div class="pointer-events-none absolute -left-24 bottom-0 -z-10 h-48 w-48 rounded-full blur-3xl" style="background: #D4AF37; opacity: .18"></div>
 
