@@ -62,7 +62,7 @@ def test_onboarding_closed_for_non_staff(client, db, settings):
 
 def test_platform_requires_staff(owner_client):
     r = owner_client.get(reverse("platform:home"))
-    assert r.status_code == 302
+    assert r.status_code == 403
 
 
 def test_platform_creates_client_with_password_link(client, db):
@@ -155,3 +155,8 @@ def test_promo_banner_only_until_end_date(client, db, settings):
     assert "2 primeros meses a $40.000" in html
     settings.PROMO_END = date(2000, 1, 1)
     assert "2 primeros meses a $40.000" not in client.get("/").content.decode()
+
+
+def test_non_admin_never_loops_on_admin_panel(owner_client):
+    r = owner_client.get(reverse("accounts:login") + "?next=/plataforma/clientes/", follow=True)
+    assert r.status_code == 403 and len(r.redirect_chain) == 1

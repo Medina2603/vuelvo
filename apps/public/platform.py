@@ -6,7 +6,6 @@ not the end customers who collect stamps.
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -25,7 +24,24 @@ from .services import (
     set_owner_password,
 )
 
-staff_required = staff_member_required(login_url="accounts:login")
+
+def staff_required(view):
+    """Anonymous → login. Logged in but not an admin → 403 (never a login redirect loop)."""
+    from functools import wraps
+
+    from django.contrib.auth.views import redirect_to_login
+    from django.core.exceptions import PermissionDenied
+
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        if not (request.user.is_active and request.user.is_staff):
+            raise PermissionDenied("Esta sección es solo para la administración de Vuelvo.")
+        return view(request, *args, **kwargs)
+
+    return wrapper
+
 
 FILTERS = {
     "": "Todos",

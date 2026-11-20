@@ -109,7 +109,7 @@ def test_billing_status(business):
 
 
 def test_platform_pages_need_staff(owner_client, business):
-    assert owner_client.get(reverse("platform:business", args=[business.id])).status_code == 302
+    assert owner_client.get(reverse("platform:business", args=[business.id])).status_code == 403
 
 
 def test_admin_login_goes_to_separate_panel(client, db):
