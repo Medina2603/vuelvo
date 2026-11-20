@@ -26,6 +26,7 @@
       <p class="text-center text-xs text-ink-soft">Sin apps ni contraseñas. La guardas en tu Wallet o en tu navegador.</p>
       <p class="text-center text-sm"><a href="{% url 'members:recover' business.slug %}" class="font-semibold underline">¿Ya tienes tarjeta y la perdiste? Recupérala</a></p>
     </form>
+    {% include "members/_vuelvo_promo.html" %}
   </div>
 </div>
 {% endblock %}

@@ -173,6 +173,18 @@ FAQS = [
 ]
 
 
+def _referrer_name(request) -> str:
+    """Business whose customer card brought this visitor (?ref=<slug>), kept in the session."""
+    from apps.businesses.models import Business
+
+    slug = request.GET.get("ref", "").strip()
+    if slug:
+        b = Business.objects.filter(slug=slug).only("name").first()
+        if b:
+            request.session["ref_business"] = b.name
+    return request.session.get("ref_business", "")
+
+
 def landing(request, form=None):
     from apps.programs.views import stamp_svgs
 
@@ -184,7 +196,7 @@ def landing(request, form=None):
         "steps": STEPS,
         "features": [f | {"delay": i * 0.08} for i, f in enumerate(FEATURES)],
         "faqs": FAQS,
-        "lead_form": form or LeadForm(),
+        "lead_form": form or LeadForm(initial={"referred_from": _referrer_name(request)}),
         "plans": PLANS,
         "promo": PROMO if promo_active() else None,
         "promo_days": promo_days_left(),

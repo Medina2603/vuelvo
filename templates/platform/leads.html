@@ -10,7 +10,7 @@
       <div class="min-w-0 flex-1">
         <p class="font-semibold">{{ l.business_name }} <span class="font-normal text-ink-soft">· {{ l.get_category_display }} · {{ l.city }}</span></p>
         <p class="text-ink-soft">{{ l.name }} · {{ l.phone }}{% if l.email %} · {{ l.email }}{% endif %} · {{ l.get_preference_display }} · {{ l.created_at|naturaltime }}</p>
-        {% if l.plan %}<p class="mt-1"><span class="chip bg-honey/30">Plan: {{ l.plan|title }}</span></p>{% endif %}
+        {% if l.plan or l.referred_from %}<p class="mt-1 flex flex-wrap gap-1">{% if l.plan %}<span class="chip bg-honey/30">Plan: {{ l.plan|title }}</span>{% endif %}{% if l.referred_from %}<span class="chip bg-brand-soft text-brand">Vino de la tarjeta de {{ l.referred_from }}</span>{% endif %}</p>{% endif %}
         {% if l.message %}<p class="mt-1 text-ink-soft">“{{ l.message }}”</p>{% endif %}
       </div>
       <a href="#" class="btn-leaf px-3 py-1.5 text-xs" data-wa-phone="{{ l.whatsapp_digits }}" data-wa-text="Hola {{ l.name }}, te escribo de {{ APP_NAME }} por la demo para {{ l.business_name }}.">WhatsApp</a>

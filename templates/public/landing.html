@@ -202,6 +202,7 @@
     <form method="post" action="{% url 'public:demo' %}" class="rounded-3xl bg-cream p-5 text-ink sm:p-7" data-reveal="right" novalidate>
       {% csrf_token %}
       <input type="hidden" name="plan" x-model="plan">
+      <input type="hidden" name="referred_from" value="{{ lead_form.referred_from.value|default:'' }}">
       <p x-show="planName" x-cloak class="mb-4 flex items-center justify-between rounded-2xl bg-honey/25 px-4 py-2 text-sm font-semibold">Plan elegido: <span x-text="planName"></span><button type="button" class="text-ink-soft" @click="plan=''; planName=''">✕</button></p>
       <div class="absolute -left-[9999px]" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
       {% if lead_form.errors %}<p class="mb-3 rounded-2xl bg-berry/10 p-3 text-sm text-berry">Revisa los campos marcados.</p>{% endif %}

@@ -160,3 +160,12 @@ def test_promo_banner_only_until_end_date(client, db, settings):
 def test_non_admin_never_loops_on_admin_panel(owner_client):
     r = owner_client.get(reverse("accounts:login") + "?next=/plataforma/clientes/", follow=True)
     assert r.status_code == 403 and len(r.redirect_chain) == 1
+
+
+def test_customer_pages_show_discreet_promo_and_track_referral(client, business):
+    html = client.get(reverse("members:join", args=[business.slug])).content.decode()
+    assert "¿Tienes un negocio?" in html and f"/?ref={business.slug}#planes" in html
+    landing = client.get(f"/?ref={business.slug}").content.decode()
+    assert f'name="referred_from" value="{business.name}"' in landing
+    client.post(reverse("public:demo"), LEAD | {"referred_from": business.name})
+    assert Lead.objects.get().referred_from == business.name

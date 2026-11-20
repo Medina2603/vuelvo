@@ -31,6 +31,7 @@ class Lead(TimeStampedModel):
     )
     message = models.TextField("¿algo más?", blank=True)
     plan = models.CharField("plan de interés", max_length=20, blank=True)
+    referred_from = models.CharField("vino de la tarjeta de", max_length=80, blank=True)
     status = models.CharField(max_length=12, choices=STATUS_CHOICES, default="nuevo")
     notes = models.TextField("notas internas", blank=True)
 
