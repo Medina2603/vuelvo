@@ -14,8 +14,12 @@
   .glow { position: absolute; border-radius: 50%; }
   .glow-a { width: 5in; height: 5in; right: -2in; top: -2.2in; background: {{ program.foreground_color }}; opacity: .10; }
   .glow-b { width: 4in; height: 4in; left: -1.8in; bottom: -1.6in; background: #D4AF37; opacity: .22; }
-  .logo { position: relative; height: {% if size == 'media' %}0.8in{% else %}1.15in{% endif %}; max-width: 2.6in; background: #fff; border-radius: 0.3in; padding: 0.1in; border: 4px solid rgba(255,255,255,.35); }
-  .logo-sm { height: 0.45in; vertical-align: middle; background: #fff; border-radius: 0.12in; padding: 0.04in; margin-right: 0.1in; }
+  .logo { position: relative; height: {% if size == 'media' %}0.85in{% else %}1.25in{% endif %}; max-width: 2.8in; }
+  .logo-sm { height: 0.5in; vertical-align: middle; margin-right: 0.1in; }
+  {% if not business.logo_transparent %}
+  .logo { width: {% if size == 'media' %}0.85in{% else %}1.25in{% endif %}; object-fit: cover; border-radius: 50%; border: 5px solid rgba(255,255,255,.4); }
+  .logo-sm { width: 0.5in; object-fit: cover; border-radius: 50%; border: 3px solid rgba(255,255,255,.4); }
+  {% endif %}
   .biz { position: relative; margin-top: 0.14in; font-size: {% if size == 'media' %}10pt{% else %}13pt{% endif %}; letter-spacing: 3pt; text-transform: uppercase; color: {{ program.label_color }}; font-weight: 900; }
   h1 { position: relative; margin: 0.08in 0 0; font-size: {% if size == 'media' %}30pt{% else %}46pt{% endif %}; line-height: 1.0; font-weight: 900; letter-spacing: -1pt; }
   .hl { color: #F0D27A; }

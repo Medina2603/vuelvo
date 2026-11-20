@@ -60,3 +60,20 @@ def test_logo_upload_with_database_storage(owner_client, business):
         assert StoredFile.objects.filter(name__startswith="logos/").exists()
         business.refresh_from_db()
         assert logo_png(business, 100, 100)
+
+
+def test_transparent_logo_detection():
+    import io
+
+    from PIL import Image
+
+    from apps.core.images import has_transparent_background
+
+    cut = io.BytesIO()
+    img = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
+    img.paste((200, 50, 50, 255), (25, 25, 75, 75))
+    img.save(cut, "PNG")
+    solid = io.BytesIO()
+    Image.new("RGB", (100, 100), "white").save(solid, "PNG")
+    assert has_transparent_background(cut) is True
+    assert has_transparent_background(solid) is False

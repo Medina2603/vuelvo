@@ -5,7 +5,7 @@
   <span class="float-y pointer-events-none absolute right-6 top-24 -z-10 block h-9 w-9 rotate-12 opacity-20" style="animation-delay: -2s">{{ program|stamp_svg }}</span>
   <span class="float-y pointer-events-none absolute bottom-16 left-10 -z-10 block h-8 w-8 rotate-6 opacity-15" style="animation-delay: -3.5s">{{ program|stamp_svg }}</span>
 
-  {% if business.logo %}<img src="{{ business.logo.url }}" alt="{{ business.name }}" class="mx-auto h-24 w-24 rounded-[28px] bg-white object-contain p-2 shadow-xl ring-4" style="--tw-ring-color: {{ program.foreground_color }}40" data-animate>{% endif %}
+  {% if business.logo %}<div class="flex justify-center" data-animate>{% include "members/_logo.html" with cls="h-24 w-24" %}</div>{% endif %}
   <p class="mt-4 text-xs font-bold uppercase tracking-[.22em]" style="color: {{ program.label_color }}" data-animate>{{ business.name }}</p>
   <h1 class="mt-1 text-[2.1rem] font-extrabold leading-[1.05]" data-animate>{{ program.name }}</h1>
   <div class="mx-auto mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold backdrop-blur" style="background: color-mix(in srgb, {{ program.foreground_color }} 16%, transparent)" data-animate>

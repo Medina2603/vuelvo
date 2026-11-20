@@ -1,3 +1,4 @@
+import contextlib
 from datetime import timedelta
 
 from django.conf import settings
@@ -49,6 +50,7 @@ class Business(TimeStampedModel):
     slug = models.SlugField(unique=True, max_length=60)
     category = models.CharField("tipo de local", max_length=20, choices=CATEGORY_CHOICES)
     logo = models.ImageField("logo", upload_to="logos/", blank=True)
+    logo_transparent = models.BooleanField(default=False)
     address = models.CharField("dirección", max_length=160, blank=True)
     city = models.CharField("ciudad", max_length=80, blank=True)
     phone = models.CharField("teléfono", max_length=30, blank=True)
@@ -81,6 +83,21 @@ class Business(TimeStampedModel):
         return DEFAULT_CONSENT_TEXT.replace("{negocio}", self.name).replace(
             "{plataforma}", settings.APP_NAME
         )
+
+    def refresh_logo_flag(self):
+        from apps.core.images import has_transparent_background
+
+        if not self.logo:
+            self.logo_transparent = False
+            return
+        try:
+            self.logo.open("rb")
+            self.logo_transparent = has_transparent_background(self.logo)
+        except Exception:
+            self.logo_transparent = False
+        finally:
+            with contextlib.suppress(Exception):
+                self.logo.close()
 
     @property
     def instagram_handle(self):

@@ -15,3 +15,15 @@ def optimize_logo(uploaded) -> ContentFile:
     out = io.BytesIO()
     img.save(out, "PNG", optimize=True)
     return ContentFile(out.getvalue(), name=f"{uuid.uuid4().hex[:12]}.png")
+
+
+def has_transparent_background(image_file) -> bool:
+    """True if the logo's corners are transparent (PNG cut-out logo)."""
+    try:
+        image_file.seek(0)
+        img = Image.open(image_file).convert("RGBA")
+    except Exception:
+        return False
+    w, h = img.size
+    corners = [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]
+    return all(img.getpixel(c)[3] < 40 for c in corners)

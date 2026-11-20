@@ -184,6 +184,28 @@ def _qr_card(img, url, center_x, y, qr_size, tag_bg):
     return card_w + border * 2
 
 
+def _paste_logo(img, business, cx, y, box):
+    """Cut-out logos are pasted as-is; logos with a background become a round badge."""
+    from PIL import ImageOps
+
+    data = logo_png(business, box, box)
+    if not data:
+        return 0
+    li = Image.open(io.BytesIO(data)).convert("RGBA")
+    if business.logo_transparent:
+        img.paste(li, (cx - li.width // 2, y), li)
+        return li.height
+    li = ImageOps.fit(li, (box, box))
+    mask = Image.new("L", (box, box), 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, box, box], fill=255)
+    ring = box + 16
+    ImageDraw.Draw(img).ellipse(
+        [cx - ring // 2, y - 8, cx + ring // 2, y - 8 + ring], fill=(255, 255, 255)
+    )
+    img.paste(li, (cx - box // 2, y), mask)
+    return box
+
+
 def social_png(business) -> bytes:
     """1080×1080 square for Instagram / WhatsApp status, matching the poster design."""
     program = business.program
@@ -201,15 +223,9 @@ def social_png(business) -> bytes:
     )
     d = ImageDraw.Draw(img)
     cx, y = size // 2, 56
-    logo = logo_png(business, 130, 130)
-    if logo:
-        li = Image.open(io.BytesIO(logo)).convert("RGBA")
-        bw, bh = li.width + 30, li.height + 30
-        d.rounded_rectangle(
-            [cx - bw // 2, y, cx + bw // 2, y + bh], radius=34, fill=(255, 255, 255)
-        )
-        img.paste(li, (cx - li.width // 2, y + 15), li)
-        y += bh + 22
+    logo_h = _paste_logo(img, business, cx, y, 150)
+    if logo_h:
+        y += logo_h + 26
     d.text(
         (cx, y), "  ".join(business.name.upper()), font=_font(24, "Bold"), fill=label, anchor="ma"
     )

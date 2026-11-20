@@ -45,6 +45,8 @@ def settings_view(request):
         business = form.save(commit=False)
         if "logo" in form.changed_data and business.logo:
             business.logo = optimize_logo(business.logo)
+            business.save()
+            business.refresh_logo_flag()
         business.save()
         from apps.stamps.services import refresh_program_passes
 
