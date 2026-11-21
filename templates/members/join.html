@@ -35,7 +35,7 @@
         {% field form.marketing_opt_in %}
       </div>
       <button class="btn-lg btn w-full text-white shadow-soft" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">Obtener mi tarjeta</button>
-      <p class="text-center text-xs text-ink-soft">Sin apps ni contraseñas. La guardas en tu Wallet o en tu navegador.</p>
+      <p class="text-center text-xs text-ink-soft">Sin apps ni contraseñas. {% if WALLETS_VISIBLE %}La guardas en tu Wallet o en tu navegador.{% else %}Tu tarjeta queda guardada en este celular.{% endif %}</p>
       <p class="text-center text-sm"><a href="{% url 'members:recover' business.slug %}" class="font-semibold underline">¿Ya tienes tarjeta y la perdiste? Recupérala</a></p>
     </form>
     {% include "members/_vuelvo_promo.html" %}

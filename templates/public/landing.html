@@ -1,6 +1,6 @@
 {% extends "public_base.html" %}{% load static ui l10n %}
 {% block title %}{{ APP_NAME }} · Tarjetas de sellos que viven en el celular de tus clientes{% endblock %}
-{% block description %}La tarjeta de sellos de tu negocio, en Apple Wallet, Google Wallet o la web. Para cafeterías, panaderías, barberías y cualquier local en Colombia.{% endblock %}
+{% block description %}La tarjeta de sellos de tu negocio{% if WALLETS_VISIBLE %}, en Apple Wallet, Google Wallet o la web{% else %}, directo en el celular de tus clientes{% endif %}. Para cafeterías, panaderías, barberías y cualquier local en Colombia.{% endblock %}
 {% block content %}
 {{ svgs|json_script:"landing-svgs" }}
 <div x-data="landing()" x-init="start()">
@@ -19,7 +19,7 @@
         La tarjeta de sellos que tus clientes <span class="scribble whitespace-nowrap">no pierden</span>.
       </h1>
       <p class="mt-6 max-w-lg text-lg leading-relaxed text-ink-soft" data-animate>
-        Tu cliente escanea un QR en el mostrador y la tarjeta de tu negocio queda en su <strong class="text-ink">Apple Wallet</strong>, <strong class="text-ink">Google Wallet</strong> o en su navegador. Tú le sumas sellos desde tu celular y miras quién vuelve.
+        Tu cliente escanea un QR en el mostrador y la tarjeta de tu negocio queda {% if WALLETS_VISIBLE %}en su <strong class="text-ink">Apple Wallet</strong>, <strong class="text-ink">Google Wallet</strong> o en su navegador{% else %}guardada en su <strong class="text-ink">celular</strong>, sin descargar apps{% endif %}. Tú le sumas sellos desde tu celular y miras quién vuelve.
       </p>
       <div class="mt-8 flex flex-wrap items-center gap-3" data-animate>
         <a href="#demo" class="btn-primary btn-lg group">Agenda una demo <span class="transition group-hover:translate-x-1">→</span></a>
@@ -107,7 +107,7 @@
   </div>
 </section>
 
-<!-- ============ WALLETS ============ -->
+{% if WALLETS_VISIBLE %}<!-- ============ WALLETS ============ -->
 <section id="wallets" class="mx-auto max-w-6xl px-4 py-24 sm:px-6">
   <div class="mx-auto max-w-2xl text-center" data-reveal>
     <p class="text-sm font-bold uppercase tracking-widest text-brand">Así se ve en cada celular</p>
@@ -121,7 +121,7 @@
     <div class="text-center" data-reveal data-delay="0.2">{% include "public/_phone_shot.html" with src="img/screens/card.webp" alt="Tarjeta web" width="w-[262px]" %}<p class="mt-5 font-display text-xl font-bold">Tarjeta web</p><p class="text-sm text-ink-soft">Funciona en cualquier celular</p></div>
   </div>
   <p class="mt-8 text-center text-xs text-ink-soft">Las vistas de Apple Wallet y Google Wallet son ilustraciones; cada Wallet ajusta tipografías y márgenes.</p>
-</section>
+</section>{% endif %}
 
 <!-- ============ FEATURES ============ -->
 <section class="mx-auto max-w-6xl px-4 pb-24 sm:px-6">

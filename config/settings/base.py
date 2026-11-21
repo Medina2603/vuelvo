@@ -238,6 +238,8 @@ GOOGLE_WALLET_ISSUER_ID = env("GOOGLE_WALLET_ISSUER_ID", default="")
 GOOGLE_WALLET_SA_JSON = _read_secret("GOOGLE_WALLET_SA_JSON_PATH", "GOOGLE_WALLET_SA_JSON_B64")
 GOOGLE_WALLET_ENABLED = bool(GOOGLE_WALLET_ISSUER_ID and GOOGLE_WALLET_SA_JSON)
 GOOGLE_WALLET_API = "https://walletobjects.googleapis.com/walletobjects/v1"
+# Hide every Apple/Google Wallet button and mention in the UI until the providers approve us.
+WALLETS_VISIBLE = env.bool("WALLETS_VISIBLE", default=False)
 
 LOGGING = {
     "version": 1,

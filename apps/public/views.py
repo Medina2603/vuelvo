@@ -185,6 +185,34 @@ def _referrer_name(request) -> str:
     return request.session.get("ref_business", "")
 
 
+# While the wallets are hidden (WALLETS_VISIBLE=False) the landing copy must not promise them.
+NO_WALLET_COPY = {
+    "Lo ves en vivo tal como saldrá en Apple Wallet, Google Wallet y la web.": (
+        "Lo ves en vivo tal como la verán tus clientes en su celular."
+    ),
+    "y guarda la tarjeta en su Wallet. ": "y su tarjeta queda guardada en el celular. ",
+    "Tarjeta web y Google Wallet": "Tarjeta digital en el celular",
+    "No. La tarjeta se guarda en Apple Wallet o Google Wallet, que ya vienen en el celular, o "
+    "se abre en el navegador.": "No. La tarjeta se abre en el navegador del celular y queda guardada ahí.",
+}
+
+
+def _hide_wallets(value):
+    from django.conf import settings
+
+    if settings.WALLETS_VISIBLE:
+        return value
+    if isinstance(value, str):
+        for old, new in NO_WALLET_COPY.items():
+            value = value.replace(old, new)
+        return value
+    if isinstance(value, list):
+        return [_hide_wallets(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _hide_wallets(v) for k, v in value.items()}
+    return value
+
+
 def landing(request, form=None):
     from apps.programs.views import stamp_svgs
 
@@ -193,11 +221,11 @@ def landing(request, form=None):
     svgs = stamp_svgs()
     ctx = {
         "examples": EXAMPLES,
-        "steps": STEPS,
-        "features": [f | {"delay": i * 0.08} for i, f in enumerate(FEATURES)],
-        "faqs": FAQS,
+        "steps": _hide_wallets(STEPS),
+        "features": _hide_wallets([f | {"delay": i * 0.08} for i, f in enumerate(FEATURES)]),
+        "faqs": _hide_wallets(FAQS),
         "lead_form": form or LeadForm(initial={"referred_from": _referrer_name(request)}),
-        "plans": PLANS,
+        "plans": _hide_wallets(PLANS),
         "promo": PROMO if promo_active() else None,
         "promo_days": promo_days_left(),
         "svgs": {"bread": svgs["bread"], "gift": svgs["gift"]},

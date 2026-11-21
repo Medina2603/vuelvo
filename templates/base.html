@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{{ APP_NAME }}{% endblock %}</title>
-  <meta name="description" content="{% block description %}Tarjetas de lealtad por sellos en Apple Wallet, Google Wallet y la web.{% endblock %}">
+  <meta name="description" content="{% block description %}Tarjetas de lealtad por sellos{% if WALLETS_VISIBLE %} en Apple Wallet, Google Wallet y la web{% else %} digitales, directo en el celular{% endif %}.{% endblock %}">
   <meta name="theme-color" content="{% block theme_color %}#FAF8EE{% endblock %}">
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">

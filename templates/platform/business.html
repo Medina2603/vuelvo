@@ -14,7 +14,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
         {% if b.reminder_text %}<a href="#" data-wa-phone="{{ b.owner_whatsapp_digits }}" data-wa-text="{{ b.reminder_text }}" class="btn-leaf px-4 py-2 text-sm">Recordar pago</a>{% endif %}
-        {% if GOOGLE_WALLET_ENABLED %}<form method="post" action="{% url 'platform:google_sync' b.id %}">{% csrf_token %}<button class="btn-ghost px-4 py-2 text-sm">Sincronizar Google Wallet</button></form>{% endif %}
+        {% if GOOGLE_WALLET_ENABLED and WALLETS_VISIBLE %}<form method="post" action="{% url 'platform:google_sync' b.id %}">{% csrf_token %}<button class="btn-ghost px-4 py-2 text-sm">Sincronizar Google Wallet</button></form>{% endif %}
         <form method="post" action="{% url 'platform:toggle' b.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
           <button class="{% if b.is_active %}btn-danger{% else %}btn-leaf{% endif %} px-4 py-2 text-sm">{% if b.is_active %}Suspender{% else %}Activar{% endif %}</button>
         </form>

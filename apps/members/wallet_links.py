@@ -8,6 +8,8 @@ def wallet_links(member) -> dict:
     """Absolute URLs for the 'Add to Wallet' buttons (None when that wallet is disabled)."""
     token = card_token(member)
     apple = google = None
+    if not settings.WALLETS_VISIBLE:
+        return {"apple_url": None, "google_url": None}
     if settings.APPLE_WALLET_ENABLED:
         apple = settings.SITE_URL + reverse("wallet_apple:download", args=[member.serial_number])
         apple += f"?t={token}"

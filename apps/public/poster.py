@@ -50,6 +50,7 @@ def _stamp_svg(name: str, color: str) -> str:
 def poster_context(business) -> dict:
     program = business.program
     return {
+        "WALLETS_VISIBLE": settings.WALLETS_VISIBLE,
         "business": business,
         "program": program,
         "join_url": join_url(business),

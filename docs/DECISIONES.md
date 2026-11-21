@@ -120,3 +120,8 @@ Decisiones que no estaban en la spec, o que se apartan de ella, con su motivo.
 ## 37. "Ya soy del club" con PRG
 El POST de entrar por celular valida formato y redirige a la inscripción con el error en sesión
 (evita que el formulario de inscripción quede apuntando a /entrar/).
+
+## 38. Wallets ocultas hasta aprobación (WALLETS_VISIBLE)
+Apple (WalletWallet) y Google pidieron revisar el uso antes de autorizar. `WALLETS_VISIBLE=False` (por
+defecto) oculta botones, pestañas del editor, sección de la landing y menciones en textos y pósteres.
+El backend sigue intacto. Para reactivar: poner `WALLETS_VISIBLE=True` en Render, sin tocar código.

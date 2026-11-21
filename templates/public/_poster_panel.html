@@ -19,6 +19,6 @@
   <div class="stamprow">{% for i in stamps %}<span class="st {% if forloop.last %}gift{% elif forloop.counter <= 2 %}on{% endif %}">{% if forloop.last %}{{ gift_svg|safe }}{% elif forloop.counter <= 2 %}{{ stamp_svg|safe }}{% endif %}</span>{% endfor %}</div>
   <div class="qrcard"><div class="qrtag">ESCANÉAME</div><div class="qr">{{ qr_svg|safe }}</div></div>
   <div class="steps"><span><b>1</b> Escanea con tu cámara</span><span><b>2</b> Escribe tu nombre</span><span><b>3</b> ¡Junta sellos!</span></div>
-  <div class="foot">Sin apps · Apple Wallet · Google Wallet · Web — {{ app_name }}</div>
+  <div class="foot">Sin apps{% if WALLETS_VISIBLE %} · Apple Wallet · Google Wallet · Web{% else %} · Directo en tu celular{% endif %} — {{ app_name }}</div>
   {% endif %}
 </div>

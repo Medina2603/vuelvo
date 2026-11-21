@@ -199,3 +199,14 @@ def test_enter_validates_phone_format(client, business):
     ]:
         html = client.post(url, {"celular": value}, follow=True).content.decode()
         assert msg in html
+
+
+def test_wallets_hidden_when_not_approved(client, business, settings):
+    settings.WALLETS_VISIBLE = False
+    settings.GOOGLE_WALLET_ENABLED = True
+    settings.WALLETWALLET_ENABLED = True
+    r = client.post(reverse("members:join", args=[business.slug]), join_data(), follow=True)
+    html = r.content.decode()
+    assert "Wallet" not in html
+    landing = client.get("/").content.decode()
+    assert 'id="wallets"' not in landing and "Apple Wallet" not in landing

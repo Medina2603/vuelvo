@@ -24,3 +24,5 @@ SIGNUP_CODE = ""
 PUBLIC_SIGNUP = True
 CONTACT_EMAIL = "ventas@selloclub.test"
 CONTACT_WHATSAPP = "573001112233"
+
+WALLETS_VISIBLE = True  # wallet tests exercise the buttons; hidden-mode has its own test
