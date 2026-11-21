@@ -209,4 +209,4 @@ def test_wallets_hidden_when_not_approved(client, business, settings):
     html = r.content.decode()
     assert "Wallet" not in html
     landing = client.get("/").content.decode()
-    assert 'id="wallets"' not in landing and "Apple Wallet" not in landing
+    assert 'id="wallets"' not in landing and "Wallet" not in landing
