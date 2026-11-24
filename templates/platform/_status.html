@@ -1,5 +1,5 @@
-{% if not b.is_active %}<span class="chip bg-ink text-white">Suspendido</span>
-{% elif b.billing_status == 'vencido' %}<span class="chip bg-berry/10 text-berry">Vencido · {{ b.paid_until|date:"j M" }}</span>
-{% elif b.billing_status == 'por_vencer' %}<span class="chip bg-honey/30 text-ink">Vence {{ b.paid_until|date:"j M" }}</span>
-{% elif b.billing_status == 'al_dia' %}<span class="chip bg-leaf-soft text-leaf">Al día · {{ b.paid_until|date:"j M" }}</span>
-{% else %}<span class="chip bg-sand text-ink-soft">Sin pagos</span>{% endif %}
+{% if not b.is_active %}<span class="adm-badge border-stone-300 bg-stone-100 text-stone-700"><span class="adm-dot bg-stone-500"></span>Suspendido</span>
+{% elif b.billing_status == 'vencido' %}<span class="adm-badge border-red-200 bg-red-50 text-red-700"><span class="adm-dot bg-red-500"></span>Vencido · {{ b.paid_until|date:"j M" }}</span>
+{% elif b.billing_status == 'por_vencer' %}<span class="adm-badge border-amber-200 bg-amber-50 text-amber-800"><span class="adm-dot bg-amber-500"></span>Vence {{ b.paid_until|date:"j M" }}</span>
+{% elif b.billing_status == 'al_dia' %}<span class="adm-badge border-emerald-200 bg-emerald-50 text-emerald-700"><span class="adm-dot bg-emerald-500"></span>Al día · {{ b.paid_until|date:"j M" }}</span>
+{% else %}<span class="adm-badge border-stone-200 bg-white text-stone-500"><span class="adm-dot bg-stone-300"></span>Sin pagos</span>{% endif %}

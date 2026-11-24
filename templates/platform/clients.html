@@ -1,31 +1,50 @@
 {% extends "platform/base.html" %}{% load humanize %}
 {% block title %}Clientes · Admin {{ APP_NAME }}{% endblock %}
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-3" data-animate>
-  <div><h1 class="text-3xl font-bold">Clientes</h1><p class="mt-1 text-ink-soft">Negocios suscritos a {{ APP_NAME }}.</p></div>
-  <a href="{% url 'platform:new' %}" class="btn-primary">➕ Nuevo cliente</a>
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div><h1 class="adm-title">Clientes</h1><p class="adm-sub">{{ clients|length }} negocio{{ clients|length|pluralize }}{% if estado or q %} con este filtro{% endif %}</p></div>
+  <a href="{% url 'platform:new' %}" class="adm-btn-primary">{% include "platform/ui/icon.html" with name="plus" %}Nuevo cliente</a>
 </div>
-<form class="mt-5 space-y-3" data-animate>
-  <input class="input" type="search" name="q" value="{{ q }}" placeholder="Buscar por negocio, correo o ciudad">
-  <div class="flex flex-wrap gap-2">
+
+<form class="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
+  <div class="relative sm:w-80">
+    <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-stone-400">{% include "platform/ui/icon.html" with name="search" %}</span>
+    <input class="adm-input pl-9" type="search" name="q" value="{{ q }}" placeholder="Buscar negocio, correo o ciudad">
+    {% if estado %}<input type="hidden" name="estado" value="{{ estado }}">{% endif %}
+  </div>
+  <div class="inline-flex w-fit flex-wrap gap-0.5 rounded-lg bg-stone-200/60 p-1">
     {% for key, label in filters.items %}
-    <button name="estado" value="{{ key }}" class="chip px-3 py-1.5 ring-1 ring-sand-dark {% if estado == key %}bg-ink text-white{% else %}bg-white{% endif %}">{{ label }}</button>
+    <button name="estado" value="{{ key }}" class="adm-seg {% if estado == key %}is-active{% endif %}">{{ label }}</button>
     {% endfor %}
   </div>
 </form>
-<div class="mt-5 overflow-hidden rounded-[var(--radius-card)] bg-white shadow-soft ring-1 ring-sand" data-animate>
-  <ul class="divide-y divide-sand">
-    {% for b in clients %}
-    <li class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex-nowrap">
-      <a href="{% url 'platform:business' b.id %}" class="flex min-w-0 flex-1 items-center gap-3">
-        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-soft font-display font-bold uppercase text-brand">{{ b.name|slice:":1" }}</span>
-        <span class="min-w-0"><span class="block truncate font-semibold">{{ b.name }}</span><span class="block truncate text-xs text-ink-soft">{{ b.owner.email }}{% if b.city %} · {{ b.city }}{% endif %}</span></span>
-      </a>
-      <span class="w-24 text-right text-sm font-semibold">${{ b.monthly_price|intcomma }}</span>
-      {% include "platform/_status.html" %}
-      {% if b.reminder_text %}<a href="#" data-wa-phone="{{ b.owner_whatsapp_digits }}" data-wa-text="{{ b.reminder_text }}" class="btn-leaf px-3 py-1.5 text-xs">Recordar</a>{% endif %}
-    </li>
-    {% empty %}<li class="px-4 py-12 text-center text-ink-soft">No hay clientes con ese filtro.</li>{% endfor %}
-  </ul>
+
+<div class="adm-surface mt-4 overflow-x-auto">
+  <table class="adm-table sm:min-w-[640px]">
+    <thead><tr><th>Negocio</th><th class="hidden sm:table-cell">Ciudad</th><th class="hidden text-right sm:table-cell">Mensualidad</th><th>Estado</th><th class="w-px"></th></tr></thead>
+    <tbody>
+      {% for b in clients %}
+      <tr>
+        <td>
+          <a href="{% url 'platform:business' b.id %}" class="flex min-w-0 items-center gap-3">
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-brand/10 text-xs font-semibold uppercase text-brand">{{ b.name|slice:":1" }}</span>
+            <span class="min-w-0"><span class="block truncate font-medium">{{ b.name }}</span><span class="block truncate text-xs text-stone-500">{{ b.owner.email }}</span></span>
+          </a>
+        </td>
+        <td class="hidden text-stone-600 sm:table-cell">{{ b.city|default:"—" }}</td>
+        <td class="adm-num hidden text-right sm:table-cell">${{ b.monthly_price|intcomma }}</td>
+        <td>{% include "platform/_status.html" %}</td>
+        <td>
+          <div class="flex items-center justify-end gap-1">
+            {% if b.reminder_text %}<a href="#" data-wa-phone="{{ b.owner_whatsapp_digits }}" data-wa-text="{{ b.reminder_text }}" class="adm-btn-outline adm-btn-sm">{% include "platform/ui/icon.html" with name="message" cls="h-3.5 w-3.5" %}<span class="hidden sm:inline">Recordar</span></a>{% endif %}
+            <a href="{% url 'platform:business' b.id %}" class="adm-btn-ghost adm-btn-sm px-1.5" aria-label="Ver {{ b.name }}">{% include "platform/ui/icon.html" with name="chevron-right" %}</a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="h-40 text-center text-sm text-stone-500">No hay clientes con ese filtro.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 {% endblock %}

@@ -1,55 +1,120 @@
 {% extends "platform/base.html" %}{% load humanize %}
 {% block title %}Resumen · Admin {{ APP_NAME }}{% endblock %}
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-3" data-animate>
-  <div><p class="text-sm font-semibold text-ink-soft">Hola, {{ user.display_name }}</p><h1 class="text-3xl font-bold">Resumen</h1></div>
-  <a href="{% url 'platform:new' %}" class="btn-primary">➕ Nuevo cliente</a>
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="adm-title">Resumen</h1>
+    <p class="adm-sub">{% now "l j \d\e F" %} · Hola, {{ user.display_name }}</p>
+  </div>
+  <a href="{% url 'platform:new' %}" class="adm-btn-primary">{% include "platform/ui/icon.html" with name="plus" %}Nuevo cliente</a>
 </div>
 
 <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-  <div class="rounded-3xl bg-brand p-5 text-white shadow-soft" data-animate><p class="text-sm text-white/70">Ingreso mensual</p><p class="mt-1 font-display text-3xl font-bold">${{ stats.mrr|intcomma }}</p><p class="text-xs text-white/60">suma de mensualidades activas</p></div>
-  <div class="card" data-animate><p class="text-sm text-ink-soft">Clientes activos</p><p class="mt-1 font-display text-3xl font-bold">{{ stats.clients }}</p><p class="text-xs text-ink-soft">{{ stats.suspended }} suspendido{{ stats.suspended|pluralize }}</p></div>
-  <div class="card" data-animate><p class="text-sm text-ink-soft">Cobrado este mes</p><p class="mt-1 font-display text-3xl font-bold">${{ stats.collected_month|intcomma }}</p></div>
-  <div class="card" data-animate><p class="text-sm text-ink-soft">Por cobrar</p><p class="mt-1 font-display text-3xl font-bold {% if stats.overdue %}text-berry{% endif %}">{{ stats.overdue }} <span class="text-base font-semibold text-ink-soft">vencidos</span></p><p class="text-xs text-ink-soft">{{ stats.due_soon }} vencen en 5 días</p></div>
+  <div class="adm-card">
+    <p class="adm-kpi-label">Ingreso mensual</p>
+    <p class="adm-kpi-value">${{ stats.mrr|intcomma }}</p>
+    <p class="mt-2 text-xs text-stone-500">Suma de mensualidades activas</p>
+  </div>
+  <div class="adm-card">
+    <p class="adm-kpi-label">Clientes activos</p>
+    <p class="adm-kpi-value">{{ stats.clients }}</p>
+    <p class="mt-2 text-xs text-stone-500">{% if stats.suspended %}{{ stats.suspended }} suspendido{{ stats.suspended|pluralize }}{% else %}Ninguno suspendido{% endif %}</p>
+  </div>
+  <div class="adm-card">
+    <p class="adm-kpi-label">Cobrado este mes</p>
+    <p class="adm-kpi-value">${{ stats.collected_month|intcomma }}</p>
+    <p class="mt-2 text-xs text-stone-500">{% widthratio stats.collected_month stats.mrr|default:1 100 %}% del ingreso esperado</p>
+  </div>
+  <div class="adm-card">
+    <p class="adm-kpi-label">Por cobrar</p>
+    <p class="adm-kpi-value {% if stats.overdue %}text-red-600{% endif %}">{{ stats.overdue }}</p>
+    <p class="mt-2 text-xs text-stone-500">vencido{{ stats.overdue|pluralize }} · {{ stats.due_soon }} vence{{ stats.due_soon|pluralize:"n" }} en 5 días</p>
+  </div>
 </div>
 
-<div class="mt-6 grid gap-6 lg:grid-cols-3">
-  <div class="card lg:col-span-2" data-animate>
-    <h2 class="text-xl font-bold">Pagos que requieren atención</h2>
-    <ul class="mt-3 divide-y divide-sand">
-      {% for b in attention %}
-      <li class="flex flex-wrap items-center gap-3 py-3">
-        <a href="{% url 'platform:business' b.id %}" class="min-w-0 flex-1"><p class="truncate font-semibold">{{ b.name }}</p><p class="truncate text-xs text-ink-soft">{{ b.owner.first_name }} · ${{ b.monthly_price|intcomma }}/mes</p></a>
-        {% include "platform/_status.html" %}
-        {% if b.reminder_text %}<a href="#" data-wa-phone="{{ b.owner_whatsapp_digits }}" data-wa-text="{{ b.reminder_text }}" class="btn-leaf px-3 py-1.5 text-xs">Recordar</a>{% endif %}
-      </li>
-      {% empty %}<li class="py-6 text-center text-ink-soft">🎉 Todos tus clientes están al día.</li>{% endfor %}
-    </ul>
-  </div>
-  <div class="space-y-6">
-    <div class="card" data-animate>
-      <div class="flex items-center justify-between"><h2 class="text-lg font-bold">Solicitudes nuevas</h2><a href="{% url 'platform:leads' %}" class="text-sm font-semibold text-brand">Ver todas</a></div>
-      <ul class="mt-2 divide-y divide-sand text-sm">
-        {% for l in leads %}<li class="py-2.5"><p class="font-semibold">{{ l.business_name }}</p><p class="text-ink-soft">{{ l.name }} · {{ l.created_at|naturaltime }}</p></li>
-        {% empty %}<li class="py-4 text-ink-soft">Sin solicitudes nuevas.</li>{% endfor %}
-      </ul>
+<div class="mt-3 grid gap-3 lg:grid-cols-3">
+  <section class="adm-card min-w-0 lg:col-span-2">
+    <div class="flex items-baseline justify-between">
+      <h2 class="adm-h2">Cobrado por mes</h2>
+      <span class="text-xs text-stone-500">Últimos 6 meses</span>
     </div>
-    {% if price_changes %}
-    <div class="card" data-animate>
-      <h2 class="text-lg font-bold">Terminan la promo</h2>
-      <ul class="mt-2 divide-y divide-sand text-sm">
-        {% for b in price_changes %}<li class="flex justify-between gap-2 py-2.5"><a href="{% url 'platform:business' b.id %}" class="truncate hover:text-brand">{{ b.name }}</a><span class="shrink-0 text-ink-soft">{{ b.price_change_on|date:"j M" }} → ${{ b.price_after|intcomma }}</span></li>{% endfor %}
-      </ul>
-      <p class="help">El nuevo precio se aplica solo al registrar el pago desde esa fecha.</p>
+    <div class="mt-6 flex h-44 items-end gap-3">
+      {% for m in revenue %}
+      <div class="group flex h-full flex-1 flex-col items-center justify-end gap-2">
+        <span class="adm-num text-[11px] text-stone-500 opacity-0 transition group-hover:opacity-100 {% if m.current %}opacity-100{% endif %}">${{ m.value|intcomma }}</span>
+        <div class="w-full max-w-12 rounded-md {% if m.current %}bg-brand{% else %}bg-stone-200 group-hover:bg-stone-300{% endif %}" style="height: {% if m.value %}{{ m.pct }}%{% else %}2px{% endif %}; min-height: 2px"></div>
+        <span class="text-xs {% if m.current %}font-medium text-stone-900{% else %}text-stone-500{% endif %}">{{ m.label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="adm-card">
+    <div class="flex items-center justify-between">
+      <h2 class="adm-h2">Solicitudes nuevas</h2>
+      <a href="{% url 'platform:leads' %}" class="text-xs font-medium text-stone-500 hover:text-stone-900">Ver todas</a>
+    </div>
+    <ul class="mt-3 space-y-1">
+      {% for l in leads %}
+      <li><a href="{% url 'platform:leads' %}" class="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-stone-50">
+        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-stone-100 text-xs font-semibold uppercase text-stone-600">{{ l.business_name|slice:":1" }}</span>
+        <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ l.business_name }}</span><span class="block truncate text-xs text-stone-500">{{ l.name }} · {{ l.created_at|naturaltime }}</span></span>
+      </a></li>
+      {% empty %}<li class="py-8 text-center text-sm text-stone-500">Sin solicitudes nuevas.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+
+<div class="mt-3 grid gap-3 lg:grid-cols-3">
+  <section class="adm-surface min-w-0 lg:col-span-2">
+    <div class="flex items-center justify-between px-5 pt-4">
+      <h2 class="adm-h2">Pagos que requieren atención</h2>
+      <a href="{% url 'platform:clients' %}?estado=vencido" class="text-xs font-medium text-stone-500 hover:text-stone-900">Ver clientes</a>
+    </div>
+    {% if attention %}
+    <div class="mt-2 overflow-x-auto">
+      <table class="adm-table">
+        <thead><tr><th>Negocio</th><th class="text-right">Mensualidad</th><th>Estado</th><th class="w-px"></th></tr></thead>
+        <tbody>
+          {% for b in attention %}
+          <tr>
+            <td><a href="{% url 'platform:business' b.id %}" class="block min-w-0"><span class="block truncate font-medium">{{ b.name }}</span><span class="block truncate text-xs text-stone-500">{{ b.owner.first_name }}</span></a></td>
+            <td class="adm-num text-right">${{ b.monthly_price|intcomma }}</td>
+            <td>{% include "platform/_status.html" %}</td>
+            <td>{% if b.reminder_text %}<a href="#" data-wa-phone="{{ b.owner_whatsapp_digits }}" data-wa-text="{{ b.reminder_text }}" class="adm-btn-outline adm-btn-sm">{% include "platform/ui/icon.html" with name="message" cls="h-3.5 w-3.5" %}Recordar</a>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="flex flex-col items-center gap-2 px-5 py-12 text-center">
+      <span class="grid h-9 w-9 place-items-center rounded-full bg-emerald-50 text-emerald-600">{% include "platform/ui/icon.html" with name="check" %}</span>
+      <p class="text-sm font-medium">Todos al día</p><p class="text-xs text-stone-500">Nadie vence en los próximos 5 días.</p>
     </div>
     {% endif %}
-    <div class="card" data-animate>
-      <div class="flex items-center justify-between"><h2 class="text-lg font-bold">Últimos pagos</h2><a href="{% url 'platform:payments' %}" class="text-sm font-semibold text-brand">Ver todos</a></div>
-      <ul class="mt-2 divide-y divide-sand text-sm">
-        {% for p in recent_payments %}<li class="flex justify-between gap-2 py-2.5"><span class="truncate">{{ p.business.name }}</span><span class="font-semibold">${{ p.amount|intcomma }}</span></li>
-        {% empty %}<li class="py-4 text-ink-soft">Aún no registras pagos.</li>{% endfor %}
+  </section>
+
+  <div class="min-w-0 space-y-3">
+    {% if price_changes %}
+    <section class="adm-card">
+      <h2 class="adm-h2">Terminan la promo</h2>
+      <ul class="mt-3 divide-y divide-stone-100 text-sm">
+        {% for b in price_changes %}<li class="flex justify-between gap-2 py-2"><a href="{% url 'platform:business' b.id %}" class="truncate hover:underline">{{ b.name }}</a><span class="adm-num shrink-0 text-stone-500">{{ b.price_change_on|date:"j M" }} → ${{ b.price_after|intcomma }}</span></li>{% endfor %}
       </ul>
-    </div>
+      <p class="mt-2 text-xs text-stone-500">El precio nuevo se aplica al registrar el pago desde esa fecha.</p>
+    </section>
+    {% endif %}
+    <section class="adm-card">
+      <div class="flex items-center justify-between">
+        <h2 class="adm-h2">Últimos pagos</h2>
+        <a href="{% url 'platform:payments' %}" class="text-xs font-medium text-stone-500 hover:text-stone-900">Ver todos</a>
+      </div>
+      <ul class="mt-3 divide-y divide-stone-100 text-sm">
+        {% for p in recent_payments %}<li class="flex items-center justify-between gap-2 py-2"><span class="min-w-0"><span class="block truncate">{{ p.business.name }}</span><span class="block text-xs text-stone-500">{{ p.created_at|date:"j M" }}{% if p.external_id %} · Wompi{% endif %}</span></span><span class="adm-num font-medium">${{ p.amount|intcomma }}</span></li>
+        {% empty %}<li class="py-6 text-center text-stone-500">Aún no registras pagos.</li>{% endfor %}
+      </ul>
+    </section>
   </div>
 </div>
 {% endblock %}

@@ -21,6 +21,7 @@ from .services import (
     platform_stats,
     register_payment,
     reminder_text,
+    revenue_by_month,
     set_owner_password,
 )
 
@@ -88,6 +89,7 @@ def home(request):
     )
     ctx = {
         "stats": platform_stats(),
+        "revenue": revenue_by_month(6),
         "attention": _with_reminders(attention),
         "leads": Lead.objects.filter(status="nuevo")[:5],
         "recent_payments": Payment.objects.select_related("business")[:6],

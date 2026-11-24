@@ -1,19 +1,30 @@
 {% extends "platform/base.html" %}{% load humanize %}
 {% block title %}Pagos · Admin {{ APP_NAME }}{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-bold" data-animate>Pagos</h1>
-<p class="mt-1 text-ink-soft" data-animate>Cobrado este mes: <strong class="text-ink">${{ stats.collected_month|intcomma }}</strong> · Ingreso mensual esperado: <strong class="text-ink">${{ stats.mrr|intcomma }}</strong></p>
-<div class="mt-6 overflow-hidden rounded-[var(--radius-card)] bg-white shadow-soft ring-1 ring-sand" data-animate>
-  <ul class="divide-y divide-sand text-sm">
-    {% for p in payments %}
-    <li class="flex flex-wrap items-center gap-3 px-4 py-3">
-      <a href="{% url 'platform:business' p.business_id %}" class="min-w-0 flex-1 truncate font-semibold hover:text-brand">{{ p.business.name }}</a>
-      <span class="font-semibold">${{ p.amount|intcomma }}</span>
-      <span class="text-ink-soft">hasta {{ p.period_end|date:"j M Y" }}</span>
-      <span class="hidden min-w-0 truncate text-ink-soft sm:inline">{{ p.note }}</span>
-      <span class="text-xs text-ink-soft">{{ p.created_at|date:"j M Y" }}</span>
-    </li>
-    {% empty %}<li class="px-4 py-12 text-center text-ink-soft">Aún no registras pagos. Se registran desde la ficha de cada cliente.</li>{% endfor %}
-  </ul>
+<h1 class="adm-title">Pagos</h1>
+<p class="adm-sub">Se registran desde la ficha de cada cliente o llegan solos por Wompi.</p>
+
+<div class="mt-5 grid grid-cols-2 gap-3 sm:max-w-md">
+  <div class="adm-card"><p class="adm-kpi-label">Cobrado este mes</p><p class="adm-kpi-value">${{ stats.collected_month|intcomma }}</p></div>
+  <div class="adm-card"><p class="adm-kpi-label">Ingreso esperado</p><p class="adm-kpi-value">${{ stats.mrr|intcomma }}</p></div>
+</div>
+
+<div class="adm-surface mt-4 overflow-x-auto">
+  <table class="adm-table min-w-[640px]">
+    <thead><tr><th>Fecha</th><th>Negocio</th><th class="text-right">Valor</th><th>Cubre hasta</th><th>Medio / nota</th></tr></thead>
+    <tbody>
+      {% for p in payments %}
+      <tr>
+        <td class="adm-num whitespace-nowrap text-stone-600">{{ p.created_at|date:"j M Y" }}</td>
+        <td><a href="{% url 'platform:business' p.business_id %}" class="font-medium hover:underline">{{ p.business.name }}</a></td>
+        <td class="adm-num text-right font-medium">${{ p.amount|intcomma }}</td>
+        <td class="adm-num whitespace-nowrap text-stone-600">{{ p.period_end|date:"j M Y" }}</td>
+        <td class="max-w-56 truncate text-stone-500">{% if p.external_id %}<span class="adm-badge mr-1 border-sky-200 bg-sky-50 text-sky-700">Wompi</span>{% elif p.registered_by %}<span class="adm-badge mr-1 border-stone-200 bg-white text-stone-600">Manual</span>{% endif %}{% if not p.external_id %}{{ p.note }}{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="h-40 text-center text-sm text-stone-500">Aún no hay pagos registrados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 {% endblock %}

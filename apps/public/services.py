@@ -119,6 +119,46 @@ def platform_stats() -> dict:
     }
 
 
+MONTHS_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+
+
+def revenue_by_month(months: int = 6) -> list[dict]:
+    """Collected per calendar month (oldest first) for the admin chart."""
+    from django.db.models import Sum
+    from django.db.models.functions import TruncMonth
+    from django.utils import timezone
+
+    from apps.businesses.models import Payment
+
+    today = timezone.localdate()
+    starts = []
+    y, m = today.year, today.month
+    for _ in range(months):
+        starts.append((y, m))
+        y, m = (y - 1, 12) if m == 1 else (y, m - 1)
+    starts.reverse()
+    first = starts[0]
+    rows = (
+        Payment.objects.filter(
+            created_at__date__gte=today.replace(year=first[0], month=first[1], day=1)
+        )
+        .annotate(month=TruncMonth("created_at"))
+        .values("month")
+        .annotate(total=Sum("amount"))
+    )
+    totals = {(r["month"].year, r["month"].month): r["total"] or 0 for r in rows}
+    peak = max(totals.values(), default=0) or 1
+    return [
+        {
+            "label": MONTHS_ES[mm - 1],
+            "value": totals.get((yy, mm), 0),
+            "pct": round(totals.get((yy, mm), 0) * 100 / peak),
+            "current": (yy, mm) == (today.year, today.month),
+        }
+        for yy, mm in starts
+    ]
+
+
 def reminder_text(business) -> str:
     when = business.paid_until.strftime("%d/%m/%Y") if business.paid_until else ""
     verb = "venció" if business.billing_status == "vencido" else "vence"

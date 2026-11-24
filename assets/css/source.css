@@ -107,3 +107,53 @@
 .sticker { @apply inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-soft; }
 .dotgrid { background-image: radial-gradient(rgb(16 36 31 / .12) 1px, transparent 1px); background-size: 18px 18px; }
 @media (prefers-reduced-motion: reduce) { .marquee, .wiggle, .ping-soft { animation: none; } }
+
+/* ---------- Admin panel (/plataforma/): calm, dense "product" UI ---------- */
+.adm-body { background: #f7f7f5 !important; background-image: none !important; font-family: "Geist", ui-sans-serif, system-ui, sans-serif; color: #1c1917; font-feature-settings: "cv11", "ss01"; }
+.adm-body::before { display: none; }
+.adm-body h1, .adm-body h2, .adm-body h3 { font-family: inherit; letter-spacing: -0.015em; }
+@utility adm-surface { @apply rounded-xl border border-stone-200 bg-white; }
+@utility adm-btn {
+  @apply inline-flex h-9 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-medium transition-colors
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 disabled:opacity-50 select-none;
+}
+@utility adm-btn-sm { @apply h-8 px-2.5 text-[13px]; }
+@utility adm-input {
+  @apply block h-9 w-full rounded-lg border border-stone-200 bg-white px-3 text-sm text-stone-900
+    placeholder:text-stone-400 focus:border-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-900/5;
+}
+@utility adm-num { font-variant-numeric: tabular-nums; }
+@layer components {
+  .adm-card { @apply adm-surface p-5; }
+  .adm-title { @apply text-[22px] font-semibold tracking-tight text-stone-900; }
+  .adm-sub { @apply mt-0.5 text-sm text-stone-500; }
+  .adm-h2 { @apply text-sm font-semibold text-stone-900; }
+  .adm-muted { @apply text-stone-500; }
+  .adm-kpi-label { @apply text-[13px] font-medium text-stone-500; }
+  .adm-kpi-value { @apply mt-2 text-[28px] font-semibold leading-none tracking-tight text-stone-900 adm-num; }
+
+  .adm-btn-primary { @apply adm-btn bg-stone-900 text-white hover:bg-stone-800; }
+  .adm-btn-brand { @apply adm-btn bg-brand text-white hover:bg-brand-dark; }
+  .adm-btn-outline { @apply adm-btn border border-stone-200 bg-white text-stone-800 hover:bg-stone-50; }
+  .adm-btn-ghost { @apply adm-btn text-stone-600 hover:bg-stone-100 hover:text-stone-900; }
+  .adm-btn-danger { @apply adm-btn border border-red-200 bg-white text-red-700 hover:bg-red-50; }
+
+  .adm-body .input { @apply adm-input; }
+  .adm-body textarea.input { @apply h-auto py-2; }
+  .adm-body .label { @apply mb-1.5 text-[13px] font-medium text-stone-700; }
+  .adm-body .help { @apply text-xs text-stone-500; }
+
+  .adm-badge { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium; }
+  .adm-dot { @apply h-1.5 w-1.5 shrink-0 rounded-full; }
+
+  .adm-table { @apply w-full text-left text-sm; }
+  .adm-table thead th { @apply h-10 border-b border-stone-200 px-4 text-xs font-medium text-stone-500; }
+  .adm-table tbody td { @apply h-14 border-b border-stone-100 px-4 align-middle; }
+  .adm-table tbody tr:last-child td { @apply border-b-0; }
+  .adm-table tbody tr { @apply transition-colors hover:bg-stone-50; }
+
+  .adm-nav { @apply flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-stone-600 hover:bg-stone-200/60 hover:text-stone-900; }
+  .adm-nav.is-active { @apply bg-white text-stone-900 shadow-[0_1px_2px_rgb(0_0_0/0.06)] ring-1 ring-stone-200; }
+  .adm-seg { @apply inline-flex h-8 items-center rounded-md px-3 text-[13px] font-medium text-stone-600 hover:text-stone-900; }
+  .adm-seg.is-active { @apply bg-white text-stone-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]; }
+}

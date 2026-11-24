@@ -1,27 +1,38 @@
 {% extends "platform/base.html" %}{% load humanize %}
 {% block title %}Solicitudes · Admin {{ APP_NAME }}{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-bold" data-animate>Solicitudes de demo</h1>
-<p class="mt-1 text-ink-soft" data-animate>Lo que llega desde el formulario de la página de inicio.</p>
-<div class="mt-6 overflow-hidden rounded-[var(--radius-card)] bg-white shadow-soft ring-1 ring-sand" data-animate>
-  <ul class="divide-y divide-sand">
-    {% for l in leads %}
-    <li class="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
-      <div class="min-w-0 flex-1">
-        <p class="font-semibold">{{ l.business_name }} <span class="font-normal text-ink-soft">· {{ l.get_category_display }} · {{ l.city }}</span></p>
-        <p class="text-ink-soft">{{ l.name }} · {{ l.phone }}{% if l.email %} · {{ l.email }}{% endif %} · {{ l.get_preference_display }} · {{ l.created_at|naturaltime }}</p>
-        {% if l.plan or l.referred_from %}<p class="mt-1 flex flex-wrap gap-1">{% if l.plan %}<span class="chip bg-honey/30">Plan: {{ l.plan|title }}</span>{% endif %}{% if l.referred_from %}<span class="chip bg-brand-soft text-brand">Vino de la tarjeta de {{ l.referred_from }}</span>{% endif %}</p>{% endif %}
-        {% if l.message %}<p class="mt-1 text-ink-soft">“{{ l.message }}”</p>{% endif %}
+<h1 class="adm-title">Solicitudes de demo</h1>
+<p class="adm-sub">Lo que llega desde el formulario de la página de inicio.</p>
+
+<div class="adm-surface mt-5 divide-y divide-stone-100">
+  {% for l in leads %}
+  <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-start">
+    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-stone-100 text-sm font-semibold uppercase text-stone-600">{{ l.business_name|slice:":1" }}</span>
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <p class="font-medium">{{ l.business_name }}</p>
+        <span class="text-xs text-stone-500">{{ l.get_category_display }}{% if l.city %} · {{ l.city }}{% endif %}</span>
+        <span class="text-xs text-stone-400">· {{ l.created_at|naturaltime }}</span>
       </div>
-      <a href="#" class="btn-leaf px-3 py-1.5 text-xs" data-wa-phone="{{ l.whatsapp_digits }}" data-wa-text="Hola {{ l.name }}, te escribo de {{ APP_NAME }} por la demo para {{ l.business_name }}.">WhatsApp</a>
+      <p class="mt-0.5 text-sm text-stone-600">{{ l.name }} · <span class="adm-num">{{ l.phone }}</span>{% if l.email %} · {{ l.email }}{% endif %} · {{ l.get_preference_display }}</p>
+      {% if l.plan or l.referred_from %}<div class="mt-2 flex flex-wrap gap-1.5">{% if l.plan %}<span class="adm-badge border-amber-200 bg-amber-50 text-amber-800">Plan {{ l.plan|title }}</span>{% endif %}{% if l.referred_from %}<span class="adm-badge border-brand/20 bg-brand/5 text-brand">Vino de la tarjeta de {{ l.referred_from }}</span>{% endif %}</div>{% endif %}
+      {% if l.message %}<p class="mt-2 border-l-2 border-stone-200 pl-3 text-sm text-stone-600">{{ l.message }}</p>{% endif %}
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5 sm:justify-end">
       <form method="post" action="{% url 'platform:lead_status' l.id %}">{% csrf_token %}
-        <select name="status" class="rounded-full border-0 bg-sand px-3 py-1.5 text-xs font-semibold" onchange="this.form.submit()">
+        <select name="status" class="h-8 rounded-lg border border-stone-200 bg-white px-2 text-[13px] font-medium text-stone-700" onchange="this.form.submit()" aria-label="Estado">
           {% for v, label in l.STATUS_CHOICES %}<option value="{{ v }}" {% if v == l.status %}selected{% endif %}>{{ label }}</option>{% endfor %}
         </select>
       </form>
-      {% if l.status != 'cliente' %}<a class="btn-primary px-3 py-1.5 text-xs" href="{% url 'platform:new' %}?lead={{ l.id }}">Crear cuenta</a>{% endif %}
-    </li>
-    {% empty %}<li class="px-4 py-12 text-center text-ink-soft">Aún no llegan solicitudes. Comparte la página en redes.</li>{% endfor %}
-  </ul>
+      <a href="#" class="adm-btn-outline adm-btn-sm" data-wa-phone="{{ l.whatsapp_digits }}" data-wa-text="Hola {{ l.name }}, te escribo de {{ APP_NAME }} por la demo para {{ l.business_name }}.">{% include "platform/ui/icon.html" with name="message" cls="h-3.5 w-3.5" %}WhatsApp</a>
+      {% if l.status != 'cliente' %}<a class="adm-btn-primary adm-btn-sm" href="{% url 'platform:new' %}?lead={{ l.id }}">Crear cuenta</a>{% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="flex flex-col items-center gap-2 px-5 py-16 text-center">
+    <span class="grid h-9 w-9 place-items-center rounded-full bg-stone-100 text-stone-500">{% include "platform/ui/icon.html" with name="inbox" %}</span>
+    <p class="text-sm font-medium">Aún no llegan solicitudes</p><p class="text-xs text-stone-500">Comparte la página en redes o en la tarjeta de tus clientes.</p>
+  </div>
+  {% endfor %}
 </div>
 {% endblock %}

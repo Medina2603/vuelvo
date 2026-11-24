@@ -141,3 +141,12 @@ El backend sigue intacto. Para reactivar: poner `WALLETS_VISIBLE=True` en Render
 - `RealClientIPMiddleware` toma `CF-Connecting-IP` (Render está detrás de Cloudflare, que lo sobrescribe) y,
   si falta, la 3.ª entrada desde la derecha de `X-Forwarded-For`. Configurable con `CLIENT_IP_HEADER` y
   `TRUSTED_PROXY_HOPS`. Verificado contra producción.
+
+## 2026-11-24 — Estilo del panel admin (prueba antes de llevarlo al panel de negocios)
+- Lenguaje visual tipo shadcn/v0 (superficies blancas con borde fino, radios de 8–12 px, tipografía Geist,
+  números tabulares, íconos de línea Lucide en SVG, tablas densas, insignias con punto de color) para que
+  se vea como producto y no como plantilla generada: sin emojis en la navegación, sin degradados ni ruido.
+- Se queda en plantillas Django + Tailwind + Alpine (sin React): el panel no necesita estado de cliente
+  complejo y así no se agrega un build de JS ni otra pieza que mantener en Render. Clases `adm-*` en
+  `assets/css/source.css`, solo bajo `/plataforma/`; el panel de negocios no cambia.
+- Gráfica «Cobrado por mes» (6 meses) renderizada en el servidor, sin librería de gráficas.

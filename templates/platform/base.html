@@ -1,56 +1,62 @@
 {% extends "base.html" %}
 {% block title %}Admin · {{ APP_NAME }}{% endblock %}
-{% block theme_color %}#004D40{% endblock %}
-{% block body_class %}min-h-screen bg-[#F3F1E4] pb-20 lg:pb-0{% endblock %}
+{% block theme_color %}#F7F7F5{% endblock %}
+{% block head %}<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">{% endblock %}
+{% block body_class %}adm-body min-h-screen pb-16 antialiased lg:pb-0{% endblock %}
 {% block body %}
 {% url 'platform:home' as u_home %}{% url 'platform:clients' as u_clients %}{% url 'platform:new' as u_new %}{% url 'platform:leads' as u_leads %}{% url 'platform:payments' as u_payments %}
 <div class="lg:flex">
-  <!-- Sidebar (desktop) -->
-  <aside class="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-brand p-5 text-white lg:flex">
-    <a href="{{ u_home }}" class="flex items-center gap-2 font-display text-2xl font-bold">{% include "partials/mark.html" with cls="h-9 w-9 text-honey" %}{{ APP_NAME }}</a>
-    <p class="mt-1 pl-11 text-xs font-semibold uppercase tracking-widest text-honey">Administración</p>
-    <nav class="mt-8 space-y-1 text-sm font-semibold">
-      <a href="{{ u_home }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if section == 'home' %}bg-white/15 text-white{% else %}text-white/70 hover:bg-white/10 hover:text-white{% endif %}">📊 Resumen</a>
-      <a href="{{ u_clients }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if section == 'clients' %}bg-white/15 text-white{% else %}text-white/70 hover:bg-white/10 hover:text-white{% endif %}">🏪 Clientes</a>
-      <a href="{{ u_new }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if section == 'new' %}bg-white/15 text-white{% else %}text-white/70 hover:bg-white/10 hover:text-white{% endif %}">➕ Nuevo cliente</a>
-      <a href="{{ u_leads }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if section == 'leads' %}bg-white/15 text-white{% else %}text-white/70 hover:bg-white/10 hover:text-white{% endif %}">📥 Solicitudes</a>
-      <a href="{{ u_payments }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if section == 'payments' %}bg-white/15 text-white{% else %}text-white/70 hover:bg-white/10 hover:text-white{% endif %}">💵 Pagos</a>
+  <aside class="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-stone-200 bg-[#f1f1ee] px-3 py-4 lg:flex">
+    <a href="{{ u_home }}" class="flex items-center gap-2.5 px-2.5 py-1">
+      {% include "partials/mark.html" with cls="h-7 w-7 text-brand" %}
+      <span class="text-[15px] font-semibold tracking-tight">{{ APP_NAME }}</span>
+      <span class="ml-auto rounded border border-stone-300 px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-stone-500">Admin</span>
+    </a>
+    <nav class="mt-6 space-y-0.5">
+      <p class="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wider text-stone-400">General</p>
+      <a href="{{ u_home }}" class="adm-nav {% if section == 'home' %}is-active{% endif %}">{% include "platform/ui/icon.html" with name="dashboard" %}Resumen</a>
+      <a href="{{ u_clients }}" class="adm-nav {% if section == 'clients' %}is-active{% endif %}">{% include "platform/ui/icon.html" with name="store" %}Clientes</a>
+      <a href="{{ u_payments }}" class="adm-nav {% if section == 'payments' %}is-active{% endif %}">{% include "platform/ui/icon.html" with name="wallet" %}Pagos</a>
+      <a href="{{ u_leads }}" class="adm-nav {% if section == 'leads' %}is-active{% endif %}">{% include "platform/ui/icon.html" with name="inbox" %}Solicitudes{% if nav_new_leads %}<span class="ml-auto rounded-md bg-brand px-1.5 text-[11px] font-semibold leading-5 text-white">{{ nav_new_leads }}</span>{% endif %}</a>
+      <p class="px-2.5 pb-1 pt-5 text-[11px] font-medium uppercase tracking-wider text-stone-400">Acciones</p>
+      <a href="{{ u_new }}" class="adm-nav {% if section == 'new' %}is-active{% endif %}">{% include "platform/ui/icon.html" with name="user-plus" %}Nuevo cliente</a>
+      <a href="/" target="_blank" rel="noopener" class="adm-nav">{% include "platform/ui/icon.html" with name="external" %}Página pública</a>
+      <a href="/admin/" class="adm-nav">{% include "platform/ui/icon.html" with name="settings" %}Admin técnico</a>
     </nav>
-    <div class="mt-auto space-y-1 border-t border-white/15 pt-4 text-sm">
-      <a href="/" target="_blank" class="block rounded-xl px-3 py-2 text-white/70 hover:bg-white/10 hover:text-white">↗ Ver página pública</a>
-      <a href="/admin/" class="block rounded-xl px-3 py-2 text-white/70 hover:bg-white/10 hover:text-white">⚙️ Admin técnico</a>
-      <a href="{% url 'accounts:password_change' %}" class="block rounded-xl px-3 py-2 text-white/70 hover:bg-white/10 hover:text-white">🔑 Mi contraseña</a>
-      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="w-full rounded-xl px-3 py-2 text-left text-white/70 hover:bg-white/10 hover:text-white">Cerrar sesión</button></form>
-      <p class="truncate px-3 pt-2 text-xs text-white/50">{{ user.email }}</p>
+    <div class="mt-auto border-t border-stone-200 pt-3">
+      <div class="flex items-center gap-2.5 px-2.5 py-1.5">
+        <span class="grid h-8 w-8 place-items-center rounded-full bg-stone-900 text-xs font-semibold uppercase text-white">{{ user.email|slice:":1" }}</span>
+        <div class="min-w-0 flex-1"><p class="truncate text-[13px] font-medium">{{ user.display_name }}</p><p class="truncate text-xs text-stone-500">{{ user.email }}</p></div>
+      </div>
+      <div class="mt-1 flex gap-1 px-1">
+        <a href="{% url 'accounts:password_change' %}" class="adm-btn-ghost adm-btn-sm flex-1">{% include "platform/ui/icon.html" with name="key" cls="h-3.5 w-3.5" %}Contraseña</a>
+        <form method="post" action="{% url 'accounts:logout' %}" class="flex-1">{% csrf_token %}<button class="adm-btn-ghost adm-btn-sm w-full">{% include "platform/ui/icon.html" with name="logout" cls="h-3.5 w-3.5" %}Salir</button></form>
+      </div>
     </div>
   </aside>
 
-  <!-- Top bar (mobile) -->
-  <header class="sticky top-0 z-30 flex items-center gap-2 bg-brand px-4 py-3 text-white lg:hidden" x-data="{ open: false }">
-    <a href="{{ u_home }}" class="flex items-center gap-2 font-display text-xl font-bold">{% include "partials/mark.html" with cls="h-8 w-8 text-honey" %}{{ APP_NAME }}</a>
-    <span class="chip ml-1 bg-honey text-ink">Admin</span>
-    <button type="button" class="ml-auto grid h-9 w-9 place-items-center rounded-full bg-white/15" @click="open = !open" aria-label="Menú">☰</button>
-    <div x-cloak x-show="open" @click.outside="open = false" x-transition class="absolute right-3 top-14 w-56 rounded-2xl bg-white p-2 text-sm text-ink shadow-lift">
-      <a href="/" target="_blank" class="block rounded-xl px-3 py-2 hover:bg-sand">Ver página pública</a>
-      <a href="/admin/" class="block rounded-xl px-3 py-2 hover:bg-sand">Admin técnico</a>
-      <a href="{% url 'accounts:password_change' %}" class="block rounded-xl px-3 py-2 hover:bg-sand">Mi contraseña</a>
-      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="w-full rounded-xl px-3 py-2 text-left text-berry hover:bg-berry/5">Cerrar sesión</button></form>
+  <header class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-stone-200 bg-[#f7f7f5]/90 px-4 backdrop-blur lg:hidden" x-data="{ open: false }">
+    <a href="{{ u_home }}" class="flex items-center gap-2">{% include "partials/mark.html" with cls="h-7 w-7 text-brand" %}<span class="text-[15px] font-semibold">{{ APP_NAME }}</span></a>
+    <span class="rounded border border-stone-300 px-1.5 py-px text-[10px] font-medium uppercase text-stone-500">Admin</span>
+    <button type="button" class="adm-btn-ghost ml-auto h-9 w-9 px-0" @click="open = !open" aria-label="Menú">{% include "platform/ui/icon.html" with name="menu" cls="h-5 w-5" %}</button>
+    <div x-cloak x-show="open" @click.outside="open = false" x-transition.origin.top.right class="absolute right-3 top-12 w-56 rounded-xl border border-stone-200 bg-white p-1.5 text-sm shadow-lg">
+      <a href="/" target="_blank" class="adm-nav">{% include "platform/ui/icon.html" with name="external" %}Página pública</a>
+      <a href="/admin/" class="adm-nav">{% include "platform/ui/icon.html" with name="settings" %}Admin técnico</a>
+      <a href="{% url 'accounts:password_change' %}" class="adm-nav">{% include "platform/ui/icon.html" with name="key" %}Mi contraseña</a>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="adm-nav w-full text-red-700">{% include "platform/ui/icon.html" with name="logout" %}Cerrar sesión</button></form>
     </div>
   </header>
 
-  <main class="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:py-10">
-    <div class="mx-auto max-w-6xl">
-      {% block content %}{% endblock %}
-    </div>
+  <main class="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:py-8">
+    <div class="mx-auto max-w-6xl">{% block content %}{% endblock %}</div>
   </main>
 </div>
 
-<!-- Bottom tabs (mobile) -->
-<nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-sand-dark bg-white/95 pb-[env(safe-area-inset-bottom)] text-[11px] font-semibold backdrop-blur lg:hidden">
-  <a href="{{ u_home }}" class="flex flex-col items-center gap-0.5 py-2.5 {% if section == 'home' %}text-brand{% else %}text-ink-soft{% endif %}"><span class="text-lg">📊</span>Resumen</a>
-  <a href="{{ u_clients }}" class="flex flex-col items-center gap-0.5 py-2.5 {% if section == 'clients' %}text-brand{% else %}text-ink-soft{% endif %}"><span class="text-lg">🏪</span>Clientes</a>
-  <a href="{{ u_new }}" class="flex flex-col items-center gap-0.5 py-2.5 {% if section == 'new' %}text-brand{% else %}text-ink-soft{% endif %}"><span class="text-lg">➕</span>Nuevo</a>
-  <a href="{{ u_leads }}" class="flex flex-col items-center gap-0.5 py-2.5 {% if section == 'leads' %}text-brand{% else %}text-ink-soft{% endif %}"><span class="text-lg">📥</span>Solicitudes</a>
-  <a href="{{ u_payments }}" class="flex flex-col items-center gap-0.5 py-2.5 {% if section == 'payments' %}text-brand{% else %}text-ink-soft{% endif %}"><span class="text-lg">💵</span>Pagos</a>
+<nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] text-[11px] font-medium backdrop-blur lg:hidden">
+  <a href="{{ u_home }}" class="flex flex-col items-center gap-1 py-2 {% if section == 'home' %}text-stone-900{% else %}text-stone-400{% endif %}">{% include "platform/ui/icon.html" with name="dashboard" cls="h-5 w-5" %}Resumen</a>
+  <a href="{{ u_clients }}" class="flex flex-col items-center gap-1 py-2 {% if section == 'clients' %}text-stone-900{% else %}text-stone-400{% endif %}">{% include "platform/ui/icon.html" with name="store" cls="h-5 w-5" %}Clientes</a>
+  <a href="{{ u_new }}" class="flex flex-col items-center gap-1 py-2 {% if section == 'new' %}text-stone-900{% else %}text-stone-400{% endif %}">{% include "platform/ui/icon.html" with name="user-plus" cls="h-5 w-5" %}Nuevo</a>
+  <a href="{{ u_leads }}" class="flex flex-col items-center gap-1 py-2 {% if section == 'leads' %}text-stone-900{% else %}text-stone-400{% endif %}">{% include "platform/ui/icon.html" with name="inbox" cls="h-5 w-5" %}Solicitudes</a>
+  <a href="{{ u_payments }}" class="flex flex-col items-center gap-1 py-2 {% if section == 'payments' %}text-stone-900{% else %}text-stone-400{% endif %}">{% include "platform/ui/icon.html" with name="wallet" cls="h-5 w-5" %}Pagos</a>
 </nav>
 {% endblock %}

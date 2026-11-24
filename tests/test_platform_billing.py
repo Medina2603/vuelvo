@@ -119,7 +119,7 @@ def test_admin_login_goes_to_separate_panel(client, db):
     )
     assert r.url == reverse("platform:home")
     html = client.get(reverse("platform:home")).content.decode()
-    assert "Administración" in html and "Ingreso mensual" in html
+    assert "Admin técnico" in html and "Ingreso mensual" in html
     assert "Escanear" not in html  # business app navigation is not shown
     assert client.get(reverse("dashboard:home")).url == reverse("platform:home")
 

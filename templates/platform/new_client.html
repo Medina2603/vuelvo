@@ -1,35 +1,35 @@
 {% extends "platform/base.html" %}{% load ui %}
 {% block title %}Nuevo cliente · Admin {{ APP_NAME }}{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-bold" data-animate>Nuevo cliente</h1>
-<p class="mt-1 text-ink-soft" data-animate>Cuando el negocio pague, créale su acceso. Tú defines el correo y la contraseña inicial; el dueño la puede cambiar después.</p>
+<h1 class="adm-title">Nuevo cliente</h1>
+<p class="adm-sub max-w-2xl">Cuando el negocio pague, créale su acceso. Tú defines el correo y la contraseña inicial; el dueño la puede cambiar después.</p>
 {% if created %}<div class="mt-6">{% include "platform/_credentials.html" with name=created.business.owner.first_name email=created.email password=created.password business_name=created.business.name phone=created.phone %}
-<a href="{% url 'platform:business' created.business.id %}" class="mt-3 inline-block text-sm font-semibold text-brand">Ver ficha del cliente →</a></div>{% endif %}
-<form method="post" class="card mt-6 grid gap-4 sm:grid-cols-2" data-animate x-data="{ gen() { const a='abcdefghjkmnpqrstuvwxyz23456789'; let p=''; for (let i=0;i<10;i++) p+=a[Math.floor(Math.random()*a.length)]; $refs.pwd.value = p; } }">{% csrf_token %}
-  {% if lead %}<p class="chip bg-honey/30 sm:col-span-2">Desde la solicitud de {{ lead.business_name }}</p>{% endif %}
+<a href="{% url 'platform:business' created.business.id %}" class="mt-3 inline-block text-sm font-medium text-stone-600 hover:text-stone-900">Ver ficha del cliente →</a></div>{% endif %}
+<form method="post" class="adm-card mt-6 grid max-w-3xl gap-4 sm:grid-cols-2" x-data="{ gen() { const a='abcdefghjkmnpqrstuvwxyz23456789'; let p=''; for (let i=0;i<10;i++) p+=a[Math.floor(Math.random()*a.length)]; $refs.pwd.value = p; } }">{% csrf_token %}
+  {% if lead %}<p class="adm-badge w-fit border-amber-200 bg-amber-50 text-amber-800 sm:col-span-2">Desde la solicitud de {{ lead.business_name }}</p>{% endif %}
   {{ form.lead }}
-  <h2 class="text-lg font-bold sm:col-span-2">Dueño</h2>
+  <h2 class="adm-h2 sm:col-span-2">Dueño</h2>
   {% field form.owner_name %}{% field form.owner_email %}
   {% field form.owner_whatsapp inputmode="tel" placeholder="300 123 4567" %}
   <div class="sm:col-span-2">
     <label class="label" for="id_password">{{ form.password.label }}</label>
-    <div class="flex gap-2"><input class="input font-mono" type="text" name="password" id="id_password" x-ref="pwd" minlength="8" maxlength="60" value="{{ form.password.value|default:'' }}" autocomplete="off" required>
-    <button type="button" class="btn-ghost shrink-0 px-4" @click="gen()">Generar</button></div>
+    <div class="flex gap-2"><input class="adm-input font-mono" type="text" name="password" id="id_password" x-ref="pwd" minlength="8" maxlength="60" value="{{ form.password.value|default:'' }}" autocomplete="off" required>
+    <button type="button" class="adm-btn-outline shrink-0" @click="gen()">Generar</button></div>
     <p class="help">{{ form.password.help_text }}</p>
     {% if form.password.errors %}<p class="errorlist">{{ form.password.errors|join:" " }}</p>{% endif %}
   </div>
-  <h2 class="mt-2 text-lg font-bold sm:col-span-2">Negocio</h2>
+  <h2 class="adm-h2 mt-2 border-t border-stone-100 pt-4 sm:col-span-2">Negocio</h2>
   {% field form.business_name %}{% field form.category %}{% field form.city %}
-  <h2 class="mt-2 text-lg font-bold sm:col-span-2">Cobro</h2>
+  <h2 class="adm-h2 mt-2 border-t border-stone-100 pt-4 sm:col-span-2">Cobro</h2>
   <div>
     {% field form.monthly_price inputmode="numeric" placeholder="Ej. 59900" %}
     <div class="mt-2 flex flex-wrap gap-1.5 text-xs">
-      <button type="button" class="chip bg-honey/30 px-2.5 py-1" onclick="document.getElementById('id_monthly_price').value=40000">Promo noviembre $40.000</button>
-      <button type="button" class="chip bg-sand px-2.5 py-1" onclick="document.getElementById('id_monthly_price').value=59900">Mensual $59.900</button>
+      <button type="button" class="adm-badge border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100" onclick="document.getElementById('id_monthly_price').value=40000">Promo noviembre $40.000</button>
+      <button type="button" class="adm-badge border-stone-200 bg-white text-stone-700 hover:bg-stone-50" onclick="document.getElementById('id_monthly_price').value=59900">Mensual $59.900</button>
     </div>
   </div>
   <div class="self-end pb-3">{% field form.first_payment %}</div>
   <p class="help sm:col-span-2">Promo de noviembre: con $40.000 la app programa sola el cambio a $59.900 a los 2 meses (lo ves en el Resumen).</p>
-  <button class="btn-primary btn-lg sm:col-span-2">Crear cliente</button>
+  <div class="border-t border-stone-100 pt-4 sm:col-span-2"><button class="adm-btn-primary w-full sm:w-auto">Crear cliente</button></div>
 </form>
 {% endblock %}
