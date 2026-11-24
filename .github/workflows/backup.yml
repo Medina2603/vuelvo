@@ -1,11 +1,11 @@
-# Weekly PostgreSQL backup (Neon) stored as a private GitHub artifact for 90 days.
+# Daily PostgreSQL backup (Neon) stored as a private GitHub artifact for 30 days.
 # Setup: GitHub repo → Settings → Secrets and variables → Actions → New repository secret
 #   name: DATABASE_URL   value: the Neon connection string (postgresql://...)
 name: Backup base de datos
 
 on:
   schedule:
-    - cron: "0 8 * * 1"   # Mondays 03:00 Colombia
+    - cron: "0 8 * * *"   # every day 03:00 Colombia
   workflow_dispatch: {}
 
 jobs:
@@ -36,4 +36,4 @@ jobs:
         with:
           name: vuelvo-db-${{ github.run_id }}
           path: "*.dump"
-          retention-days: 90
+          retention-days: 30

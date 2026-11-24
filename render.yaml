@@ -57,3 +57,9 @@ services:
         sync: false
       - key: PRIVACY_EMAIL         # contact email shown in the privacy policy
         sync: false
+      - key: PRIVACY_OWNER         # legal owner shown in privacy policy and terms (full name)
+        sync: false
+      - key: PRIVACY_OWNER_ID      # owner's cédula or NIT
+        sync: false
+      - key: PRIVACY_CITY          # owner's city, e.g. Bogotá
+        sync: false

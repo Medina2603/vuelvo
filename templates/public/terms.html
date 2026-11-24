@@ -2,18 +2,65 @@
 {% block title %}Términos de uso · {{ APP_NAME }}{% endblock %}
 {% block heading %}Términos de uso{% endblock %}
 {% block body_legal %}
-<p>Al usar {{ APP_NAME }} aceptas estos términos.</p>
+<p>{{ APP_NAME }} es un servicio de tarjetas de lealtad digitales operado por {{ PRIVACY.owner }}{% if PRIVACY.city %}, con domicilio en {{ PRIVACY.city }}{% endif %}. Al usar {{ APP_NAME }} aceptas estos términos.</p>
+
 <h2>Para los clientes de los negocios</h2>
 <ul>
   <li>La tarjeta es gratuita, personal e intransferible. Cada persona tiene una sola tarjeta por negocio.</li>
   <li>Los premios, sus condiciones y su vigencia los define y entrega cada negocio. {{ APP_NAME }} no es responsable de los productos o servicios del negocio.</li>
   <li>Los sellos no tienen valor en dinero y no se pueden cambiar por efectivo.</li>
 </ul>
+
 <h2>Para los negocios</h2>
+
+<h3>1. El servicio</h3>
 <ul>
-  <li>El acceso lo entrega {{ APP_NAME }} una vez acordado el servicio. El negocio es responsable del uso que su personal haga de su cuenta.</li>
-  <li>El negocio se compromete a entregar los premios que publica y a no usar la plataforma para fines distintos al programa de lealtad.</li>
-  <li>Los datos de contacto de los clientes los trata {{ APP_NAME }} según su <a class="font-semibold text-brand underline" href="{% url 'public:privacy' %}">política de datos</a>; el negocio ve nombre, sellos y visitas.</li>
-  <li>{{ APP_NAME }} puede suspender cuentas por falta de pago o uso indebido. Los datos se conservan para reactivar la cuenta.</li>
+  <li>{{ APP_NAME }} le permite al negocio crear su tarjeta de lealtad por sellos, inscribir clientes con un código QR, sumar sellos, entregar premios y ver estadísticas.</li>
+  <li>El negocio es responsable del uso que su personal haga de su cuenta y de mantener sus contraseñas seguras.</li>
+  <li>El negocio se compromete a entregar los premios que publica y a no usar la plataforma para fines distintos a su programa de lealtad.</li>
 </ul>
+
+<h3>2. Precio y pago</h3>
+<ul>
+  <li>El servicio se paga por mes anticipado. El valor es el acordado al activar la cuenta y aparece en la sección «Mi plan».</li>
+  <li>Cada pago cubre un mes de servicio desde la fecha en que vence el periodo anterior (o desde la activación, si es el primero).</li>
+  <li>Las promociones de lanzamiento tienen la duración que se indique al contratarlas. Al terminar, se aplica el precio normal; te avisaremos antes del cambio.</li>
+  <li>Si cambiamos el precio, lo avisaremos con al menos 30 días de anticipación. El cambio aplica desde el siguiente periodo.</li>
+</ul>
+
+<h3>3. Sin permanencia: cancela cuando quieras</h3>
+<ul>
+  <li>No hay contrato de permanencia ni penalidad por cancelar. Para cancelar, escríbenos por WhatsApp o correo.</li>
+  <li>Al cancelar, tu cuenta sigue funcionando hasta el último día del mes que ya pagaste. No se hacen devoluciones por el tiempo restante de un mes ya iniciado.</li>
+  <li>Si cancelas antes de que empiece un periodo que ya pagaste, te devolvemos ese valor completo.</li>
+</ul>
+
+<h3>4. Falta de pago</h3>
+<ul>
+  <li>Si el pago no llega, tienes 5 días de gracia después del vencimiento. Pasado ese plazo, podemos suspender la cuenta.</li>
+  <li>Mientras la cuenta está suspendida, tus clientes conservan sus sellos, pero no se pueden sumar sellos nuevos ni canjear premios.</li>
+  <li>Al pagar, la cuenta se reactiva con todos sus datos.</li>
+</ul>
+
+<h3>5. Tus datos y los de tus clientes</h3>
+<ul>
+  <li>Los datos de contacto de los clientes los trata {{ APP_NAME }} según su <a class="font-semibold text-brand underline" href="{% url 'public:privacy' %}">política de datos</a>; el negocio ve nombre, sellos y visitas.</li>
+  <li>Si cancelas, conservamos tu cuenta y la de tus clientes por 6 meses por si quieres volver. Después de ese plazo, o antes si nos lo pides, la borramos. Antes de borrarla puedes pedirnos un archivo con el listado de tus clientes y sus sellos.</li>
+</ul>
+
+<h3>6. Disponibilidad y responsabilidad</h3>
+<ul>
+  <li>Trabajamos para que {{ APP_NAME }} esté disponible siempre, pero puede haber interrupciones por mantenimiento, fallas de internet o de los proveedores que usamos (alojamiento, Google, Apple). No garantizamos un servicio sin interrupciones.</li>
+  <li>Hacemos copias de seguridad diarias de la información.</li>
+  <li>Nuestra responsabilidad máxima frente al negocio, por cualquier causa, se limita al valor pagado en el último mes de servicio.</li>
+  <li>Podemos suspender cuentas por uso indebido, fraude o por incumplir estos términos.</li>
+</ul>
+
+<h3>7. Cambios y contacto</h3>
+<ul>
+  <li>Si cambiamos estos términos, publicaremos la nueva versión en esta página y avisaremos a los negocios activos.</li>
+  <li>Contacto:{% if PRIVACY.email %} {{ PRIVACY.email }}{% endif %}{% if PRIVACY.phone %}{% if PRIVACY.email %} ·{% endif %} WhatsApp {{ PRIVACY.phone }}{% endif %}.</li>
+</ul>
+
+<p class="text-sm text-ink-soft">Última actualización: 24 de noviembre de 2026.</p>
 {% endblock %}
