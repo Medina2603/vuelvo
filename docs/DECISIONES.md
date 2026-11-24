@@ -166,3 +166,9 @@ El backend sigue intacto. Para reactivar: poner `WALLETS_VISIBLE=True` en Render
 - Se quitaron los sellos flotantes y los brillos difuminados del encabezado y la tarjeta; quedan un reflejo
   diagonal suave, una línea dorada y sombras más cortas.
 - La fuente Geist se carga una vez en `base.html`.
+
+## 2026-11-24 — Endurecimiento de acceso
+- Recuperar contraseña: máximo 5 solicitudes por hora por IP y 3 por correo (evita llenar buzones ajenos y
+  gastar la cuota diaria de Brevo). No revela si el correo existe.
+- Enlaces de recuperación válidos por 2 horas (`PASSWORD_RESET_TIMEOUT`), no 3 días.
+- Login: además de 30 intentos por hora por IP, 10 por cuenta, para frenar ataques desde muchas IPs.

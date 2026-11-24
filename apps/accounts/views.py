@@ -41,6 +41,10 @@ def register(request):
 
 
 @method_decorator(ratelimit(key="ip", rate="30/h", method="POST", block=True), name="post")
+# Per account too, so many IPs cannot brute-force one password.
+@method_decorator(
+    ratelimit(key="post:username", rate="10/h", method="POST", block=True), name="post"
+)
 class LoginView(auth_views.LoginView):
     template_name = "accounts/login.html"
     authentication_form = LoginForm
@@ -58,6 +62,9 @@ class LoginView(auth_views.LoginView):
         return reverse("dashboard:home")
 
 
+# Reset emails: limit per IP and per address (protects inboxes and the daily email quota).
+@method_decorator(ratelimit(key="ip", rate="5/h", method="POST", block=True), name="post")
+@method_decorator(ratelimit(key="post:email", rate="3/h", method="POST", block=True), name="post")
 class PasswordResetView(auth_views.PasswordResetView):
     template_name = "accounts/password_reset.html"
     email_template_name = "emails/password_reset.txt"

@@ -96,3 +96,43 @@ def test_logo_upload_rejects_non_images(owner_client, business):
     )
     business.refresh_from_db()
     assert not business.logo
+
+
+def test_password_reset_is_rate_limited(client, db, owner):
+    from django.core import mail
+    from django.urls import reverse
+
+    url = reverse("accounts:password_reset")
+    codes = [client.post(url, {"email": owner.email}).status_code for _ in range(5)]
+    assert codes[:3] == [302, 302, 302]
+    assert codes[3] in (403, 429)  # 4th request for the same address is blocked
+    assert len(mail.outbox) == 3
+
+
+def test_password_reset_does_not_reveal_accounts(client, db):
+    from django.core import mail
+    from django.urls import reverse
+
+    r = client.post(reverse("accounts:password_reset"), {"email": "nadie@ejemplo.com"})
+    assert r.status_code == 302 and r.url == reverse("accounts:password_reset_done")
+    assert len(mail.outbox) == 0
+
+
+def test_login_is_rate_limited_per_account(client, db, owner):
+    from django.urls import reverse
+
+    url = reverse("accounts:login")
+    codes = []
+    for i in range(11):
+        codes.append(
+            client.post(
+                url,
+                {"username": owner.email, "password": "mala"},
+                REMOTE_ADDR=f"10.0.0.{i}",
+            ).status_code
+        )
+    assert codes[-1] in (403, 429)
+
+
+def test_reset_links_expire_in_two_hours(settings):
+    assert settings.PASSWORD_RESET_TIMEOUT == 7200
