@@ -26,8 +26,10 @@
       {% for inv in invites %}
       <li class="flex flex-wrap items-center gap-3 py-3 text-sm" x-data="{ copied: false }">
         <span class="min-w-0 flex-1 truncate">{{ inv.email }} · {{ inv.get_role_display }}</span>
-        <button type="button" class="font-semibold text-brand" data-link="{{ request.scheme }}://{{ request.get_host }}{% url 'accounts:accept_invite' inv.token %}" @click="navigator.clipboard.writeText($el.dataset.link); copied = true" x-text="copied ? '¡Copiado!' : 'Copiar enlace'">Copiar enlace</button>
+        {% if inv.is_valid %}
+        <button type="button" class="font-medium text-brand" data-link="{{ request.scheme }}://{{ request.get_host }}{% url 'accounts:accept_invite' inv.token %}" @click="navigator.clipboard.writeText($el.dataset.link); copied = true" x-text="copied ? '¡Copiado!' : 'Copiar enlace'">Copiar enlace</button>
         <span class="text-ink-soft">vence {{ inv.expires_at|date:"j M" }}</span>
+        {% else %}<span class="chip border border-red-200 bg-red-50 text-red-700">Vencida · invítalo de nuevo</span>{% endif %}
         <form method="post" action="{% url 'businesses:cancel_invite' inv.id %}">{% csrf_token %}<button class="text-berry">Cancelar</button></form>
       </li>
       {% endfor %}
