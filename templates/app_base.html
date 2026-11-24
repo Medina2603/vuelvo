@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% block theme_color %}#F6F5EF{% endblock %}
-{% block head %}<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">{% endblock %}
 {% block body_class %}biz-body min-h-screen pb-24 antialiased lg:pb-0{% endblock %}
 {% block body %}
 {% url 'dashboard:home' as home_url %}{% url 'stamps:scanner' as scan_url %}{% url 'members_app:list' as clients_url %}{% url 'programs:editor' as card_url %}{% url 'programs:publish' as publish_url %}{% url 'businesses:team' as team_url %}{% url 'businesses:settings' as settings_url %}{% url 'businesses:plan' as plan_url %}

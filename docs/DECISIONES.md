@@ -158,3 +158,11 @@ El backend sigue intacto. Para reactivar: poner `WALLETS_VISIBLE=True` en Render
   (`.card`, `.btn-*`, `.input`, `.chip`) solo dentro del panel; las páginas públicas y la tarjeta del cliente no cambian.
 - En celular se mantiene la barra inferior con el botón central de Escanear (ahora verde con ícono dorado).
 - El ícono compartido vive en `templates/partials/icon.html`.
+
+## 2026-11-24 — Inscripción y tarjeta del cliente con el mismo sistema
+- Las páginas del cliente (inscripción, bienvenida, tarjeta, recuperar) usan `biz-body`: fondo marfil, Geist,
+  superficies blancas con borde fino, íconos de línea y sin emojis. La tarjeta y el encabezado conservan el color
+  y el patrón de cada negocio, que es su marca.
+- Se quitaron los sellos flotantes y los brillos difuminados del encabezado y la tarjeta; quedan un reflejo
+  diagonal suave, una línea dorada y sombras más cortas.
+- La fuente Geist se carga una vez en `base.html`.

@@ -1,20 +1,17 @@
-{% load ui %}<div class="relative isolate overflow-hidden px-5 pb-20 pt-10 text-center" style="color: {{ program.foreground_color }}; background: radial-gradient(120% 100% at 50% 0%, {{ program.bg_light }} 0%, {{ program.background_color }} 50%, {{ program.bg_dark }} 100%);">
+{% load ui %}<div class="relative isolate overflow-hidden rounded-b-[28px] px-5 pb-20 pt-10 text-center" style="color: {{ program.foreground_color }}; background: radial-gradient(120% 100% at 50% 0%, {{ program.bg_light }} 0%, {{ program.background_color }} 50%, {{ program.bg_dark }} 100%);">
   <div class="pointer-events-none absolute inset-0 -z-10" style="opacity: {{ program|pattern_opacity }}; {{ program|pattern_css }}"></div>
-  {# floating stamps #}
-  <span class="float-y pointer-events-none absolute left-5 top-8 -z-10 block h-12 w-12 -rotate-12 opacity-25">{{ program|stamp_svg }}</span>
-  <span class="float-y pointer-events-none absolute right-6 top-24 -z-10 block h-9 w-9 rotate-12 opacity-20" style="animation-delay: -2s">{{ program|stamp_svg }}</span>
-  <span class="float-y pointer-events-none absolute bottom-16 left-10 -z-10 block h-8 w-8 rotate-6 opacity-15" style="animation-delay: -3.5s">{{ program|stamp_svg }}</span>
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-px" style="background: linear-gradient(90deg, transparent, #D4AF37, transparent); opacity: .55"></div>
 
   {% if business.logo %}<div class="flex justify-center" data-animate>{% include "members/_logo.html" with cls="h-24 w-24" %}</div>{% endif %}
-  <p class="mt-4 text-xs font-bold uppercase tracking-[.22em]" style="color: {{ program.label_color }}" data-animate>{{ business.name }}</p>
-  <h1 class="mt-1 text-[2.1rem] font-extrabold leading-[1.05]" data-animate>{{ program.name }}</h1>
-  <div class="mx-auto mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold backdrop-blur" style="background: color-mix(in srgb, {{ program.foreground_color }} 16%, transparent)" data-animate>
-    <span>Junta <strong>{{ program.stamps_required }}</strong> sellos</span><span class="opacity-60">→</span><span>🎁 {{ program.reward_title }}</span>
+  <p class="mt-4 text-[11px] font-medium uppercase tracking-[.22em]" style="color: {{ program.label_color }}" data-animate>{{ business.name }}</p>
+  <h1 class="mt-1.5 text-[2rem] font-semibold leading-[1.05] tracking-tight" data-animate>{{ program.name }}</h1>
+  <div class="mx-auto mt-5 inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium backdrop-blur" style="background: color-mix(in srgb, {{ program.foreground_color }} 16%, transparent)" data-animate>
+    <span>Junta <strong class="font-semibold">{{ program.stamps_required }}</strong> sellos</span><span class="opacity-50">{% include "partials/icon.html" with name="arrow-right" cls="h-3.5 w-3.5" %}</span><span class="flex items-center gap-1.5">{% include "partials/icon.html" with name="gift" cls="h-4 w-4" %}{{ program.reward_title }}</span>
   </div>
   {# mini stamp row #}
   <div class="mx-auto mt-5 flex max-w-xs flex-wrap justify-center gap-1.5" data-animate>
     {% for i in "x"|rjust:program.stamps_required|make_list %}
-      <span class="grid h-6 w-6 place-items-center rounded-full {% if forloop.last %}text-[11px]{% endif %}" style="{% if forloop.last %}background: linear-gradient(140deg,#F0D27A,#D4AF37);{% elif forloop.counter <= 2 %}background: {{ program.foreground_color }}; color: {{ program.background_color }};{% else %}border: 1.5px dashed {{ program.label_color }};{% endif %}">{% if forloop.last %}🎁{% elif forloop.counter <= 2 %}<span class="block h-3.5 w-3.5">{{ program|stamp_svg }}</span>{% endif %}</span>
+      <span class="grid h-6 w-6 place-items-center rounded-full {% if forloop.last %}text-[11px]{% endif %}" style="{% if forloop.last %}background: linear-gradient(140deg,#F0D27A,#D4AF37);{% elif forloop.counter <= 2 %}background: {{ program.foreground_color }}; color: {{ program.background_color }};{% else %}border: 1.5px dashed {{ program.label_color }};{% endif %}">{% if forloop.last %}<span class="block h-3.5 w-3.5 text-[#3b2a05]">{{ "gift"|icon_svg }}</span>{% elif forloop.counter <= 2 %}<span class="block h-3.5 w-3.5">{{ program|stamp_svg }}</span>{% endif %}</span>
     {% endfor %}
   </div>
 </div>

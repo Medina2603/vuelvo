@@ -1,20 +1,19 @@
 {% load ui %}{# The visual card (web). Needs: member, program, business, stamp_svg, svgs #}
 {% with n=program.stamps_required filled=member.stamps_in_card %}
-<div class="relative isolate overflow-hidden rounded-[30px] p-5 sm:p-6" style="color: {{ program.foreground_color }}; background: radial-gradient(120% 90% at 0% 0%, {{ program.bg_light }} 0%, {{ program.background_color }} 45%, {{ program.bg_dark }} 100%); box-shadow: 0 24px 50px -18px {{ program.bg_dark }}, inset 0 1px 0 rgb(255 255 255 / .25);">
+<div class="relative isolate overflow-hidden rounded-[22px] p-5 sm:p-6" style="color: {{ program.foreground_color }}; background: radial-gradient(120% 90% at 0% 0%, {{ program.bg_light }} 0%, {{ program.background_color }} 45%, {{ program.bg_dark }} 100%); box-shadow: 0 24px 48px -22px {{ program.bg_dark }}, inset 0 0 0 1px rgb(255 255 255 / .12), inset 0 1px 0 rgb(255 255 255 / .22);">
   {# texture + glow #}
   <div class="pointer-events-none absolute inset-0 -z-10" style="opacity: {{ program|pattern_opacity }}; {{ program|pattern_css }}"></div>
-  <div class="pointer-events-none absolute -right-20 -top-24 -z-10 h-64 w-64 rounded-full blur-2xl" style="background: {{ program.foreground_color }}; opacity: .14"></div>
-  <div class="pointer-events-none absolute -left-24 bottom-0 -z-10 h-48 w-48 rounded-full blur-3xl" style="background: #D4AF37; opacity: .18"></div>
+  <div class="pointer-events-none absolute inset-0 -z-10" style="background: linear-gradient(115deg, rgb(255 255 255 / .10) 0%, transparent 38%);"></div>
 
   <div class="flex items-center gap-3">
     {% include "members/_logo.html" with cls="h-12 w-12 shrink-0" %}
     <div class="min-w-0 flex-1">
-      <p class="truncate text-[11px] font-bold uppercase tracking-[.18em]" style="color: {{ program.label_color }}">{{ business.name }}</p>
-      <p class="truncate font-display text-xl font-extrabold leading-tight sm:text-2xl">{{ program.name }}</p>
+      <p class="truncate text-[11px] font-medium uppercase tracking-[.18em]" style="color: {{ program.label_color }}">{{ business.name }}</p>
+      <p class="truncate text-xl font-semibold leading-tight tracking-tight sm:text-2xl">{{ program.name }}</p>
     </div>
-    <div class="shrink-0 rounded-2xl px-3 py-1.5 text-center backdrop-blur" style="background: color-mix(in srgb, {{ program.foreground_color }} 16%, transparent)">
-      <p class="font-display text-2xl font-extrabold leading-none" data-progress>{{ filled }}<span class="text-base opacity-70">/{{ n }}</span></p>
-      <p class="text-[9px] font-bold uppercase tracking-wider" style="color: {{ program.label_color }}">sellos</p>
+    <div class="shrink-0 rounded-lg px-3 py-1.5 text-center backdrop-blur" style="background: color-mix(in srgb, {{ program.foreground_color }} 16%, transparent)">
+      <p class="text-2xl font-semibold leading-none tracking-tight tabular" data-progress>{{ filled }}<span class="text-base opacity-70">/{{ n }}</span></p>
+      <p class="mt-0.5 text-[9px] font-medium uppercase tracking-wider" style="color: {{ program.label_color }}">sellos</p>
     </div>
   </div>
 
@@ -40,12 +39,12 @@
 
   {# progress #}
   <div class="mt-5">
-    <div class="h-2.5 overflow-hidden rounded-full" style="background: color-mix(in srgb, {{ program.foreground_color }} 18%, transparent)">
+    <div class="h-1.5 overflow-hidden rounded-full" style="background: color-mix(in srgb, {{ program.foreground_color }} 18%, transparent)">
       <div class="h-full rounded-full" style="width: {% widthratio filled n 100 %}%; background: linear-gradient(90deg, #F0D27A, #D4AF37);"></div>
     </div>
     <div class="mt-2 flex items-center justify-between gap-3 text-sm">
-      <p class="font-semibold">{% if member.rewards_available %}🎁 ¡Premio listo!{% else %}Te faltan <strong>{{ member.missing_label }}</strong>{% endif %}</p>
-      <p class="truncate text-right text-xs" style="color: {{ program.label_color }}">Premio: <span class="font-bold" style="color: {{ program.foreground_color }}">{{ program.reward_title }}</span></p>
+      <p class="font-medium">{% if member.rewards_available %}¡Premio listo!{% else %}Te faltan <strong>{{ member.missing_label }}</strong>{% endif %}</p>
+      <p class="truncate text-right text-xs" style="color: {{ program.label_color }}">Premio: <span class="font-semibold" style="color: {{ program.foreground_color }}">{{ program.reward_title }}</span></p>
     </div>
   </div>
 </div>

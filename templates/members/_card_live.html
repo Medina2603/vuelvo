@@ -1,37 +1,37 @@
 {% load ui %}<div id="card-live" hx-get="{% url 'members:card' member.serial_number %}?t={{ token }}" hx-trigger="every 30s, visibilitychange[document.visibilityState === 'visible'] from:document" hx-swap="outerHTML"
      data-serial="{{ member.serial_number }}" data-current="{{ member.current_stamps }}" data-rewards="{{ member.rewards_available }}" data-active="{{ member.is_active|yesno:'1,0' }}">
   {% if not member.is_active %}
-    <div class="rounded-3xl bg-white p-6 text-center shadow-soft"><p class="font-display text-2xl font-bold">Esta tarjeta fue eliminada</p><p class="mt-2 text-ink-soft">Tus datos se borraron a tu solicitud.</p></div>
+    <div class="card text-center"><p class="text-xl font-semibold">Esta tarjeta fue eliminada</p><p class="mt-2 text-ink-soft">Tus datos se borraron a tu solicitud.</p></div>
   {% else %}
   {% include "members/_card_visual.html" %}
   {% if member.welcome_pending %}
-  <div class="mt-4 rounded-3xl bg-leaf-soft p-4 text-sm text-leaf"><strong>🎁 Tienes {{ member.welcome_pending }} {{ member.welcome_pending|pluralize_es }} de regalo.</strong> Se suman en tu primera visita al local.</div>
+  <div class="mt-4 flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800">{% include "partials/icon.html" with name="gift" cls="mt-0.5 h-4 w-4" %}<p><strong class="font-semibold">Tienes {{ member.welcome_pending }} {{ member.welcome_pending|pluralize_es }} de regalo.</strong> Se suman en tu primera visita al local.</p></div>
   {% endif %}
 
   {% if member.rewards_available %}
-  <div class="mt-4 flex items-center gap-3 rounded-3xl bg-honey p-4 text-ink shadow-soft" data-reward-banner>
-    <span class="text-3xl">🎁</span>
-    <div><p class="font-display text-lg font-bold leading-tight">¡Ganaste {{ program.reward_title|lower }}!</p>
+  <div class="mt-4 flex items-center gap-3 rounded-xl border border-[#e7cf80] bg-gradient-to-br from-[#fbf1cf] to-[#f3dd93] p-4 text-[#3b2a05]" data-reward-banner>
+    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#3b2a05] text-[#F0D27A]">{% include "partials/icon.html" with name="gift" cls="h-5 w-5" %}</span>
+    <div><p class="text-base font-semibold leading-tight">¡Ganaste {{ program.reward_title|lower }}!</p>
     <p class="text-sm">Muestra este código en caja para reclamarlo.{% if member.rewards_available > 1 %} Tienes {{ member.rewards_available }} premios.{% endif %}</p></div>
   </div>
   {% endif %}
 
-  <div class="mt-5 overflow-hidden rounded-[28px] bg-white text-center shadow-lift ring-1 ring-black/5">
-    <p class="py-2.5 text-xs font-bold uppercase tracking-[.2em]" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">Muestra este código en caja</p>
+  <div class="mt-5 overflow-hidden rounded-2xl border border-[#e6e2d3] bg-white text-center shadow-[0_18px_40px_-24px_rgb(16_36_31/0.35)]">
+    <p class="py-2.5 text-[11px] font-medium uppercase tracking-[.2em]" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">Muestra este código en caja</p>
     <div class="relative mx-auto my-5 w-60 max-w-[78%] p-3">
-      <span class="absolute left-0 top-0 h-7 w-7 rounded-tl-xl border-l-4 border-t-4" style="border-color: {{ program.background_color }}"></span>
-      <span class="absolute right-0 top-0 h-7 w-7 rounded-tr-xl border-r-4 border-t-4" style="border-color: {{ program.background_color }}"></span>
-      <span class="absolute bottom-0 left-0 h-7 w-7 rounded-bl-xl border-b-4 border-l-4" style="border-color: {{ program.background_color }}"></span>
-      <span class="absolute bottom-0 right-0 h-7 w-7 rounded-br-xl border-b-4 border-r-4" style="border-color: {{ program.background_color }}"></span>
+      <span class="absolute left-0 top-0 h-6 w-6 rounded-tl-lg border-l-[3px] border-t-[3px]" style="border-color: {{ program.background_color }}"></span>
+      <span class="absolute right-0 top-0 h-6 w-6 rounded-tr-lg border-r-[3px] border-t-[3px]" style="border-color: {{ program.background_color }}"></span>
+      <span class="absolute bottom-0 left-0 h-6 w-6 rounded-bl-lg border-b-[3px] border-l-[3px]" style="border-color: {{ program.background_color }}"></span>
+      <span class="absolute bottom-0 right-0 h-6 w-6 rounded-br-lg border-b-[3px] border-r-[3px]" style="border-color: {{ program.background_color }}"></span>
       <div class="[&_svg]:h-auto [&_svg]:w-full [&_svg]:[shape-rendering:crispEdges]">{{ qr|safe }}</div>
     </div>
-    <p class="pb-5 font-mono text-xl font-extrabold tracking-[.3em] text-ink" aria-label="Código {{ member.short_code }}" data-code="{{ member.short_code }}">{{ member.short_code|slice:":4" }} {{ member.short_code|slice:"4:8" }} {{ member.short_code|slice:"8:" }}</p>
+    <p class="pb-5 font-mono text-lg font-semibold tracking-[.3em] text-ink" aria-label="Código {{ member.short_code }}" data-code="{{ member.short_code }}">{{ member.short_code|slice:":4" }} {{ member.short_code|slice:"4:8" }} {{ member.short_code|slice:"8:" }}</p>
   </div>
 
-  <div class="mt-4 grid grid-cols-3 gap-2 text-center">
-    <div class="rounded-2xl p-3 shadow-soft" style="background: {{ program.bg_soft }}"><p class="text-lg">🚶</p><p class="font-display text-2xl font-extrabold leading-none" style="color: {{ program.bg_dark }}">{{ member.total_visits }}</p><p class="mt-1 text-xs font-semibold text-ink-soft">visitas</p></div>
-    <div class="rounded-2xl p-3 shadow-soft" style="background: {{ program.bg_soft }}"><p class="text-lg">🎁</p><p class="font-display text-2xl font-extrabold leading-none" style="color: {{ program.bg_dark }}">{{ member.rewards_redeemed }}</p><p class="mt-1 text-xs font-semibold text-ink-soft">premios</p></div>
-    <div class="rounded-2xl p-3 shadow-soft" style="background: {{ program.bg_soft }}"><p class="text-lg">✨</p><p class="font-display text-2xl font-extrabold leading-none" style="color: {{ program.bg_dark }}">{{ member.extra_stamps }}</p><p class="mt-1 text-xs font-semibold text-ink-soft">extra</p></div>
+  <div class="mt-4 grid grid-cols-3 divide-x divide-[#efece2] rounded-xl border border-[#e6e2d3] bg-white text-center">
+    <div class="px-2 py-3.5"><p class="text-2xl font-semibold leading-none tracking-tight tabular" style="color: {{ program.bg_dark }}">{{ member.total_visits }}</p><p class="mt-1.5 text-xs text-ink-soft">visitas</p></div>
+    <div class="px-2 py-3.5"><p class="text-2xl font-semibold leading-none tracking-tight tabular" style="color: {{ program.bg_dark }}">{{ member.rewards_redeemed }}</p><p class="mt-1.5 text-xs text-ink-soft">premios</p></div>
+    <div class="px-2 py-3.5"><p class="text-2xl font-semibold leading-none tracking-tight tabular" style="color: {{ program.bg_dark }}">{{ member.extra_stamps }}</p><p class="mt-1.5 text-xs text-ink-soft">sellos extra</p></div>
   </div>
   {% endif %}
 </div>

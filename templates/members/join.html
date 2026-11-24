@@ -1,32 +1,33 @@
 {% extends "base.html" %}{% load ui %}
 {% block title %}Únete a {{ program.name }}{% endblock %}
 {% block theme_color %}{{ program.background_color }}{% endblock %}
+{% block body_class %}biz-body min-h-screen antialiased{% endblock %}
 {% block body %}
-<div class="pointer-events-none fixed inset-0 -z-0" style="background: linear-gradient(180deg, {{ program.bg_soft }} 0%, #FAF8EE 60%);"></div>
+<div class="pointer-events-none fixed inset-0 -z-0" style="background: linear-gradient(180deg, {{ program.bg_soft }} 0%, #f6f5ef 45%);"></div>
 <div class="relative mx-auto min-h-screen max-w-md">
   {% include "members/_join_header.html" %}
-  <div class="-mt-10 px-4 pb-12">
+  <div class="relative z-10 -mt-10 px-4 pb-12">
     <div id="entrar" class="card mb-4" data-animate x-data="{ open: {% if enter_error %}true{% else %}false{% endif %} }">
       <button type="button" class="flex w-full items-center justify-between gap-3 text-left" @click="open = !open">
-        <span><span class="block font-display text-lg font-bold">¿Ya eres parte del club?</span><span class="text-sm text-ink-soft">Entra con tu celular y abre tu tarjeta</span></span>
-        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-lg" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}" x-text="open ? '−' : '→'">→</span>
+        <span><span class="block text-base font-semibold">¿Ya eres parte del club?</span><span class="text-sm text-ink-soft">Entra con tu celular y abre tu tarjeta</span></span>
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg transition" :class="open && 'rotate-90'" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">{% include "partials/icon.html" with name="arrow-right" cls="h-4 w-4" %}</span>
       </button>
       <form method="post" action="{% url 'members:enter' business.slug %}" class="mt-4 flex gap-2" x-show="open" x-transition x-cloak>{% csrf_token %}
         <input class="input" name="celular" type="tel" inputmode="tel" autocomplete="tel" placeholder="300 123 4567" value="{{ enter_phone|default:'' }}" required>
-        <button class="btn shrink-0 px-5" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">Entrar</button>
+        <button class="inline-flex h-11 shrink-0 items-center rounded-lg px-5 text-sm font-medium" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">Entrar</button>
       </form>
-      {% if enter_error %}<p class="mt-3 flex gap-2 rounded-2xl bg-berry/10 p-3 text-sm font-semibold text-berry" role="alert"><span>⚠️</span><span>{{ enter_error }}</span></p>{% endif %}
+      {% if enter_error %}<p class="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700" role="alert">{% include "partials/icon.html" with name="alert" cls="mt-0.5 h-4 w-4" %}<span>{{ enter_error }}</span></p>{% endif %}
     </div>
     <form method="post" action="{% url 'members:join' business.slug %}{% if request.GET.src %}?src={{ request.GET.src|urlencode }}{% endif %}" class="card space-y-4" novalidate data-animate>
       {% csrf_token %}
-      <h2 class="text-xl font-bold">¿Primera vez? Crea tu tarjeta gratis</h2>
-      {% if program.welcome_stamps %}<p class="chip bg-leaf-soft text-leaf">🎉 Te regalamos {{ program.welcome_stamps }} {{ program.welcome_stamps|pluralize_es }} en tu primera visita</p>{% endif %}
+      <div><p class="text-xs font-medium uppercase tracking-[0.14em] text-ink-soft">Primera vez</p><h2 class="mt-1 text-xl font-semibold">Crea tu tarjeta gratis</h2></div>
+      {% if program.welcome_stamps %}<p class="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{% include "partials/icon.html" with name="gift" cls="h-4 w-4" %}Te regalamos {{ program.welcome_stamps }} {{ program.welcome_stamps|pluralize_es }} en tu primera visita</p>{% endif %}
       {% field form.name autocomplete="name" placeholder="Ej. Laura Gómez" %}
       {% field form.email autocomplete="email" inputmode="email" placeholder="tucorreo@ejemplo.com" %}
       {% field form.phone autocomplete="tel" inputmode="tel" placeholder="300 123 4567" %}
       <p class="-mt-2 text-xs text-ink-soft">Una tarjeta por persona. Tu celular y tu correo no se comparten con el negocio.</p>
       <div class="absolute -left-[9999px]" aria-hidden="true"><label>No llenar <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-      <div class="space-y-3 rounded-2xl bg-sand/60 p-4">
+      <div class="space-y-3 rounded-lg border border-[#e6e2d3] bg-[#f6f5ef] p-4">
         <label class="flex items-start gap-3 text-sm">
           <input type="checkbox" name="consent" class="mt-0.5 h-5 w-5 shrink-0 rounded-md text-brand" {% if form.consent.value %}checked{% endif %} required>
           <span>{{ business.consent_text_rendered }} <a href="{% url 'members:privacy' business.slug %}" class="font-semibold underline" target="_blank">Ver política de datos</a>.</span>
@@ -34,9 +35,9 @@
         {% if form.consent.errors %}<p class="errorlist">{{ form.consent.errors|join:" " }}</p>{% endif %}
         {% field form.marketing_opt_in %}
       </div>
-      <button class="btn-lg btn w-full text-white shadow-soft" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">Obtener mi tarjeta</button>
+      <button class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg text-[15px] font-medium transition active:scale-[0.99]" style="background: {{ program.background_color }}; color: {{ program.foreground_color }}">Obtener mi tarjeta{% include "partials/icon.html" with name="arrow-right" cls="h-4 w-4" %}</button>
       <p class="text-center text-xs text-ink-soft">Sin apps ni contraseñas. {% if WALLETS_VISIBLE %}La guardas en tu Wallet o en tu navegador.{% else %}Tu tarjeta queda guardada en este celular.{% endif %}</p>
-      <p class="text-center text-sm"><a href="{% url 'members:recover' business.slug %}" class="font-semibold underline">¿Ya tienes tarjeta y la perdiste? Recupérala</a></p>
+      <p class="text-center text-sm"><a href="{% url 'members:recover' business.slug %}" class="font-medium text-ink-soft underline decoration-[#cfc9b4] underline-offset-4 hover:text-ink">¿Ya tienes tarjeta y la perdiste? Recupérala</a></p>
     </form>
     {% include "members/_vuelvo_promo.html" %}
   </div>

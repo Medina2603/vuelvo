@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 {% block title %}¡Listo! · {{ program.name }}{% endblock %}
 {% block theme_color %}{{ program.background_color }}{% endblock %}
+{% block body_class %}biz-body min-h-screen antialiased{% endblock %}
 {% block body %}
-<div class="pointer-events-none fixed inset-0 -z-0" style="background: linear-gradient(180deg, {{ program.bg_soft }} 0%, #FAF8EE 70%);"></div>
+<div class="pointer-events-none fixed inset-0 -z-0" style="background: linear-gradient(180deg, {{ program.bg_soft }} 0%, #f6f5ef 55%);"></div>
 <div class="relative mx-auto min-h-screen max-w-md px-4 pb-12 pt-8" x-data="{ ios: /iPhone|iPad|iPod/.test(navigator.userAgent), android: /Android/.test(navigator.userAgent) }">
   <div class="text-center" data-animate>
-    <div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-leaf text-3xl text-white shadow-soft">✓</div>
-    <h1 class="mt-4 text-3xl font-extrabold">¡Bienvenido, {{ member.name }}!</h1>
+    <div class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-leaf text-white shadow-[0_10px_24px_-10px_rgb(31_122_77/0.7)]">{% include "partials/icon.html" with name="check" cls="h-7 w-7" %}</div>
+    <h1 class="mt-4 text-[28px] font-semibold tracking-tight">¡Bienvenido, {{ member.name }}!</h1>
     <p class="mt-2 text-ink-soft">Tu tarjeta de {{ business.name }} está lista. Guárdala para no perderla.</p>
   </div>
   <div class="mt-6" data-animate>{% include "members/_card_visual.html" %}</div>

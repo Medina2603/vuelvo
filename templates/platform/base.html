@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Admin · {{ APP_NAME }}{% endblock %}
 {% block theme_color %}#F7F7F5{% endblock %}
-{% block head %}<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">{% endblock %}
 {% block body_class %}adm-body min-h-screen pb-16 antialiased lg:pb-0{% endblock %}
 {% block body %}
 {% url 'platform:home' as u_home %}{% url 'platform:clients' as u_clients %}{% url 'platform:new' as u_new %}{% url 'platform:leads' as u_leads %}{% url 'platform:payments' as u_payments %}
