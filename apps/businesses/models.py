@@ -131,6 +131,8 @@ class Payment(TimeStampedModel):
     amount = models.PositiveIntegerField("valor (COP)")
     period_end = models.DateField("cubre hasta")
     note = models.CharField("nota", max_length=200, blank=True)
+    # Payment-gateway transaction id (Wompi). Unique so webhook retries never double-count.
+    external_id = models.CharField(max_length=64, unique=True, null=True, blank=True)
     registered_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
     )

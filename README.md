@@ -142,6 +142,16 @@ Crea una cuenta en [Resend](https://resend.com), [Postmark](https://postmarkapp.
 [Brevo](https://www.brevo.com), verifica tu dominio y configura `EMAIL_BACKEND` y la API key.
 Sin esto, los correos se imprimen en la consola.
 
+### Pagos en línea (Wompi)
+Los dueños pagan su mensualidad desde «Mi plan» (Nequi, PSE, tarjeta o Bancolombia) y el plan se renueva solo.
+1. Crea la cuenta en [Wompi](https://comercios.wompi.co) (persona natural: RUT y cuenta bancaria a tu nombre).
+2. En **Desarrolladores** copia la llave pública y los secretos de **Integridad** y **Eventos** a
+   `WOMPI_PUBLIC_KEY`, `WOMPI_INTEGRITY_SECRET` y `WOMPI_EVENTS_SECRET`. Con llaves `pub_test_…` usa el sandbox.
+3. En **Desarrolladores → URL de eventos** pon `https://TU-DOMINIO/pagos/wompi/eventos/` (una para pruebas y
+   otra para producción).
+4. Haz un pago de prueba con las tarjetas o Nequi de prueba de Wompi y revisa que «pagado hasta» avance un mes.
+Sin llaves, «Mi plan» muestra solo las opciones manuales (link, WhatsApp e instrucciones).
+
 ### Insignias oficiales de Wallet
 `static/wallet/` trae insignias provisionales. Antes de lanzar, reemplázalas por las oficiales en español:
 [Apple](https://developer.apple.com/wallet/add-to-apple-wallet-guidelines/) y

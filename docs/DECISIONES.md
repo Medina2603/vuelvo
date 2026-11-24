@@ -125,3 +125,12 @@ El POST de entrar por celular valida formato y redirige a la inscripción con el
 Apple (WalletWallet) y Google pidieron revisar el uso antes de autorizar. `WALLETS_VISIBLE=False` (por
 defecto) oculta botones, pestañas del editor, sección de la landing y menciones en textos y pósteres.
 El backend sigue intacto. Para reactivar: poner `WALLETS_VISIBLE=True` en Render, sin tocar código.
+
+## 2026-11-24 — Pagos en línea con Wompi
+- Pasarela: **Wompi** (Bancolombia): Nequi, PSE, tarjetas y Bancolombia, sin mensualidad. Web Checkout con
+  firma de integridad (sin SDK) y webhook `transaction.updated` verificado con el secreto de eventos.
+- Cobro mes a mes (el dueño paga desde «Mi plan»), sin cobro recurrente automático a tarjeta por ahora.
+- La referencia lleva el id del negocio (`vuelvo-<uuid hex>-<timestamp>`); `Payment.external_id` (único) guarda
+  el id de la transacción para que reintentos del webhook y el regreso del checkout no dupliquen meses.
+- Solo se aplica una transacción APPROVED en COP por un valor ≥ al precio vigente del negocio.
+- El dueño puede pagar aunque la cuenta esté suspendida. Sin llaves, todo queda apagado y se usan los pagos manuales.

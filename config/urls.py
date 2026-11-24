@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.urls import include, path
 from django_ratelimit.decorators import ratelimit
 
+from apps.businesses import plan as plan_views
 from apps.core import views as core_views
 from apps.public import views as public_views
 from apps.public.urls import platform_patterns
@@ -14,6 +15,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", public_views.health, name="health"),
     path("cron/", core_views.cron, name="cron"),
+    path("pagos/wompi/eventos/", plan_views.wompi_events, name="wompi_events"),
     path("cuenta/", include("apps.accounts.urls")),
     path("app/", include("apps.analytics.urls")),
     path("app/", include("apps.businesses.urls")),

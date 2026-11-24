@@ -49,6 +49,12 @@ services:
         value: "320 410 4359"
       - key: PAYMENT_LINK_URL      # payment link (Bold / Wompi / Mercado Pago) shown in "Mi plan"
         sync: false
+      - key: WOMPI_PUBLIC_KEY      # Wompi -> Desarrolladores (pub_prod_... or pub_test_... for sandbox)
+        sync: false
+      - key: WOMPI_INTEGRITY_SECRET  # Wompi -> Desarrolladores -> Secretos -> Integridad
+        sync: false
+      - key: WOMPI_EVENTS_SECRET   # Wompi -> Desarrolladores -> Secretos -> Eventos
+        sync: false
       - key: PAYMENT_INSTRUCTIONS  # e.g. "Nequi 320 410 4359 a nombre de ..."
         sync: false
       - key: PROMO_END             # last day of the launch promo (empty = no promo)

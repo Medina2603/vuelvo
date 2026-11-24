@@ -222,6 +222,12 @@ PAYMENT_LINK_URL = env("PAYMENT_LINK_URL", default="")
 _promo_end = env("PROMO_END", default="2026-11-30").strip()
 PROMO_END = __import__("datetime").date.fromisoformat(_promo_end) if _promo_end else None
 PAYMENT_INSTRUCTIONS = env("PAYMENT_INSTRUCTIONS", default="")
+# Wompi (Bancolombia) checkout: owners pay from "Mi plan" and the plan renews by itself.
+# Keys: Wompi dashboard -> Desarrolladores. pub_test_/test_ keys use the sandbox.
+WOMPI_PUBLIC_KEY = env("WOMPI_PUBLIC_KEY", default="")
+WOMPI_INTEGRITY_SECRET = env("WOMPI_INTEGRITY_SECRET", default="")
+WOMPI_EVENTS_SECRET = env("WOMPI_EVENTS_SECRET", default="")
+WOMPI_ENABLED = bool(WOMPI_PUBLIC_KEY and WOMPI_INTEGRITY_SECRET)
 # Platform admin created on startup by `manage.py ensure_admin` (see Dockerfile).
 ADMIN_EMAIL = env("ADMIN_EMAIL", default="")
 # Data controller (Ley 1581 de 2012) shown in the privacy policy.
