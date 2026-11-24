@@ -1,16 +1,28 @@
 {% extends "auth_base.html" %}{% load ui %}
 {% block title %}Ingresar · {{ APP_NAME }}{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-bold">Hola de nuevo</h1>
-<p class="mt-2 text-ink-soft">Ingresa para escanear tarjetas y ver tu club.</p>
-<form method="post" class="mt-6 space-y-4">
+<h1 class="text-[28px] font-semibold tracking-tight">Hola de nuevo</h1>
+<p class="mt-1.5 text-ink-soft">Ingresa para escanear tarjetas y ver tu club.</p>
+<form method="post" class="mt-8 space-y-5" x-data="{ show: false, sending: false }" @submit="sending = true">
   {% csrf_token %}
-  {% if form.non_field_errors %}<div class="rounded-2xl bg-berry/10 p-3 text-sm text-berry">{{ form.non_field_errors|join:" " }}</div>{% endif %}
-  {% field form.username autocomplete="email" %}
-  {% field form.password autocomplete="current-password" %}
+  {% if form.non_field_errors %}<div class="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{% include "partials/icon.html" with name="alert" cls="mt-0.5 h-4 w-4" %}<span>{{ form.non_field_errors|join:" " }}</span></div>{% endif %}
+  {% field form.username autocomplete="email" placeholder="tucorreo@ejemplo.com" %}
+  <div>
+    <div class="mb-1.5 flex items-center justify-between">
+      <label for="id_password" class="label !mb-0">Contraseña</label>
+      <a href="{% url 'accounts:password_reset' %}" class="text-[13px] font-medium text-brand hover:underline">¿La olvidaste?</a>
+    </div>
+    <div class="relative">
+      <input :type="show ? 'text' : 'password'" type="password" name="password" id="id_password" autocomplete="current-password" required class="input pr-11">
+      <button type="button" class="absolute inset-y-0 right-0 grid w-11 place-items-center text-ink-soft hover:text-ink" @click="show = !show" :aria-label="show ? 'Ocultar contraseña' : 'Mostrar contraseña'" aria-label="Mostrar contraseña">
+        <span x-show="!show">{% include "partials/icon.html" with name="eye" %}</span><span x-show="show" x-cloak>{% include "partials/icon.html" with name="eye-off" %}</span>
+      </button>
+    </div>
+    {% if form.password.errors %}<ul class="errorlist">{% for e in form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  </div>
   <input type="hidden" name="next" value="{{ next }}">
-  <button class="btn-primary btn-lg w-full">Ingresar</button>
-  <a href="{% url 'accounts:password_reset' %}" class="block text-center text-sm font-semibold text-ink-soft hover:text-ink">¿Olvidaste tu contraseña?</a>
+  <button class="btn-primary btn-lg w-full" :disabled="sending"><span x-show="!sending">Ingresar</span><span x-show="sending" x-cloak>Ingresando…</span></button>
+  <p class="flex items-center justify-center gap-1.5 text-xs text-ink-soft">{% include "partials/icon.html" with name="lock" cls="h-3.5 w-3.5" %}Conexión segura</p>
 </form>
 {% endblock %}
-{% block below %}¿Aún no tienes tu club? <a class="font-semibold text-brand" href="{% if PUBLIC_SIGNUP %}{% url 'accounts:register' %}{% else %}/#demo{% endif %}">{% if PUBLIC_SIGNUP %}Crea tu club{% else %}Agenda una demo{% endif %}</a>{% endblock %}
+{% block below %}¿Aún no tienes tu club? <a class="font-medium text-brand hover:underline" href="{% if PUBLIC_SIGNUP %}{% url 'accounts:register' %}{% else %}/#demo{% endif %}">{% if PUBLIC_SIGNUP %}Crea tu club{% else %}Agenda una demo{% endif %}</a>{% endblock %}

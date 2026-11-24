@@ -2,8 +2,8 @@
 {% block title %}Sin negocio · {{ APP_NAME }}{% endblock %}
 {% block content %}
 <div class="text-center">
-  <div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-sand text-3xl">🔑</div>
-  <h1 class="mt-4 text-2xl font-bold">Tu cuenta aún no tiene un negocio</h1>
+  <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#ebe8dc] text-ink-soft">{% include "partials/icon.html" with name="key" cls="h-5 w-5" %}</div>
+  <h1 class="mt-4 text-2xl font-semibold tracking-tight">Tu cuenta aún no tiene un negocio</h1>
   <p class="mt-2 text-ink-soft">Si eres parte de un equipo, pídele al dueño que te invite. Si quieres tu propio club, agenda una demo y te creamos el acceso.</p>
   <a href="/#demo" class="btn-primary mt-6 w-full">Agendar demo</a>
   <form method="post" action="{% url 'accounts:logout' %}" class="mt-3">{% csrf_token %}<button class="btn-ghost w-full">Cerrar sesión</button></form>

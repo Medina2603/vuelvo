@@ -1,8 +1,41 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load static %}
+{% block theme_color %}#F6F5EF{% endblock %}
+{% block body_class %}biz-body min-h-screen antialiased{% endblock %}
 {% block body %}
-<div class="flex min-h-screen flex-col items-center justify-center px-4 py-10">
-  <div class="mb-8">{% include "partials/logo.html" %}</div>
-  <div class="card w-full max-w-md">{% block content %}{% endblock %}</div>
-  <div class="mt-6 text-sm text-ink-soft">{% block below %}{% endblock %}</div>
+<div class="min-h-screen lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+  {# ---------- Brand panel (desktop) ---------- #}
+  <aside class="relative hidden overflow-hidden bg-[#062e27] text-white lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16">
+    <div class="pointer-events-none absolute inset-0 opacity-[0.07]" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 22px 22px;"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-px" style="background: linear-gradient(90deg, transparent, #D4AF37, transparent); opacity: .5"></div>
+
+    <a href="{% url 'public:landing' %}" class="relative flex items-center gap-2.5">{% include "partials/mark.html" with cls="h-8 w-8 text-honey" %}<span class="text-lg font-semibold tracking-tight">{{ APP_NAME }}</span></a>
+
+    <div class="relative grid grid-cols-[1fr_auto] items-center gap-10">
+      <div>
+        <p class="biz-kicker">Tarjetas de sellos digitales</p>
+        <h2 class="mt-4 max-w-sm text-[34px] font-semibold leading-[1.1] tracking-tight">Tus clientes vuelven. Tú sabes quiénes son.</h2>
+        <ul class="mt-8 space-y-3.5 text-[15px] text-white/75">
+          <li class="flex items-center gap-3"><span class="grid h-8 w-8 place-items-center rounded-lg bg-white/[0.07] text-honey">{% include "partials/icon.html" with name="scan" %}</span>Un sello con un escaneo</li>
+          <li class="flex items-center gap-3"><span class="grid h-8 w-8 place-items-center rounded-lg bg-white/[0.07] text-honey">{% include "partials/icon.html" with name="smartphone" %}</span>La tarjeta vive en su celular</li>
+          <li class="flex items-center gap-3"><span class="grid h-8 w-8 place-items-center rounded-lg bg-white/[0.07] text-honey">{% include "partials/icon.html" with name="chart" %}</span>Ves quién regresa y quién no</li>
+        </ul>
+      </div>
+      <div class="hidden rotate-[4deg] xl:block">{% include "public/_phone_shot.html" with src="img/screens/card.webp" alt="Tarjeta de sellos en el celular" width="w-[210px]" %}</div>
+    </div>
+
+    <p class="relative text-xs text-white/45">Hecho en Colombia · {{ APP_NAME }}</p>
+  </aside>
+
+  {# ---------- Form column ---------- #}
+  <div class="flex min-h-screen flex-col px-5 py-8 sm:px-8">
+    <div class="lg:hidden">{% include "partials/logo.html" %}</div>
+    <div class="flex flex-1 items-center justify-center py-10">
+      <div class="w-full max-w-[400px]">
+        {% block content %}{% endblock %}
+        <div class="mt-8 border-t border-[#e6e2d3] pt-5 text-sm text-ink-soft empty:hidden">{% block below %}{% endblock %}</div>
+      </div>
+    </div>
+    <p class="text-center text-xs text-ink-soft lg:text-left"><a href="{% url 'public:privacy' %}" class="hover:text-ink">Privacidad</a> · <a href="{% url 'public:terms' %}" class="hover:text-ink">Términos</a></p>
+  </div>
 </div>
 {% endblock %}

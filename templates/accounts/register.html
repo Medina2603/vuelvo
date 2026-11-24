@@ -1,7 +1,7 @@
 {% extends "auth_base.html" %}{% load ui %}
 {% block title %}Crea tu club · {{ APP_NAME }}{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-bold">{% if invite %}Únete a {{ invite.business.name }}{% else %}Crea tu club gratis{% endif %}</h1>
+<h1 class="text-[28px] font-semibold tracking-tight">{% if invite %}Únete a {{ invite.business.name }}{% else %}Crea tu club gratis{% endif %}</h1>
 <p class="mt-2 text-ink-soft">{% if invite %}Crea tu cuenta para entrar al equipo.{% else %}En 10 minutos tus clientes tendrán tu tarjeta de sellos en el celular.{% endif %}</p>
 <form method="post" class="mt-6 space-y-4" novalidate>
   {% csrf_token %}

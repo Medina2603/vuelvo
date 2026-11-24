@@ -1,7 +1,7 @@
 {% extends "auth_base.html" %}
 {% block title %}Invitación · {{ APP_NAME }}{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-bold">Te invitaron a {{ invite.business.name }}</h1>
+<h1 class="text-[28px] font-semibold tracking-tight">Te invitaron a {{ invite.business.name }}</h1>
 {% if not invite.is_valid %}
   <p class="mt-2 text-ink-soft">Esta invitación venció o ya fue usada. Pide una nueva al dueño del negocio.</p>
 {% elif user.is_authenticated %}
