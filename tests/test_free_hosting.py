@@ -36,7 +36,11 @@ def test_cron_requires_secret(client, db, settings):
     settings.CRON_SECRET = "s3cret"
     assert client.get(reverse("cron") + "?key=bad").status_code == 404
     response = client.get(reverse("cron") + "?key=s3cret")
-    assert response.json() == {"ok": True, "expired_rewards": 0}
+    assert response.json() == {
+        "ok": True,
+        "expired_rewards": 0,
+        "payment_reminders": {"soon": 0, "overdue": 0},
+    }
 
 
 def test_logo_upload_with_database_storage(owner_client, business):
