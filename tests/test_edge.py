@@ -1,5 +1,4 @@
 import pytest
-from django.test import RequestFactory
 from django.urls import reverse
 
 from apps.core.middleware import client_ip
