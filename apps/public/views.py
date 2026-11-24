@@ -3,12 +3,54 @@ from django.shortcuts import redirect, render
 from django_ratelimit.decorators import ratelimit
 
 EXAMPLES = [
-    {"emoji": "☕", "name": "Cafetería", "goal": 8, "reward": "Un café gratis", "color": "#6B3E26"},
-    {"emoji": "🥐", "name": "Panadería", "goal": 8, "reward": "Un pan dulce", "color": "#C8792B"},
-    {"emoji": "💈", "name": "Barbería", "goal": 6, "reward": "Un corte gratis", "color": "#1F2A44"},
-    {"emoji": "🍦", "name": "Heladería", "goal": 8, "reward": "Un helado", "color": "#E86A92"},
-    {"emoji": "🚗", "name": "Lavadero", "goal": 6, "reward": "Un lavado", "color": "#1C6DD0"},
-    {"emoji": "🏋️", "name": "Gimnasio", "goal": 10, "reward": "Una clase", "color": "#2E7D5B"},
+    {
+        "emoji": "☕",
+        "ph": "coffee",
+        "name": "Cafetería",
+        "goal": 8,
+        "reward": "Un café gratis",
+        "color": "#6B3E26",
+    },
+    {
+        "emoji": "🥐",
+        "ph": "bread",
+        "name": "Panadería",
+        "goal": 8,
+        "reward": "Un pan dulce",
+        "color": "#C8792B",
+    },
+    {
+        "emoji": "💈",
+        "ph": "scissors",
+        "name": "Barbería",
+        "goal": 6,
+        "reward": "Un corte gratis",
+        "color": "#1F2A44",
+    },
+    {
+        "emoji": "🍦",
+        "ph": "ice-cream",
+        "name": "Heladería",
+        "goal": 8,
+        "reward": "Un helado",
+        "color": "#E86A92",
+    },
+    {
+        "emoji": "🚗",
+        "ph": "car",
+        "name": "Lavadero",
+        "goal": 6,
+        "reward": "Un lavado",
+        "color": "#1C6DD0",
+    },
+    {
+        "emoji": "🏋️",
+        "ph": "barbell",
+        "name": "Gimnasio",
+        "goal": 10,
+        "reward": "Una clase",
+        "color": "#2E7D5B",
+    },
 ]
 
 
@@ -120,18 +162,18 @@ def promo_days_left() -> int:
 
 FEATURES = [
     {
-        "icon": "bell",
+        "icon": "bell-ringing",
         "title": "Avisos solos",
         "text": "“Te falta 1 sello” en la pantalla de bloqueo.",
     },
-    {"icon": "users", "title": "Tu equipo", "text": "Invita cajeros; no ven tus números."},
+    {"icon": "users-three", "title": "Tu equipo", "text": "Invita cajeros; no ven tus números."},
     {
         "icon": "gift",
         "title": "Premios claros",
         "text": "Canje con confirmación y sobrantes guardados.",
     },
     {
-        "icon": "shield",
+        "icon": "shield-check",
         "title": "Tus datos, tuyos",
         "text": "Cada negocio con su base de clientes aparte.",
     },
@@ -192,8 +234,6 @@ NO_WALLET_COPY = {
     ),
     "y guarda la tarjeta en su Wallet. ": "y su tarjeta queda guardada en el celular. ",
     "Tarjeta web y Google Wallet": "Tarjeta digital en el celular",
-    "Avisos solos": "Siempre al día",
-    "“Te falta 1 sello” en la pantalla de bloqueo.": "La tarjeta se actualiza sola con cada sello.",
     "No. La tarjeta se guarda en Apple Wallet o Google Wallet, que ya vienen en el celular, o "
     "se abre en el navegador.": "No. La tarjeta se abre en el navegador del celular y queda guardada ahí.",
 }

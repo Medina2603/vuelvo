@@ -65,7 +65,7 @@
             <div class="min-w-0">
               <p class="truncate font-display text-2xl font-extrabold" x-text="m.name"></p>
               <p class="text-xs font-semibold" style="color: {{ program.label_color }}">
-                <span x-text="m.total_visits"></span> visitas · <span x-text="m.last_visit ? 'última ' + m.last_visit.ago : 'primera visita'"></span>
+                <span x-text="m.total_visits + (m.total_visits === 1 ? ' visita' : ' visitas')"></span> · <span x-text="m.last_visit ? 'última ' + m.last_visit.ago : 'primera visita'"></span>
               </p>
             </div>
             <p class="font-display text-4xl font-extrabold leading-none" x-text="m.progress"></p>
