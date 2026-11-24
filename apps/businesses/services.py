@@ -78,3 +78,82 @@ def remove_member_access(business, membership_id):
     if membership.user_id == business.owner_id:
         raise InviteError("No puedes quitarle el acceso al dueño del negocio.")
     membership.delete()
+
+
+# ---------------------------------------------------------------------------
+# Payment reminders
+# ---------------------------------------------------------------------------
+REMINDER_DAYS_BEFORE = 5
+OVERDUE_GRACE_DAYS = 5  # matches the terms: suspension may happen after 5 days
+
+
+def _send_payment_reminder(business, kind: str, today) -> bool:
+    from django.conf import settings
+    from django.urls import reverse
+
+    from apps.core.mail import send_templated
+
+    from . import wompi
+
+    price = wompi.effective_price(business)
+    days = (business.paid_until - today).days
+    if kind == "soon":
+        subject = (
+            f"Tu plan de {settings.APP_NAME} vence "
+            f"{'mañana' if days == 1 else f'en {days} días'} · {business.name}"
+        )
+    else:
+        subject = f"Tu plan de {settings.APP_NAME} está vencido · {business.name}"
+    context = {
+        "business": business,
+        "owner": business.owner,
+        "kind": kind,
+        "days_left": days,
+        "price": f"{price:,}".replace(",", "."),
+        "suspend_on": business.paid_until + timezone.timedelta(days=OVERDUE_GRACE_DAYS),
+        "plan_url": settings.SITE_URL + reverse("businesses:plan"),
+        "online_payment": wompi.enabled(),
+        "payment_instructions": settings.PAYMENT_INSTRUCTIONS,
+        "whatsapp": settings.CONTACT_WHATSAPP,
+    }
+    return send_templated(subject, "payment_reminder", context, [business.owner.email])
+
+
+def send_payment_reminders(today=None) -> dict:
+    """Email owners whose plan ends within 5 days, or ended up to 5 days ago.
+
+    Safe to run many times a day: each (business, kind, period) is sent once.
+    """
+    from django.db import IntegrityError
+
+    from .models import PaymentReminder
+
+    today = today or timezone.localdate()
+    sent = {"soon": 0, "overdue": 0}
+    qs = Business.objects.select_related("owner").filter(
+        is_active=True,
+        monthly_price__gt=0,
+        paid_until__isnull=False,
+        paid_until__gte=today - timezone.timedelta(days=OVERDUE_GRACE_DAYS),
+        paid_until__lte=today + timezone.timedelta(days=REMINDER_DAYS_BEFORE),
+    )
+    for business in qs:
+        if not business.owner or not business.owner.email:
+            continue
+        kind = PaymentReminder.OVERDUE if business.paid_until < today else PaymentReminder.SOON
+        if business.paid_until == today:
+            continue  # the "soon" email already went out; the overdue one goes tomorrow
+        try:
+            with transaction.atomic():
+                PaymentReminder.objects.create(
+                    business=business, kind=kind, period_end=business.paid_until
+                )
+        except IntegrityError:
+            continue  # already reminded for this period
+        if _send_payment_reminder(business, kind, today):
+            sent[kind] += 1
+        else:  # let the next run retry
+            PaymentReminder.objects.filter(
+                business=business, kind=kind, period_end=business.paid_until
+            ).delete()
+    return sent

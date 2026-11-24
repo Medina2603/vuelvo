@@ -143,6 +143,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.stamps.tasks.expire_rewards_task",
         "schedule": 60 * 60 * 6,  # every 6 hours
     },
+    "payment-reminders": {
+        "task": "apps.businesses.tasks.payment_reminders_task",
+        "schedule": 60 * 60 * 6,  # each reminder is sent once; this only retries
+    },
 }
 
 RATELIMIT_ENABLE = env.bool("RATELIMIT_ENABLE", default=True)

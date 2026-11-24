@@ -5,7 +5,7 @@ Actualizado: 2026-11-24.
 ## Esta semana (gratis)
 - [ ] **Render → Environment:** `PRIVACY_OWNER`, `PRIVACY_OWNER_ID`, `PRIVACY_CITY` (responsable legal en política y términos).
 - [ ] **UptimeRobot:** monitor HTTP a `https://vuelvo.onrender.com/health/` cada 5 min (alerta de caída y evita que Render la duerma).
-- [ ] **cron-job.org:** `https://vuelvo.onrender.com/cron/?key=<CRON_SECRET>` cada 6 h (vence premios).
+- [ ] **cron-job.org:** `https://vuelvo.onrender.com/cron/?key=<CRON_SECRET>` cada 6 h. **Necesario:** vence premios y envía los recordatorios de pago.
 - [ ] **Sentry** (plan gratis) para avisos de errores en producción.
 - [ ] **Promo:** decidir si se extiende `PROMO_END` (vence 2026-11-30).
 
@@ -23,7 +23,7 @@ Actualizado: 2026-11-24.
   `https://<dominio>/pagos/wompi/eventos/`. El código ya está listo.
 
 ## Desarrollo
-- [ ] Correo automático 5 días antes del vencimiento, con botón de pago.
+- [x] Correos de recordatorio de pago (5 días antes y al día siguiente de vencer), vía `/cron/`.
 - [x] Rediseño del panel admin `/plataforma/` (en evaluación).
 - [x] Rediseño del panel de negocios con la paleta de Vuelvo (en evaluación).
 - [ ] Mostrar wallets (`WALLETS_VISIBLE=True`) cuando Google apruebe y haya Apple Developer.

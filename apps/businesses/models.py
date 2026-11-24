@@ -141,6 +141,25 @@ class Payment(TimeStampedModel):
         ordering = ["-created_at"]
 
 
+class PaymentReminder(TimeStampedModel):
+    """One row per reminder email sent, so each one goes out once per billing period."""
+
+    SOON = "soon"
+    OVERDUE = "overdue"
+    KIND_CHOICES = [(SOON, "Vence pronto"), (OVERDUE, "Vencido")]
+
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="reminders")
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES)
+    period_end = models.DateField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["business", "kind", "period_end"], name="one_reminder_per_period"
+            )
+        ]
+
+
 class Membership(TimeStampedModel):
     OWNER = "owner"
     STAFF = "staff"

@@ -136,3 +136,26 @@ def test_login_is_rate_limited_per_account(client, db, owner):
 
 def test_reset_links_expire_in_two_hours(settings):
     assert settings.PASSWORD_RESET_TIMEOUT == 7200
+
+
+def test_welcome_link_lasts_three_days_but_reset_link_two_hours(client, db, owner):
+    from datetime import timedelta
+    from unittest import mock
+
+    from django.contrib.auth.tokens import default_token_generator
+    from django.utils import timezone
+
+    from apps.accounts.tokens import any_password_token_generator, welcome_token_generator
+
+    welcome = welcome_token_generator.make_token(owner)
+    reset = default_token_generator.make_token(owner)
+    later = timezone.now().replace(tzinfo=None) + timedelta(days=1)
+    with (
+        mock.patch.object(welcome_token_generator, "_now", return_value=later),
+        mock.patch.object(default_token_generator, "_now", return_value=later),
+    ):
+        assert any_password_token_generator.check_token(owner, welcome)
+        assert not any_password_token_generator.check_token(owner, reset)
+    much_later = later + timedelta(days=3)
+    with mock.patch.object(welcome_token_generator, "_now", return_value=much_later):
+        assert not welcome_token_generator.check_token(owner, welcome)

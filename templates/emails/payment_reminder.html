@@ -1,0 +1,19 @@
+{% extends "emails/_base.html" %}
+{% block content %}
+{% if kind == "soon" %}
+<h1 style="font-size:22px;margin:0 0 12px">Hola {{ owner.first_name }}, tu plan vence {% if days_left == 1 %}mañana{% else %}en {{ days_left }} días{% endif %}</h1>
+<p style="font-size:15px;line-height:1.55">La mensualidad de <strong>{{ business.name }}</strong> en {{ APP_NAME }} está pagada hasta el <strong>{{ business.paid_until|date:"j \d\e F"|lower }}</strong>. Renueva a tiempo para que tus clientes sigan sumando sellos sin interrupciones.</p>
+{% else %}
+<h1 style="font-size:22px;margin:0 0 12px">Hola {{ owner.first_name }}, tu plan está vencido</h1>
+<p style="font-size:15px;line-height:1.55">La mensualidad de <strong>{{ business.name }}</strong> venció el <strong>{{ business.paid_until|date:"j \d\e F"|lower }}</strong>. Tu club sigue funcionando por ahora, pero si el pago no llega antes del <strong>{{ suspend_on|date:"j \d\e F"|lower }}</strong> lo pausaremos: tus clientes conservan sus sellos, pero no se podrán sumar sellos nuevos ni canjear premios hasta que pagues.</p>
+{% endif %}
+<table cellpadding="0" cellspacing="0" style="margin:20px 0;width:100%;border:1px solid #E6E2D3;border-radius:12px"><tr>
+<td style="padding:14px 16px;font-size:13px;color:#55655F">Valor del mes</td>
+<td style="padding:14px 16px;font-size:18px;font-weight:bold;text-align:right">${{ price }}</td>
+</tr></table>
+<p style="margin:24px 0"><a href="{{ plan_url }}" style="background:#004D40;color:#fff;padding:14px 22px;border-radius:10px;text-decoration:none;font-weight:bold">{% if online_payment %}Pagar en línea{% else %}Ver cómo pagar{% endif %}</a></p>
+{% if online_payment %}<p style="font-size:13px;color:#55655F">Pagas con Nequi, PSE, tarjeta o Bancolombia y tu plan se renueva al instante.</p>{% endif %}
+{% if payment_instructions %}<p style="font-size:13px;line-height:1.5;color:#55655F;white-space:pre-line">También puedes pagar así:
+{{ payment_instructions }}</p>{% endif %}
+{% if whatsapp %}<p style="font-size:13px;color:#55655F">¿Ya pagaste o tienes dudas? Escríbenos por WhatsApp: <a href="https://wa.me/{{ whatsapp }}" style="color:#004D40">+{{ whatsapp }}</a>.</p>{% endif %}
+{% endblock %}

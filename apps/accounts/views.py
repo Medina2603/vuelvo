@@ -11,6 +11,7 @@ from apps.businesses.models import StaffInvite
 from apps.businesses.services import InviteError, accept_invite
 
 from .forms import LoginForm, RegisterForm
+from .tokens import any_password_token_generator
 
 
 @ratelimit(key="ip", rate="20/h", method="POST", block=True)
@@ -95,6 +96,7 @@ class PasswordChangeView(auth_views.PasswordChangeView):
 
 class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
     template_name = "accounts/password_reset_confirm.html"
+    token_generator = any_password_token_generator
     success_url = reverse_lazy("accounts:password_reset_complete")
 
     def form_valid(self, form):

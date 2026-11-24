@@ -172,3 +172,12 @@ El backend sigue intacto. Para reactivar: poner `WALLETS_VISIBLE=True` en Render
   gastar la cuota diaria de Brevo). No revela si el correo existe.
 - Enlaces de recuperación válidos por 2 horas (`PASSWORD_RESET_TIMEOUT`), no 3 días.
 - Login: además de 30 intentos por hora por IP, 10 por cuenta, para frenar ataques desde muchas IPs.
+
+## 2026-11-24 — Recordatorios de pago por correo
+- `send_payment_reminders()` envía al dueño un correo 1–5 días antes de que venza su plan y otro 1–5 días
+  después de vencido (con la fecha en que se pausaría, según los términos). Corre en `/cron/` y en Celery beat.
+- `PaymentReminder` (único por negocio, tipo y periodo) garantiza un solo correo de cada tipo por periodo,
+  aunque el cron corra varias veces; si el envío falla, se reintenta en la siguiente corrida.
+- No se envía a negocios gratis, suspendidos o sin pagos registrados.
+- El enlace de bienvenida para dueños nuevos usa su propio generador de tokens (3 días); "olvidé mi
+  contraseña" sigue en 2 horas.

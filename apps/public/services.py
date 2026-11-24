@@ -1,5 +1,4 @@
 from django.conf import settings
-from django.contrib.auth.tokens import default_token_generator
 from django.db import transaction
 from django.urls import reverse
 from django.utils.encoding import force_bytes
@@ -24,7 +23,9 @@ def notify_new_lead(lead: Lead) -> None:
 
 def password_setup_url(user: User) -> str:
     uid = urlsafe_base64_encode(force_bytes(user.pk))
-    token = default_token_generator.make_token(user)
+    from apps.accounts.tokens import welcome_token_generator
+
+    token = welcome_token_generator.make_token(user)
     return settings.SITE_URL + reverse("accounts:password_reset_confirm", args=[uid, token])
 
 

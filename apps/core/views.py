@@ -28,6 +28,13 @@ def cron(request):
     key = request.GET.get("key", "")
     if not settings.CRON_SECRET or not hmac.compare_digest(key, settings.CRON_SECRET):
         raise Http404
+    from apps.businesses.services import send_payment_reminders
     from apps.stamps.services import expire_rewards
 
-    return JsonResponse({"ok": True, "expired_rewards": expire_rewards()})
+    return JsonResponse(
+        {
+            "ok": True,
+            "expired_rewards": expire_rewards(),
+            "payment_reminders": send_payment_reminders(),
+        }
+    )
