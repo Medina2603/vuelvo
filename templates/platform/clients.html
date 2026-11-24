@@ -3,12 +3,12 @@
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-3">
   <div><h1 class="adm-title">Clientes</h1><p class="adm-sub">{{ clients|length }} negocio{{ clients|length|pluralize }}{% if estado or q %} con este filtro{% endif %}</p></div>
-  <a href="{% url 'platform:new' %}" class="adm-btn-primary">{% include "platform/ui/icon.html" with name="plus" %}Nuevo cliente</a>
+  <a href="{% url 'platform:new' %}" class="adm-btn-primary">{% include "partials/icon.html" with name="plus" %}Nuevo cliente</a>
 </div>
 
 <form class="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
   <div class="relative sm:w-80">
-    <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-stone-400">{% include "platform/ui/icon.html" with name="search" %}</span>
+    <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-stone-400">{% include "partials/icon.html" with name="search" %}</span>
     <input class="adm-input pl-9" type="search" name="q" value="{{ q }}" placeholder="Buscar negocio, correo o ciudad">
     {% if estado %}<input type="hidden" name="estado" value="{{ estado }}">{% endif %}
   </div>
@@ -36,8 +36,8 @@
         <td>{% include "platform/_status.html" %}</td>
         <td>
           <div class="flex items-center justify-end gap-1">
-            {% if b.reminder_text %}<a href="#" data-wa-phone="{{ b.owner_whatsapp_digits }}" data-wa-text="{{ b.reminder_text }}" class="adm-btn-outline adm-btn-sm">{% include "platform/ui/icon.html" with name="message" cls="h-3.5 w-3.5" %}<span class="hidden sm:inline">Recordar</span></a>{% endif %}
-            <a href="{% url 'platform:business' b.id %}" class="adm-btn-ghost adm-btn-sm px-1.5" aria-label="Ver {{ b.name }}">{% include "platform/ui/icon.html" with name="chevron-right" %}</a>
+            {% if b.reminder_text %}<a href="#" data-wa-phone="{{ b.owner_whatsapp_digits }}" data-wa-text="{{ b.reminder_text }}" class="adm-btn-outline adm-btn-sm">{% include "partials/icon.html" with name="message" cls="h-3.5 w-3.5" %}<span class="hidden sm:inline">Recordar</span></a>{% endif %}
+            <a href="{% url 'platform:business' b.id %}" class="adm-btn-ghost adm-btn-sm px-1.5" aria-label="Ver {{ b.name }}">{% include "partials/icon.html" with name="chevron-right" %}</a>
           </div>
         </td>
       </tr>

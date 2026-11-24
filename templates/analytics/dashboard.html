@@ -3,52 +3,52 @@
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-3" data-animate>
   <div>
-    <p class="text-sm font-semibold text-ink-soft">Hola, {{ user.display_name }} 👋</p>
+    <p class="text-sm text-ink-soft">Hola, {{ user.display_name }}</p>
     <h1 class="text-3xl font-bold">{{ current_business.name }}</h1>
   </div>
-  <div class="flex rounded-full bg-sand p-1 text-sm font-semibold">
+  <div class="flex rounded-lg bg-[#ebe8dc] p-1 text-[13px] font-medium">
     {% for value, label in periods.items %}
-    <a href="?periodo={{ value }}" class="rounded-full px-4 py-1.5 transition {% if value == days %}bg-white shadow-soft{% else %}text-ink-soft hover:text-ink{% endif %}">{{ label }}</a>
+    <a href="?periodo={{ value }}" class="rounded-md px-3.5 py-1.5 transition {% if value == days %}bg-white shadow-[0_1px_2px_rgb(0_0_0/0.08)]{% else %}text-ink-soft hover:text-ink{% endif %}">{{ label }}</a>
     {% endfor %}
   </div>
 </div>
 
 {% if not has_members %}
-<div class="card mt-6 flex flex-col items-start gap-3 bg-brand-soft ring-0 sm:flex-row sm:items-center" data-animate>
-  <span class="text-4xl">🚀</span>
-  <div class="flex-1"><p class="font-display text-xl font-bold">Tu club está listo para recibir clientes</p><p class="text-ink-soft">1) Diseña tu tarjeta. 2) Imprime el póster y ponlo junto a la caja. Las métricas aparecen con las primeras visitas.</p></div>
+<div class="card mt-6 flex flex-col items-start gap-4 border-brand/15 bg-[#eef4f1] sm:flex-row sm:items-center" data-animate>
+  <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#062e27] text-honey">{% include "partials/icon.html" with name="sparkles" cls="h-5 w-5" %}</span>
+  <div class="flex-1"><p class="text-lg font-semibold">Tu club está listo para recibir clientes</p><p class="text-ink-soft">1) Diseña tu tarjeta. 2) Imprime el póster y ponlo junto a la caja. Las métricas aparecen con las primeras visitas.</p></div>
   <div class="flex flex-wrap gap-2"><a href="{% url 'programs:editor' %}" class="btn-dark">Diseñar tarjeta</a><a href="{% url 'programs:publish' %}" class="btn-primary">Descargar póster</a></div>
 </div>
 {% endif %}
 
 <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
   <div class="card" data-animate>
-    <p class="text-sm font-semibold text-ink-soft">Vienen</p>
-    <p class="mt-1 font-display text-4xl font-extrabold" data-count="{{ s.coming }}">{{ s.coming }}</p>
+    <p class="text-[13px] font-medium text-ink-soft">Vienen</p>
+    <p class="mt-1 mt-2 text-[32px] font-semibold leading-none tracking-tight" data-count="{{ s.coming }}">{{ s.coming }}</p>
     <p class="text-xs text-ink-soft">de {{ s.members_total|intcomma }} miembros</p>
     <div class="mt-2">{% include "analytics/_delta.html" with delta=d.coming %}</div>
   </div>
   <div class="card" data-animate>
-    <p class="text-sm font-semibold text-ink-soft">Visitas</p>
-    <p class="mt-1 font-display text-4xl font-extrabold" data-count="{{ s.visits }}">{{ s.visits }}</p>
+    <p class="text-[13px] font-medium text-ink-soft">Visitas</p>
+    <p class="mt-1 mt-2 text-[32px] font-semibold leading-none tracking-tight" data-count="{{ s.visits }}">{{ s.visits }}</p>
     <p class="text-xs text-ink-soft">{{ s.visits_per_member }} por miembro</p>
     <div class="mt-2">{% include "analytics/_delta.html" with delta=d.visits %}</div>
   </div>
   <div class="card" data-animate>
-    <p class="text-sm font-semibold text-ink-soft">Miembros nuevos</p>
-    <p class="mt-1 font-display text-4xl font-extrabold" data-count="{{ s.new_members }}">{{ s.new_members }}</p>
+    <p class="text-[13px] font-medium text-ink-soft">Miembros nuevos</p>
+    <p class="mt-1 mt-2 text-[32px] font-semibold leading-none tracking-tight" data-count="{{ s.new_members }}">{{ s.new_members }}</p>
     <p class="text-xs text-ink-soft">inscritos en el período</p>
     <div class="mt-2">{% include "analytics/_delta.html" with delta=d.new_members %}</div>
   </div>
   <div class="card" data-animate>
-    <p class="text-sm font-semibold text-ink-soft">Regresan</p>
-    <p class="mt-1 font-display text-4xl font-extrabold"><span data-count="{{ s.returning_pct }}">{{ s.returning_pct }}</span>%</p>
+    <p class="text-[13px] font-medium text-ink-soft">Regresan</p>
+    <p class="mt-1 mt-2 text-[32px] font-semibold leading-none tracking-tight"><span data-count="{{ s.returning_pct }}">{{ s.returning_pct }}</span>%</p>
     <p class="text-xs text-ink-soft">vinieron 2 veces o más</p>
     <div class="mt-2">{% include "analytics/_delta.html" with delta=d.returning_pct %}</div>
   </div>
   <div class="card col-span-2 lg:col-span-1" data-animate>
-    <p class="text-sm font-semibold text-ink-soft">Premios canjeados</p>
-    <p class="mt-1 font-display text-4xl font-extrabold" data-count="{{ s.redeemed }}">{{ s.redeemed }}</p>
+    <p class="text-[13px] font-medium text-ink-soft">Premios canjeados</p>
+    <p class="mt-1 mt-2 text-[32px] font-semibold leading-none tracking-tight" data-count="{{ s.redeemed }}">{{ s.redeemed }}</p>
     <p class="text-xs text-ink-soft">en el período</p>
     <div class="mt-2">{% include "analytics/_delta.html" with delta=d.redeemed %}</div>
   </div>
@@ -56,11 +56,11 @@
 
 <div class="mt-6 grid gap-6 lg:grid-cols-5">
   <div class="card lg:col-span-3" data-animate>
-    <div class="flex items-center justify-between"><h2 class="text-xl font-bold">Visitas por semana</h2><span class="text-xs text-ink-soft">últimas 12 semanas</span></div>
+    <div class="flex items-center justify-between"><h2 class="text-base font-semibold">Visitas por semana</h2><span class="text-xs text-ink-soft">últimas 12 semanas</span></div>
     <div class="mt-4 h-64"><canvas id="weeklyChart" aria-label="Visitas por semana"></canvas></div>
   </div>
   <div class="card lg:col-span-2" data-animate>
-    <h2 class="text-xl font-bold">¿Cuándo vienen?</h2>
+    <h2 class="text-base font-semibold">¿Cuándo vienen?</h2>
     <p class="text-xs text-ink-soft">Visitas por día y hora · {{ current_business.get_timezone_display }}</p>
     <div class="mt-4">
       <table class="w-full table-fixed border-separate border-spacing-[2px] text-[10px]">
@@ -80,23 +80,23 @@
 
 <div class="mt-6 grid gap-6 lg:grid-cols-3">
   <div class="card" data-animate>
-    <h2 class="text-lg font-bold">🏆 Top clientes</h2>
-    <ul class="mt-3 divide-y divide-sand text-sm">
-      {% for m in top %}<li><a class="flex items-center justify-between py-2 hover:text-brand" href="{% url 'members_app:detail' m.id %}"><span class="truncate">{{ m.name }}</span><span class="chip bg-sand">{{ m.period_visits }} visitas</span></a></li>
+    <h2 class="flex items-center gap-2 text-base font-semibold">{% include "partials/icon.html" with name="trophy" cls="h-4 w-4 text-honey" %}Top clientes</h2>
+    <ul class="mt-3 divide-y divide-[#efece2] text-sm">
+      {% for m in top %}<li><a class="flex items-center justify-between py-2 hover:text-brand" href="{% url 'members_app:detail' m.id %}"><span class="truncate">{{ m.name }}</span><span class="chip border border-[#e6e2d3] bg-[#f6f5ef]">{{ m.period_visits }} visitas</span></a></li>
       {% empty %}<li class="py-4 text-ink-soft">Aún no hay visitas en este período.</li>{% endfor %}
     </ul>
   </div>
   <div class="card" data-animate>
-    <h2 class="text-lg font-bold">⚠️ En riesgo</h2>
+    <h2 class="flex items-center gap-2 text-base font-semibold">{% include "partials/icon.html" with name="alert" cls="h-4 w-4 text-red-500" %}En riesgo</h2>
     <p class="text-xs text-ink-soft">3+ visitas y no vienen hace más de 30 días</p>
-    <ul class="mt-3 divide-y divide-sand text-sm">
+    <ul class="mt-3 divide-y divide-[#efece2] text-sm">
       {% for m in risk %}<li><a class="flex items-center justify-between py-2 hover:text-brand" href="{% url 'members_app:detail' m.id %}"><span class="truncate">{{ m.name }}</span><span class="text-xs text-ink-soft">{{ m.last_visit_at|naturaltime }}</span></a></li>
       {% empty %}<li class="py-4 text-ink-soft">Nadie en riesgo. ¡Bien!</li>{% endfor %}
     </ul>
   </div>
   <div class="card" data-animate>
-    <h2 class="text-lg font-bold">🎁 Con premio sin canjear</h2>
-    <ul class="mt-3 divide-y divide-sand text-sm">
+    <h2 class="flex items-center gap-2 text-base font-semibold">{% include "partials/icon.html" with name="gift" cls="h-4 w-4 text-brand" %}Con premio sin canjear</h2>
+    <ul class="mt-3 divide-y divide-[#efece2] text-sm">
       {% for m in unclaimed %}<li><a class="flex items-center justify-between py-2 hover:text-brand" href="{% url 'members_app:detail' m.id %}"><span class="truncate">{{ m.name }}</span><span class="text-xs text-ink-soft">desde {{ m.reward_available_at|date:"j M" }}</span></a></li>
       {% empty %}<li class="py-4 text-ink-soft">No hay premios pendientes.</li>{% endfor %}
     </ul>

@@ -150,3 +150,11 @@ El backend sigue intacto. Para reactivar: poner `WALLETS_VISIBLE=True` en Render
   complejo y así no se agrega un build de JS ni otra pieza que mantener en Render. Clases `adm-*` en
   `assets/css/source.css`, solo bajo `/plataforma/`; el panel de negocios no cambia.
 - Gráfica «Cobrado por mes» (6 meses) renderizada en el servidor, sin librería de gráficas.
+
+## 2026-11-24 — El estilo del admin pasa al panel de negocios, con la paleta de Vuelvo
+- Mismo sistema (Geist, bordes finos, radios de 8–12 px, íconos de línea Lucide, sin emojis), con la paleta
+  de marca: barra lateral verde profundo (#062e27) con indicador dorado, fondo marfil (#f6f5ef) y tarjetas blancas.
+- Se aplica con la clase `biz-body` en `app_base.html`, que re-estiliza los componentes compartidos
+  (`.card`, `.btn-*`, `.input`, `.chip`) solo dentro del panel; las páginas públicas y la tarjeta del cliente no cambian.
+- En celular se mantiene la barra inferior con el botón central de Escanear (ahora verde con ícono dorado).
+- El ícono compartido vive en `templates/partials/icon.html`.

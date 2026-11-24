@@ -6,7 +6,7 @@
     <h1 class="adm-title">Resumen</h1>
     <p class="adm-sub">{% now "l j \d\e F" %} · Hola, {{ user.display_name }}</p>
   </div>
-  <a href="{% url 'platform:new' %}" class="adm-btn-primary">{% include "platform/ui/icon.html" with name="plus" %}Nuevo cliente</a>
+  <a href="{% url 'platform:new' %}" class="adm-btn-primary">{% include "partials/icon.html" with name="plus" %}Nuevo cliente</a>
 </div>
 
 <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -81,7 +81,7 @@
             <td><a href="{% url 'platform:business' b.id %}" class="block min-w-0"><span class="block truncate font-medium">{{ b.name }}</span><span class="block truncate text-xs text-stone-500">{{ b.owner.first_name }}</span></a></td>
             <td class="adm-num text-right">${{ b.monthly_price|intcomma }}</td>
             <td>{% include "platform/_status.html" %}</td>
-            <td>{% if b.reminder_text %}<a href="#" data-wa-phone="{{ b.owner_whatsapp_digits }}" data-wa-text="{{ b.reminder_text }}" class="adm-btn-outline adm-btn-sm">{% include "platform/ui/icon.html" with name="message" cls="h-3.5 w-3.5" %}Recordar</a>{% endif %}</td>
+            <td>{% if b.reminder_text %}<a href="#" data-wa-phone="{{ b.owner_whatsapp_digits }}" data-wa-text="{{ b.reminder_text }}" class="adm-btn-outline adm-btn-sm">{% include "partials/icon.html" with name="message" cls="h-3.5 w-3.5" %}Recordar</a>{% endif %}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -89,7 +89,7 @@
     </div>
     {% else %}
     <div class="flex flex-col items-center gap-2 px-5 py-12 text-center">
-      <span class="grid h-9 w-9 place-items-center rounded-full bg-emerald-50 text-emerald-600">{% include "platform/ui/icon.html" with name="check" %}</span>
+      <span class="grid h-9 w-9 place-items-center rounded-full bg-emerald-50 text-emerald-600">{% include "partials/icon.html" with name="check" %}</span>
       <p class="text-sm font-medium">Todos al día</p><p class="text-xs text-stone-500">Nadie vence en los próximos 5 días.</p>
     </div>
     {% endif %}

@@ -16,7 +16,7 @@
     {% field form.address %}{% field form.city %}{% field form.phone %}{% field form.instagram placeholder="@tunegocio" %}
   </div>
   <div class="card lg:col-span-2" data-animate>
-    <h2 class="text-xl font-bold">🔒 Datos de tus clientes</h2>
+    <h2 class="flex items-center gap-2 text-lg font-semibold">{% include "partials/icon.html" with name="shield" cls="h-4 w-4 text-brand" %}Datos de tus clientes</h2>
     <p class="mt-2 text-sm text-ink-soft">{{ APP_NAME }} es responsable del tratamiento de los datos de contacto de tus clientes (Ley 1581 de 2012). Tú ves su nombre, sus sellos y sus visitas; el correo y el celular quedan protegidos. <a class="font-semibold text-brand underline" href="{% url 'public:privacy' %}" target="_blank">Ver política</a>.</p>
   </div>
   <div class="lg:col-span-2"><button class="btn-primary btn-lg">Guardar cambios</button></div>

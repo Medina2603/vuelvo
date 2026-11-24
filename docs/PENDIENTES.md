@@ -25,7 +25,7 @@ Actualizado: 2026-11-24.
 ## Desarrollo
 - [ ] Correo automático 5 días antes del vencimiento, con botón de pago.
 - [x] Rediseño del panel admin `/plataforma/` (en evaluación).
-- [ ] Llevar al panel de negocios lo que guste del rediseño admin.
+- [x] Rediseño del panel de negocios con la paleta de Vuelvo (en evaluación).
 - [ ] Mostrar wallets (`WALLETS_VISIBLE=True`) cuando Google apruebe y haya Apple Developer.
 
 ## Hecho el 2026-11-24

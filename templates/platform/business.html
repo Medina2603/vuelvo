@@ -1,7 +1,7 @@
 {% extends "platform/base.html" %}{% load ui humanize %}
 {% block title %}{{ b.name }} · Admin {{ APP_NAME }}{% endblock %}
 {% block content %}
-<a href="{% url 'platform:clients' %}" class="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-900">{% include "platform/ui/icon.html" with name="arrow-left" cls="h-3.5 w-3.5" %}Clientes</a>
+<a href="{% url 'platform:clients' %}" class="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-900">{% include "partials/icon.html" with name="arrow-left" cls="h-3.5 w-3.5" %}Clientes</a>
 {% if new_password %}<div class="mt-4">{% include "platform/_credentials.html" with name=b.owner.first_name email=b.owner.email password=new_password login_url=login_url join_url=join_url business_name=b.name phone=b.owner_whatsapp_digits %}</div>{% endif %}
 
 <div class="mt-3 flex flex-wrap items-start justify-between gap-4">
@@ -13,10 +13,10 @@
     </div>
   </div>
   <div class="flex flex-wrap gap-2">
-    {% if b.reminder_text %}<a href="#" data-wa-phone="{{ b.owner_whatsapp_digits }}" data-wa-text="{{ b.reminder_text }}" class="adm-btn-outline">{% include "platform/ui/icon.html" with name="message" %}Recordar pago</a>{% endif %}
-    {% if GOOGLE_WALLET_ENABLED %}<form method="post" action="{% url 'platform:google_sync' b.id %}">{% csrf_token %}<button class="adm-btn-outline">{% include "platform/ui/icon.html" with name="refresh" %}Sincronizar Google Wallet</button></form>{% endif %}
+    {% if b.reminder_text %}<a href="#" data-wa-phone="{{ b.owner_whatsapp_digits }}" data-wa-text="{{ b.reminder_text }}" class="adm-btn-outline">{% include "partials/icon.html" with name="message" %}Recordar pago</a>{% endif %}
+    {% if GOOGLE_WALLET_ENABLED %}<form method="post" action="{% url 'platform:google_sync' b.id %}">{% csrf_token %}<button class="adm-btn-outline">{% include "partials/icon.html" with name="refresh" %}Sincronizar Google Wallet</button></form>{% endif %}
     <form method="post" action="{% url 'platform:toggle' b.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
-      {% if b.is_active %}<button class="adm-btn-danger">{% include "platform/ui/icon.html" with name="pause" %}Suspender</button>{% else %}<button class="adm-btn-brand">{% include "platform/ui/icon.html" with name="play" %}Activar</button>{% endif %}
+      {% if b.is_active %}<button class="adm-btn-danger">{% include "partials/icon.html" with name="pause" %}Suspender</button>{% else %}<button class="adm-btn-brand">{% include "partials/icon.html" with name="play" %}Activar</button>{% endif %}
     </form>
   </div>
 </div>
@@ -36,7 +36,7 @@
           <p><span class="text-stone-500">Correo</span> {{ b.owner.email }}</p>
           {% if b.owner_whatsapp %}<p><span class="text-stone-500">WhatsApp</span> <span class="adm-num">{{ b.owner_whatsapp }}</span></p>{% elif b.phone %}<p><span class="text-stone-500">Teléfono</span> <span class="adm-num">{{ b.phone }}</span></p>{% endif %}
         </div>
-        {% if not b.owner_whatsapp_digits %}<p class="flex items-center gap-1.5 text-amber-700">{% include "platform/ui/icon.html" with name="alert" cls="h-3.5 w-3.5" %}Falta el WhatsApp del dueño para enviarle mensajes (agrégalo en «Datos de cobro»).</p>{% endif %}
+        {% if not b.owner_whatsapp_digits %}<p class="flex items-center gap-1.5 text-amber-700">{% include "partials/icon.html" with name="alert" cls="h-3.5 w-3.5" %}Falta el WhatsApp del dueño para enviarle mensajes (agrégalo en «Datos de cobro»).</p>{% endif %}
         <p class="truncate"><span class="text-stone-500">Inscripción</span> <a class="font-medium text-brand hover:underline" href="{{ join_url }}" target="_blank" rel="noopener">{{ join_url }}</a></p>
         {% if b.billing_notes %}<p><span class="text-stone-500">Notas</span> {{ b.billing_notes }}</p>{% endif %}
         {% if b.price_change_on %}<p><span class="adm-badge border-amber-200 bg-amber-50 text-amber-800">Desde el {{ b.price_change_on|date:"j M Y" }} pasa a ${{ b.price_after|intcomma }}/mes</span></p>{% endif %}
@@ -78,7 +78,7 @@
       <h2 class="adm-h2">Nueva contraseña del dueño</h2>
       <div class="flex gap-2"><input class="adm-input font-mono" type="text" name="password" x-ref="pwd" minlength="8" maxlength="60" autocomplete="off" required placeholder="Mínimo 8 caracteres"><button type="button" class="adm-btn-outline shrink-0" @click="gen()">Generar</button></div>
       {% if pwd_form.errors %}<p class="errorlist">{{ pwd_form.password.errors|join:" " }}</p>{% endif %}
-      <button class="adm-btn-outline w-full">{% include "platform/ui/icon.html" with name="key" %}Cambiar contraseña</button>
+      <button class="adm-btn-outline w-full">{% include "partials/icon.html" with name="key" %}Cambiar contraseña</button>
     </form>
     <form method="post" class="adm-card space-y-3">{% csrf_token %}<input type="hidden" name="action" value="billing">
       <h2 class="adm-h2">Datos de cobro</h2>

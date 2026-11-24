@@ -3,10 +3,10 @@
 {% block content %}
 <div x-data="scanner()" x-init="start()" class="mx-auto max-w-md">
   <!-- Mode tabs -->
-  <div class="mb-4 flex rounded-full bg-sand p-1 text-sm font-semibold">
-    <button type="button" class="flex-1 rounded-full py-2 transition" :class="mode==='scan' || mode==='member' ? 'bg-white shadow-soft' : 'text-ink-soft'" @click="goScan()">📷 Escanear</button>
-    <button type="button" class="flex-1 rounded-full py-2 transition" :class="mode==='search' ? 'bg-white shadow-soft' : 'text-ink-soft'" @click="goSearch()">🔎 Buscar</button>
-    <button type="button" class="flex-1 rounded-full py-2 transition" :class="mode==='enroll' ? 'bg-white shadow-soft' : 'text-ink-soft'" @click="goEnroll()">＋ Inscribir</button>
+  <div class="mb-4 flex rounded-xl bg-[#ebe8dc] p-1 text-sm font-medium">
+    <button type="button" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 transition" :class="mode==='scan' || mode==='member' ? 'bg-white shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-ink-soft'" @click="goScan()">{% include "partials/icon.html" with name="scan" cls="h-4 w-4" %}Escanear</button>
+    <button type="button" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 transition" :class="mode==='search' ? 'bg-white shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-ink-soft'" @click="goSearch()">{% include "partials/icon.html" with name="search" cls="h-4 w-4" %}Buscar</button>
+    <button type="button" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 transition" :class="mode==='enroll' ? 'bg-white shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-ink-soft'" @click="goEnroll()">{% include "partials/icon.html" with name="user-plus" cls="h-4 w-4" %}Inscribir</button>
   </div>
 
   <!-- Camera -->
@@ -17,7 +17,7 @@
         <div class="h-56 w-56 rounded-3xl ring-4 ring-white/80 [box-shadow:0_0_0_9999px_rgba(0,0,0,.35)]"></div>
       </div>
       <div x-show="camError" x-cloak class="absolute inset-0 grid place-items-center bg-ink p-6 text-center text-white">
-        <div><p class="text-4xl">📷</p><p class="mt-2 font-semibold" x-text="camError"></p>
+        <div><span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-white/10">{% include "partials/icon.html" with name="camera" cls="h-6 w-6" %}</span><p class="mt-2 font-semibold" x-text="camError"></p>
         <button type="button" class="btn-primary mt-4" @click="startCamera()">Intentar de nuevo</button></div>
       </div>
     </div>
@@ -81,7 +81,7 @@
         </div>
 
         <div x-show="m.rewards_available > 0" x-transition class="mt-4 flex items-center gap-3 rounded-3xl bg-honey p-4 shadow-soft">
-          <span class="text-3xl">🎁</span>
+          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#062e27] text-honey">{% include "partials/icon.html" with name="gift" cls="h-5 w-5" %}</span>
           <div class="min-w-0"><p class="font-display text-lg font-bold leading-tight">Premio disponible<span x-show="m.rewards_available > 1" x-text="' ×' + m.rewards_available"></span></p><p class="truncate text-sm" x-text="m.reward_title"></p></div>
         </div>
 
@@ -108,7 +108,7 @@
         <!-- Redeem confirmation -->
         <div x-show="confirmRedeem" x-cloak x-transition.opacity class="fixed inset-0 z-50 grid place-items-end bg-ink/50 p-4 sm:place-items-center" @click.self="confirmRedeem=false">
           <div class="w-full max-w-sm rounded-[28px] bg-white p-6 shadow-lift" x-transition>
-            <p class="text-4xl">🎁</p>
+            <span class="grid h-12 w-12 place-items-center rounded-xl bg-honey/20 text-[#7a6114]">{% include "partials/icon.html" with name="gift" cls="h-6 w-6" %}</span>
             <h3 class="mt-2 text-2xl font-bold">¿Entregar el premio?</h3>
             <p class="mt-1 text-ink-soft">Se descontarán <strong x-text="m.required"></strong> sellos de <strong x-text="m.name"></strong> por <strong x-text="m.reward_title"></strong>.</p>
             <div class="mt-5 grid grid-cols-2 gap-3"><button type="button" class="btn-ghost" @click="confirmRedeem=false">Cancelar</button><button type="button" class="btn-leaf" @click="redeem()">Sí, entregar</button></div>

@@ -1,87 +1,121 @@
 {% extends "base.html" %}
-{% block body_class %}min-h-screen pb-24 md:pb-0{% endblock %}
+{% block theme_color %}#F6F5EF{% endblock %}
+{% block head %}<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">{% endblock %}
+{% block body_class %}biz-body min-h-screen pb-24 antialiased lg:pb-0{% endblock %}
 {% block body %}
-{% url 'dashboard:home' as home_url %}{% url 'stamps:scanner' as scan_url %}{% url 'members_app:list' as clients_url %}{% url 'programs:editor' as card_url %}{% url 'programs:publish' as publish_url %}{% url 'businesses:team' as team_url %}{% url 'businesses:settings' as settings_url %}
-<header class="sticky top-0 z-30 border-b border-sand-dark/60 bg-cream/85 backdrop-blur">
-  <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
-    {% include "partials/logo.html" %}
+{% url 'dashboard:home' as home_url %}{% url 'stamps:scanner' as scan_url %}{% url 'members_app:list' as clients_url %}{% url 'programs:editor' as card_url %}{% url 'programs:publish' as publish_url %}{% url 'businesses:team' as team_url %}{% url 'businesses:settings' as settings_url %}{% url 'businesses:plan' as plan_url %}
+<div class="lg:flex">
+  {# ---------- Desktop sidebar ---------- #}
+  <aside class="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-[#062e27] px-3 py-5 text-white lg:flex">
+    <a href="{% if is_owner %}{{ home_url }}{% else %}{{ scan_url }}{% endif %}" class="flex items-center gap-2.5 px-3">
+      {% include "partials/mark.html" with cls="h-7 w-7 text-honey" %}<span class="text-[15px] font-semibold tracking-tight">{{ APP_NAME }}</span>
+    </a>
+
     {% if current_business %}
-    <div class="relative ml-1" x-data="{ open: false }">
-      <button type="button" @click="open = !open" class="flex max-w-[11rem] items-center gap-1 truncate rounded-full bg-white px-3 py-1.5 text-sm font-semibold ring-1 ring-sand-dark">
-        <span class="truncate">{{ current_business.name }}</span>
-        <svg class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor"><path d="M5.5 7.5L10 12l4.5-4.5"/></svg>
+    <div class="relative mt-6" x-data="{ open: false }">
+      <button type="button" @click="open = !open" class="flex w-full items-center gap-3 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-left hover:bg-white/[0.07]">
+        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-honey text-xs font-semibold uppercase text-[#062e27]">{{ current_business.name|slice:":1" }}</span>
+        <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ current_business.name }}</span><span class="block text-xs text-white/50">{% if is_owner %}Dueño{% else %}Personal{% endif %}</span></span>
+        {% include "partials/icon.html" with name="chevron-down" cls="h-4 w-4 text-white/50" %}
       </button>
-      <div x-cloak x-show="open" @click.outside="open = false" x-transition class="absolute left-0 mt-2 w-64 rounded-2xl bg-white p-2 shadow-lift ring-1 ring-sand">
+      <div x-cloak x-show="open" @click.outside="open = false" x-transition.origin.top class="absolute inset-x-0 z-40 mt-1.5 rounded-xl border border-[#e6e2d3] bg-white p-1.5 text-[#10241f] shadow-xl">
         {% for biz in user_businesses %}
         <form method="post" action="{% url 'businesses:switch' biz.id %}">{% csrf_token %}
-          <button class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm hover:bg-sand {% if biz.id == current_business.id %}font-bold{% endif %}">
-            {{ biz.name }}{% if biz.id == current_business.id %}<span class="text-brand">●</span>{% endif %}
-          </button>
+          <button class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm hover:bg-[#f6f5ef] {% if biz.id == current_business.id %}font-medium{% endif %}">{{ biz.name }}{% if biz.id == current_business.id %}{% include "partials/icon.html" with name="check" cls="h-4 w-4 text-brand" %}{% endif %}</button>
         </form>
         {% endfor %}
-        {% if PUBLIC_SIGNUP or user.is_staff %}<a href="{% url 'businesses:onboarding' %}" class="mt-1 block rounded-xl px-3 py-2 text-sm font-semibold text-brand hover:bg-brand-soft">+ Crear otro negocio</a>{% endif %}
+        {% if PUBLIC_SIGNUP or user.is_staff %}<a href="{% url 'businesses:onboarding' %}" class="mt-1 flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-brand hover:bg-brand-soft">{% include "partials/icon.html" with name="plus" %}Crear otro negocio</a>{% endif %}
       </div>
     </div>
     {% endif %}
-    <nav class="ml-auto hidden items-center gap-1 md:flex">
-      {% if is_owner %}<a href="{{ home_url }}" class="nav-link {% if request.path == home_url %}active{% endif %}">Inicio</a>{% endif %}
-      <a href="{{ scan_url }}" class="nav-link {% if request.path == scan_url %}active{% endif %}">Escanear</a>
-      <a href="{{ clients_url }}" class="nav-link {% if clients_url in request.path %}active{% endif %}">Clientes</a>
+
+    <nav class="mt-6 space-y-0.5">
+      <p class="biz-kicker px-3 pb-2">Día a día</p>
+      <a href="{{ scan_url }}" class="biz-side-link {% if request.path == scan_url %}is-active{% endif %}">{% include "partials/icon.html" with name="scan" cls="h-[18px] w-[18px]" %}Escanear</a>
+      <a href="{{ clients_url }}" class="biz-side-link {% if clients_url in request.path %}is-active{% endif %}">{% include "partials/icon.html" with name="users" cls="h-[18px] w-[18px]" %}Clientes</a>
       {% if is_owner %}
-      <a href="{{ card_url }}" class="nav-link {% if request.path == card_url %}active{% endif %}">Tarjeta</a>
-      <a href="{{ publish_url }}" class="nav-link {% if request.path == publish_url %}active{% endif %}">Publicar</a>
+      <a href="{{ home_url }}" class="biz-side-link {% if request.path == home_url %}is-active{% endif %}">{% include "partials/icon.html" with name="chart" cls="h-[18px] w-[18px]" %}Resultados</a>
+      <p class="biz-kicker px-3 pb-2 pt-6">Tu club</p>
+      <a href="{{ card_url }}" class="biz-side-link {% if request.path == card_url %}is-active{% endif %}">{% include "partials/icon.html" with name="card" cls="h-[18px] w-[18px]" %}Tarjeta</a>
+      <a href="{{ publish_url }}" class="biz-side-link {% if request.path == publish_url %}is-active{% endif %}">{% include "partials/icon.html" with name="printer" cls="h-[18px] w-[18px]" %}Póster y QR</a>
+      <a href="{{ team_url }}" class="biz-side-link {% if request.path == team_url %}is-active{% endif %}">{% include "partials/icon.html" with name="user-plus" cls="h-[18px] w-[18px]" %}Equipo</a>
+      <a href="{{ settings_url }}" class="biz-side-link {% if request.path == settings_url %}is-active{% endif %}">{% include "partials/icon.html" with name="building" cls="h-[18px] w-[18px]" %}Datos del negocio</a>
+      <a href="{{ plan_url }}" class="biz-side-link {% if request.path == plan_url %}is-active{% endif %}">{% include "partials/icon.html" with name="wallet" cls="h-[18px] w-[18px]" %}Mi plan{% if current_business.billing_status == 'vencido' or current_business.billing_status == 'por_vencer' %}<span class="ml-auto h-2 w-2 rounded-full {% if current_business.billing_status == 'vencido' %}bg-red-400{% else %}bg-honey{% endif %}"></span>{% endif %}</a>
       {% endif %}
     </nav>
-    <div class="relative ml-auto md:ml-0" x-data="{ open: false }">
-      <button type="button" @click="open = !open" class="grid h-9 w-9 place-items-center rounded-full bg-ink text-sm font-bold uppercase text-white" aria-label="Menú de cuenta">{{ user.display_name|slice:":1" }}</button>
-      <div x-cloak x-show="open" @click.outside="open = false" x-transition class="absolute right-0 mt-2 w-56 rounded-2xl bg-white p-2 shadow-lift ring-1 ring-sand">
-        <p class="truncate px-3 py-2 text-xs text-ink-soft">{{ user.email }}</p>
-        {% if is_owner %}
-        <a href="{% url 'businesses:plan' %}" class="block rounded-xl px-3 py-2 text-sm hover:bg-sand">Mi plan</a>
-        <a href="{{ team_url }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-sand">Equipo</a>
-        <a href="{{ settings_url }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-sand">Datos del negocio</a>
-        {% endif %}
-        <a href="{% url 'accounts:password_change' %}" class="block rounded-xl px-3 py-2 text-sm hover:bg-sand">Cambiar contraseña</a>
-        {% if user.is_staff %}<a href="{% url 'platform:home' %}" class="block rounded-xl px-3 py-2 text-sm font-semibold text-brand hover:bg-brand-soft">Ir al panel de administración</a>{% endif %}
-        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
-          <button class="w-full rounded-xl px-3 py-2 text-left text-sm text-berry hover:bg-berry/5">Cerrar sesión</button>
-        </form>
+
+    <div class="mt-auto border-t border-white/10 pt-3">
+      {% if user.is_staff %}<a href="{% url 'platform:home' %}" class="biz-side-link">{% include "partials/icon.html" with name="shield" cls="h-[18px] w-[18px]" %}Panel de administración</a>{% endif %}
+      <div class="flex items-center gap-2.5 px-3 py-2">
+        <span class="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-xs font-semibold uppercase">{{ user.display_name|slice:":1" }}</span>
+        <div class="min-w-0 flex-1"><p class="truncate text-[13px] font-medium">{{ user.display_name }}</p><p class="truncate text-xs text-white/45">{{ user.email }}</p></div>
+      </div>
+      <div class="flex gap-1 px-1">
+        <a href="{% url 'accounts:password_change' %}" class="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md text-xs font-medium text-white/60 hover:bg-white/[0.06] hover:text-white">{% include "partials/icon.html" with name="key" cls="h-3.5 w-3.5" %}Contraseña</a>
+        <form method="post" action="{% url 'accounts:logout' %}" class="flex-1">{% csrf_token %}<button class="flex h-8 w-full items-center justify-center gap-1.5 rounded-md text-xs font-medium text-white/60 hover:bg-white/[0.06] hover:text-white">{% include "partials/icon.html" with name="logout" cls="h-3.5 w-3.5" %}Salir</button></form>
       </div>
     </div>
-  </div>
-</header>
+  </aside>
 
-<main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-  {% if user.must_change_password and request.resolver_match.url_name != "password_change" %}
-  <a href="{% url 'accounts:password_change' %}" class="mb-6 flex items-center gap-3 rounded-2xl bg-honey/25 p-4 text-sm ring-1 ring-honey/50">
-    <span class="text-2xl">🔑</span><span class="flex-1"><strong>Cambia tu contraseña.</strong> La que tienes te la dio {{ APP_NAME }}; elige una solo tuya.</span><span class="font-semibold text-brand">Cambiar →</span>
-  </a>
-  {% endif %}
-  {% if is_owner and current_business.monthly_price %}{% with st=current_business.billing_status %}{% if st == "vencido" or st == "por_vencer" %}
-  <a href="{% url 'businesses:plan' %}" class="mb-6 flex items-center gap-3 rounded-2xl p-4 text-sm ring-1 {% if st == 'vencido' %}bg-berry/10 ring-berry/30{% else %}bg-honey/20 ring-honey/50{% endif %}">
-    <span class="text-2xl">💳</span><span class="flex-1">{% if st == 'vencido' %}<strong>Tu mensualidad está vencida</strong> desde el {{ current_business.paid_until|date:"j M" }}.{% else %}<strong>Tu mensualidad vence</strong> el {{ current_business.paid_until|date:"j M" }}.{% endif %} Paga para que tu club siga activo.</span><span class="font-semibold text-brand">Pagar →</span>
-  </a>{% endif %}{% endwith %}{% endif %}
-  {% block content %}{% endblock %}
-</main>
-
-{% if current_business %}
-<nav class="fixed inset-x-0 bottom-0 z-30 border-t border-sand-dark/60 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-  <div class="mx-auto grid max-w-md {% if is_owner %}grid-cols-5{% else %}grid-cols-2{% endif %} text-[11px] font-semibold">
-    {% if is_owner %}
-    <a href="{{ home_url }}" class="flex flex-col items-center gap-1 py-2.5 {% if request.path == home_url %}text-brand{% else %}text-ink-soft{% endif %}">
-      <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19V10m5 9V5m5 14v-7m5 7V8"/></svg>Inicio</a>
+  {# ---------- Mobile top bar ---------- #}
+  <header class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-[#e6e2d3] bg-[#f6f5ef]/90 px-4 backdrop-blur lg:hidden">
+    {% include "partials/mark.html" with cls="h-7 w-7 text-brand" %}
+    {% if current_business %}
+    <div class="relative min-w-0" x-data="{ open: false }">
+      <button type="button" @click="open = !open" class="flex max-w-[12rem] items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-medium hover:bg-black/[0.04]"><span class="truncate">{{ current_business.name }}</span>{% include "partials/icon.html" with name="chevron-down" cls="h-4 w-4 text-[#55655f]" %}</button>
+      <div x-cloak x-show="open" @click.outside="open = false" x-transition class="absolute left-0 z-40 mt-1.5 w-64 rounded-xl border border-[#e6e2d3] bg-white p-1.5 shadow-xl">
+        {% for biz in user_businesses %}
+        <form method="post" action="{% url 'businesses:switch' biz.id %}">{% csrf_token %}<button class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm hover:bg-[#f6f5ef]">{{ biz.name }}{% if biz.id == current_business.id %}{% include "partials/icon.html" with name="check" cls="h-4 w-4 text-brand" %}{% endif %}</button></form>
+        {% endfor %}
+        {% if PUBLIC_SIGNUP or user.is_staff %}<a href="{% url 'businesses:onboarding' %}" class="mt-1 flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-brand hover:bg-brand-soft">{% include "partials/icon.html" with name="plus" %}Crear otro negocio</a>{% endif %}
+      </div>
+    </div>
     {% endif %}
-    <a href="{{ clients_url }}" class="flex flex-col items-center gap-1 py-2.5 {% if clients_url in request.path %}text-brand{% else %}text-ink-soft{% endif %}">
-      <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg>Clientes</a>
-    <a href="{{ scan_url }}" class="-mt-5 flex flex-col items-center gap-1 {% if request.path == scan_url %}text-brand{% else %}text-ink-soft{% endif %}">
-      <span class="grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-lift ring-4 ring-cream">
-        <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/></svg>
-      </span>Escanear</a>
+    <div class="relative ml-auto" x-data="{ open: false }">
+      <button type="button" @click="open = !open" class="grid h-9 w-9 place-items-center rounded-full bg-[#062e27] text-xs font-semibold uppercase text-white" aria-label="Menú de cuenta">{{ user.display_name|slice:":1" }}</button>
+      <div x-cloak x-show="open" @click.outside="open = false" x-transition.origin.top.right class="absolute right-0 z-40 mt-1.5 w-60 rounded-xl border border-[#e6e2d3] bg-white p-1.5 text-sm shadow-xl">
+        <p class="truncate px-2.5 py-2 text-xs text-[#55655f]">{{ user.email }}</p>
+        {% if is_owner %}
+        <a href="{{ plan_url }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-[#f6f5ef]">{% include "partials/icon.html" with name="wallet" %}Mi plan</a>
+        <a href="{{ team_url }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-[#f6f5ef]">{% include "partials/icon.html" with name="user-plus" %}Equipo</a>
+        <a href="{{ settings_url }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-[#f6f5ef]">{% include "partials/icon.html" with name="building" %}Datos del negocio</a>
+        {% endif %}
+        <a href="{% url 'accounts:password_change' %}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-[#f6f5ef]">{% include "partials/icon.html" with name="key" %}Cambiar contraseña</a>
+        {% if user.is_staff %}<a href="{% url 'platform:home' %}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium text-brand hover:bg-brand-soft">{% include "partials/icon.html" with name="shield" %}Panel de administración</a>{% endif %}
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-red-700 hover:bg-red-50">{% include "partials/icon.html" with name="logout" %}Cerrar sesión</button></form>
+      </div>
+    </div>
+  </header>
+
+  <main class="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:py-8">
+    <div class="mx-auto max-w-6xl">
+      {% if user.must_change_password and request.resolver_match.url_name != "password_change" %}
+      <a href="{% url 'accounts:password_change' %}" class="mb-5 flex items-center gap-3 rounded-xl border border-honey/40 bg-[#fbf6e4] px-4 py-3 text-sm">
+        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-honey/20 text-[#7a6114]">{% include "partials/icon.html" with name="key" %}</span>
+        <span class="flex-1"><strong class="font-semibold">Cambia tu contraseña.</strong> La que tienes te la dio {{ APP_NAME }}; elige una solo tuya.</span><span class="font-medium text-brand">Cambiar</span>
+      </a>
+      {% endif %}
+      {% if is_owner and current_business.monthly_price %}{% with st=current_business.billing_status %}{% if st == "vencido" or st == "por_vencer" %}
+      <a href="{{ plan_url }}" class="mb-5 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm {% if st == 'vencido' %}border-red-200 bg-red-50{% else %}border-honey/40 bg-[#fbf6e4]{% endif %}">
+        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full {% if st == 'vencido' %}bg-red-100 text-red-700{% else %}bg-honey/20 text-[#7a6114]{% endif %}">{% include "partials/icon.html" with name="wallet" %}</span>
+        <span class="flex-1">{% if st == 'vencido' %}<strong class="font-semibold">Tu mensualidad está vencida</strong> desde el {{ current_business.paid_until|date:"j M" }}.{% else %}<strong class="font-semibold">Tu mensualidad vence</strong> el {{ current_business.paid_until|date:"j M" }}.{% endif %} Paga para que tu club siga activo.</span><span class="font-medium text-brand">Pagar</span>
+      </a>{% endif %}{% endwith %}{% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+
+{# ---------- Mobile bottom nav ---------- #}
+{% if current_business %}
+<nav class="fixed inset-x-0 bottom-0 z-30 border-t border-[#e6e2d3] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+  <div class="mx-auto grid max-w-md {% if is_owner %}grid-cols-5{% else %}grid-cols-2{% endif %} text-[11px] font-medium">
+    {% if is_owner %}<a href="{{ home_url }}" class="flex flex-col items-center gap-1 py-2.5 {% if request.path == home_url %}text-brand{% else %}text-[#7b8783]{% endif %}">{% include "partials/icon.html" with name="chart" cls="h-[22px] w-[22px]" %}Resultados</a>{% endif %}
+    <a href="{{ clients_url }}" class="flex flex-col items-center gap-1 py-2.5 {% if clients_url in request.path %}text-brand{% else %}text-[#7b8783]{% endif %}">{% include "partials/icon.html" with name="users" cls="h-[22px] w-[22px]" %}Clientes</a>
+    <a href="{{ scan_url }}" class="-mt-5 flex flex-col items-center gap-1 {% if request.path == scan_url %}text-brand{% else %}text-[#7b8783]{% endif %}">
+      <span class="grid h-14 w-14 place-items-center rounded-2xl bg-[#062e27] text-honey shadow-[0_10px_24px_-8px_rgb(6_46_39/0.6)] ring-4 ring-[#f6f5ef]">{% include "partials/icon.html" with name="scan" cls="h-7 w-7" %}</span>Escanear</a>
     {% if is_owner %}
-    <a href="{{ card_url }}" class="flex flex-col items-center gap-1 py-2.5 {% if request.path == card_url %}text-brand{% else %}text-ink-soft{% endif %}">
-      <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Tarjeta</a>
-    <a href="{{ publish_url }}" class="flex flex-col items-center gap-1 py-2.5 {% if request.path == publish_url %}text-brand{% else %}text-ink-soft{% endif %}">
-      <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2M7 14h10v7H7z"/></svg>Publicar</a>
+    <a href="{{ card_url }}" class="flex flex-col items-center gap-1 py-2.5 {% if request.path == card_url %}text-brand{% else %}text-[#7b8783]{% endif %}">{% include "partials/icon.html" with name="card" cls="h-[22px] w-[22px]" %}Tarjeta</a>
+    <a href="{{ publish_url }}" class="flex flex-col items-center gap-1 py-2.5 {% if request.path == publish_url %}text-brand{% else %}text-[#7b8783]{% endif %}">{% include "partials/icon.html" with name="printer" cls="h-[22px] w-[22px]" %}Publicar</a>
     {% endif %}
   </div>
 </nav>

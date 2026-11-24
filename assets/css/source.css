@@ -157,3 +157,31 @@
   .adm-seg { @apply inline-flex h-8 items-center rounded-md px-3 text-[13px] font-medium text-stone-600 hover:text-stone-900; }
   .adm-seg.is-active { @apply bg-white text-stone-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]; }
 }
+
+/* ---------- Business panel (app_base): same calm system as admin, brand palette ---------- */
+.biz-body { background: #f6f5ef !important; background-image: none !important; font-family: "Geist", ui-sans-serif, system-ui, sans-serif; color: #10241f; }
+.biz-body::before { display: none; }
+.biz-body h1, .biz-body h2, .biz-body h3, .biz-body .font-display { font-family: "Geist", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.02em; }
+.biz-body h1 { font-weight: 600; }
+.biz-body h2, .biz-body h3 { font-weight: 600; }
+.biz-body .font-extrabold, .biz-body .font-bold { font-weight: 600; }
+.biz-body [data-count], .biz-body .tabular { font-variant-numeric: tabular-nums; }
+@layer components {
+  .biz-body .card { @apply rounded-xl border border-[#e6e2d3] bg-white p-5 shadow-[0_1px_2px_rgb(16_36_31/0.04)] ring-0 backdrop-blur-none sm:p-6; }
+  .biz-body :is(.btn-primary, .btn-dark, .btn-ghost, .btn-leaf, .btn-danger) { @apply min-h-10 rounded-lg px-4 py-2 text-sm font-medium shadow-none; }
+  .biz-body .btn-lg { @apply min-h-11 px-5 text-[15px]; }
+  .biz-body .btn-primary { @apply bg-brand text-white hover:bg-brand-dark; }
+  .biz-body .btn-dark { @apply bg-[#10241f] text-white hover:bg-black; }
+  .biz-body .btn-ghost { @apply border border-[#e0dccb] bg-white text-[#10241f] ring-0 hover:bg-[#f6f5ef]; }
+  .biz-body .btn-leaf { @apply bg-leaf text-white hover:brightness-110; }
+  .biz-body .btn-danger { @apply border border-red-200 bg-white text-red-700 ring-0 hover:bg-red-50; }
+  .biz-body .input { @apply rounded-lg border border-[#e0dccb] bg-white px-3 py-2.5 text-[15px] ring-0 focus:border-brand focus:ring-2 focus:ring-brand/15; }
+  .biz-body .label { @apply text-[13px] font-medium text-[#33443f]; }
+  .biz-body .chip { @apply rounded-md font-medium; }
+  .biz-body .nav-link { @apply rounded-lg; }
+
+  .biz-side-link { @apply relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-white/65 transition-colors hover:bg-white/[0.06] hover:text-white; }
+  .biz-side-link.is-active { @apply bg-white/[0.09] text-white; }
+  .biz-side-link.is-active::before { content: ""; @apply absolute -left-3 top-2 bottom-2 w-[3px] rounded-r bg-honey; }
+  .biz-kicker { @apply text-[11px] font-medium uppercase tracking-[0.14em] text-honey/90; }
+}
