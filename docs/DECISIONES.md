@@ -134,3 +134,10 @@ El backend sigue intacto. Para reactivar: poner `WALLETS_VISIBLE=True` en Render
   el id de la transacción para que reintentos del webhook y el regreso del checkout no dupliquen meses.
 - Solo se aplica una transacción APPROVED en COP por un valor ≥ al precio vigente del negocio.
 - El dueño puede pagar aunque la cuenta esté suspendida. Sin llaves, todo queda apagado y se usan los pagos manuales.
+
+## 2026-11-24 — IP real del cliente detrás de Render
+- En Render, gunicorn ve `REMOTE_ADDR=127.0.0.1` para todos: los límites por IP (login, inscripción,
+  recuperación, demo) eran un solo contador global, fácil de agotar para tumbar el registro.
+- `RealClientIPMiddleware` toma `CF-Connecting-IP` (Render está detrás de Cloudflare, que lo sobrescribe) y,
+  si falta, la 3.ª entrada desde la derecha de `X-Forwarded-For`. Configurable con `CLIENT_IP_HEADER` y
+  `TRUSTED_PROXY_HOPS`. Verificado contra producción.

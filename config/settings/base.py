@@ -52,7 +52,9 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "apps.core.middleware.RealClientIPMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "apps.core.middleware.SecurityHeadersMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
@@ -141,6 +143,13 @@ CELERY_BEAT_SCHEDULE = {
 }
 
 RATELIMIT_ENABLE = env.bool("RATELIMIT_ENABLE", default=True)
+# Real client IP behind the host's proxy (rate limits are per IP). On Render, gunicorn sees
+# 127.0.0.1 for everyone; Render's edge is Cloudflare, which sets CF-Connecting-IP to the
+# real client and overwrites any value the client sends. X-Forwarded-For there looks like
+# "<client-supplied...>, client, cloudflare, render" -> 3 trusted hops as a fallback.
+# Locally (no proxy) both stay off.
+CLIENT_IP_HEADER = env("CLIENT_IP_HEADER", default="CF-Connecting-IP" if RENDER_HOST else "")
+TRUSTED_PROXY_HOPS = env.int("TRUSTED_PROXY_HOPS", default=3 if RENDER_HOST else 0)
 CSRF_FAILURE_VIEW = "apps.public.views.csrf_failure"
 RATELIMIT_VIEW = "apps.public.views.ratelimited"
 
