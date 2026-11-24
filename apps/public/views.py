@@ -259,6 +259,16 @@ def terms(request):
 
 
 def health(request):
+    if request.GET.get("ipcheck") == "1":  # TEMP: find how the host forwards the client IP
+        keys = [
+            "REMOTE_ADDR",
+            "HTTP_X_FORWARDED_FOR",
+            "HTTP_CF_CONNECTING_IP",
+            "HTTP_TRUE_CLIENT_IP",
+            "HTTP_X_REAL_IP",
+            "HTTP_X_FORWARDED_PROTO",
+        ]
+        return JsonResponse({k: request.META.get(k) for k in keys})
     return JsonResponse({"ok": True})
 
 
