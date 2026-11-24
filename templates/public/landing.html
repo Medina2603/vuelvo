@@ -11,9 +11,9 @@
   <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-20 pt-6 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-12">
     <div>
       <div class="flex flex-wrap gap-2" data-animate>
-        <span class="sticker -rotate-2 bg-ink text-white">📍 Hecho en Colombia</span>
+        <span class="sticker -rotate-2 bg-ink text-white">{% include "partials/icon.html" with name="map-pin" cls="h-3.5 w-3.5 text-honey" %}Hecho en Colombia</span>
         <span class="sticker rotate-1 bg-white text-ink ring-1 ring-sand-dark">Sin apps · Sin plástico</span>
-        {% if promo %}<a href="#planes" class="sticker -rotate-1 bg-honey text-ink">🎉 Noviembre: 2 meses a ${{ promo.price }}</a>{% endif %}
+        {% if promo %}<a href="#planes" class="sticker -rotate-1 bg-honey text-ink">Noviembre: 2 meses a ${{ promo.price }}{% include "partials/icon.html" with name="arrow-right" cls="h-3.5 w-3.5" %}</a>{% endif %}
       </div>
       <h1 class="mt-6 text-[2.9rem] font-extrabold leading-[0.98] tracking-tight sm:text-7xl" data-animate>
         La tarjeta de sellos que tus clientes <span class="scribble whitespace-nowrap">no pierden</span>.
@@ -30,7 +30,7 @@
         <div class="h-10 w-px bg-sand-dark"></div>
         <div><p class="font-display text-3xl font-extrabold text-ink">0</p><p>apps por descargar</p></div>
         <div class="h-10 w-px bg-sand-dark"></div>
-        <div><p class="font-display text-3xl font-extrabold text-ink">3</p><p>formas de guardarla</p></div>
+        <div>{% if WALLETS_VISIBLE %}<p class="font-display text-3xl font-extrabold text-ink">3</p><p>formas de guardarla</p>{% else %}<p class="font-display text-3xl font-extrabold text-ink">$0</p><p>para tus clientes</p>{% endif %}</div>
       </div>
     </div>
 
@@ -61,7 +61,7 @@
 <section class="-rotate-1 border-y-2 border-ink bg-honey py-3">
   <div class="flex overflow-hidden whitespace-nowrap">
     <div class="marquee flex shrink-0 gap-10 pr-10 font-display text-2xl font-extrabold">
-      {% for i in "12" %}{% for ex in examples %}<span>{{ ex.emoji }} {{ ex.name }}</span><span>✦</span>{% endfor %}<span>💅 Uñas</span><span>✦</span><span>🍔 Comida rápida</span><span>✦</span><span>🛒 Minimercado</span><span>✦</span>{% endfor %}
+      {% for i in "12" %}{% for ex in examples %}<span>{{ ex.name }}</span><span class="text-ink/40">●</span>{% endfor %}<span>Uñas</span><span class="text-ink/40">●</span><span>Comida rápida</span><span class="text-ink/40">●</span><span>Minimercado</span><span class="text-ink/40">●</span>{% endfor %}
     </div>
   </div>
 </section>
@@ -75,10 +75,10 @@
       <p class="mt-5 text-lg text-ink-soft">Se arruga, se pierde o se queda en otra billetera. Y tú no sabes quién es tu cliente fiel, cada cuánto viene ni cuándo dejó de venir.</p>
     </div>
     <div class="grid grid-cols-2 gap-4" data-reveal="right">
-      <div class="rotate-[-3deg] rounded-3xl bg-white p-5 shadow-soft ring-1 ring-sand"><p class="text-3xl">🗑️</p><p class="mt-2 font-display text-lg font-bold line-through decoration-berry decoration-2">Tarjetas de cartón</p><p class="text-sm text-ink-soft">Se pierden y se copian.</p></div>
-      <div class="mt-8 rotate-[2deg] rounded-3xl bg-ink p-5 text-white shadow-lift"><p class="text-3xl">📱</p><p class="mt-2 font-display text-lg font-bold">{{ APP_NAME }}</p><p class="text-sm text-white/70">Vive en el celular. Imposible perderla.</p></div>
-      <div class="rotate-[2deg] rounded-3xl bg-white p-5 shadow-soft ring-1 ring-sand"><p class="text-3xl">🤷</p><p class="mt-2 font-display text-lg font-bold line-through decoration-berry decoration-2">“¿Quién es ese señor?”</p><p class="text-sm text-ink-soft">Cero datos de tus clientes.</p></div>
-      <div class="mt-8 rotate-[-2deg] rounded-3xl bg-brand p-5 text-white shadow-lift"><p class="text-3xl">📊</p><p class="mt-2 font-display text-lg font-bold">Sabes quién vuelve</p><p class="text-sm text-white/80">Y a quién extrañas.</p></div>
+      <div class="rotate-[-3deg] rounded-3xl bg-white p-5 shadow-soft ring-1 ring-sand"><span class="grid h-10 w-10 place-items-center rounded-xl bg-berry/10 text-berry">{% include "partials/icon.html" with name="trash" cls="h-5 w-5" %}</span><p class="mt-2 font-display text-lg font-bold line-through decoration-berry decoration-2">Tarjetas de cartón</p><p class="text-sm text-ink-soft">Se pierden y se copian.</p></div>
+      <div class="mt-8 rotate-[2deg] rounded-3xl bg-ink p-5 text-white shadow-lift"><span class="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-honey">{% include "partials/icon.html" with name="smartphone" cls="h-5 w-5" %}</span><p class="mt-2 font-display text-lg font-bold">{{ APP_NAME }}</p><p class="text-sm text-white/70">Vive en el celular. Imposible perderla.</p></div>
+      <div class="rotate-[2deg] rounded-3xl bg-white p-5 shadow-soft ring-1 ring-sand"><span class="grid h-10 w-10 place-items-center rounded-xl bg-berry/10 text-berry">{% include "partials/icon.html" with name="help" cls="h-5 w-5" %}</span><p class="mt-2 font-display text-lg font-bold line-through decoration-berry decoration-2">“¿Quién es ese señor?”</p><p class="text-sm text-ink-soft">Cero datos de tus clientes.</p></div>
+      <div class="mt-8 rotate-[-2deg] rounded-3xl bg-brand p-5 text-white shadow-lift"><span class="grid h-10 w-10 place-items-center rounded-xl bg-white/15 text-honey">{% include "partials/icon.html" with name="chart" cls="h-5 w-5" %}</span><p class="mt-2 font-display text-lg font-bold">Sabes quién vuelve</p><p class="text-sm text-white/80">Y a quién extrañas.</p></div>
     </div>
   </div>
 </section>
@@ -100,7 +100,7 @@
           <h3 class="text-3xl font-extrabold">{{ step.title }}</h3>
         </div>
         <p class="mt-4 text-lg leading-relaxed text-white/75">{{ step.text }}</p>
-        <ul class="mt-5 space-y-2 text-white/85">{% for b in step.bullets %}<li class="flex gap-2"><span class="text-honey">✓</span>{{ b }}</li>{% endfor %}</ul>
+        <ul class="mt-5 space-y-2 text-white/85">{% for b in step.bullets %}<li class="flex gap-2.5">{% include "partials/icon.html" with name="check" cls="mt-1 h-4 w-4 text-honey" %}<span>{{ b }}</span></li>{% endfor %}</ul>
       </div>
       <div class="flex justify-center" data-reveal="zoom">
         {% if step.kind == "browser" %}<div class="w-full max-w-xl -rotate-1">{% include "public/_browser_shot.html" with src=step.img alt=step.title path=step.path %}</div>
@@ -118,7 +118,7 @@
     <p class="text-sm font-bold uppercase tracking-widest text-brand">Así se ve en cada celular</p>
     <h2 class="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">iPhone, Android o navegador: tu marca en todos.</h2>
     <p class="mt-4 text-lg text-ink-soft">Cada sello actualiza la tarjeta sola y le avisa al cliente cuánto le falta para el premio.</p>
-    <button type="button" class="btn-dark mt-6" @click="stampNow()">Sumar un sello 👆</button>
+    <button type="button" class="btn-dark mt-6" @click="stampNow()">Sumar un sello{% include "partials/icon.html" with name="plus" cls="h-4 w-4" %}</button>
   </div>
   <div class="mt-14 grid justify-items-center gap-12 md:grid-cols-3">
     <div class="text-center" data-reveal data-delay="0">{% include "public/_mock_apple.html" %}<p class="mt-5 font-display text-xl font-bold">Apple Wallet</p><p class="text-sm text-ink-soft">Aviso en la pantalla de bloqueo</p></div>
@@ -133,7 +133,7 @@
   <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     {% for f in features %}
     <div class="group rounded-3xl bg-white p-6 shadow-soft ring-1 ring-sand transition hover:-translate-y-1 hover:shadow-lift" data-reveal data-delay="{{ f.delay|unlocalize }}">
-      <p class="text-3xl transition group-hover:scale-110">{{ f.icon }}</p>
+      <span class="grid h-11 w-11 place-items-center rounded-xl bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-honey">{% include "partials/icon.html" with name=f.icon cls="h-5 w-5" %}</span>
       <p class="mt-3 font-display text-xl font-bold">{{ f.title }}</p>
       <p class="mt-1 text-sm text-ink-soft">{{ f.text }}</p>
     </div>
@@ -161,7 +161,7 @@
   <div class="mx-auto mt-10 grid max-w-3xl gap-5 md:grid-cols-2">
     {% for p in plans %}
     <div class="relative flex flex-col rounded-[2rem] p-7 {% if p.highlight %}bg-brand text-white shadow-lift ring-4 ring-honey/60{% else %}bg-white shadow-soft ring-1 ring-sand{% endif %}" data-reveal data-delay="0.{{ forloop.counter0 }}">
-      {% if p.highlight and promo %}<span class="sticker absolute -top-3 left-6 -rotate-2 bg-honey text-ink">🎉 Promo {{ promo.label }}</span>{% endif %}
+      {% if p.highlight and promo %}<span class="sticker absolute -top-3 left-6 -rotate-2 bg-honey text-ink">Promo {{ promo.label }}</span>{% endif %}
       <p class="font-display text-2xl font-bold">{{ p.name }}</p>
       <p class="mt-1 text-sm {% if p.highlight %}text-white/75{% else %}text-ink-soft{% endif %}">{{ p.desc }}</p>
       {% if p.highlight and promo %}
@@ -172,7 +172,7 @@
       {% endif %}
       <p class="mt-3"><span class="chip {% if p.highlight %}bg-white/15 text-white{% else %}bg-brand-soft text-brand{% endif %}">{{ p.tag }}</span></p>
       <ul class="mt-5 flex-1 space-y-2 text-sm">
-        {% for f in p.features %}<li class="flex gap-2"><span class="{% if p.highlight %}text-honey{% else %}text-brand{% endif %}">✓</span>{{ f }}</li>{% endfor %}
+        {% for f in p.features %}<li class="flex gap-2.5">{% if p.highlight %}{% include "partials/icon.html" with name="check" cls="mt-0.5 h-4 w-4 text-honey" %}{% else %}{% include "partials/icon.html" with name="check" cls="mt-0.5 h-4 w-4 text-brand" %}{% endif %}<span>{{ f }}</span></li>{% endfor %}
       </ul>
       <a href="#demo" @click="pickPlan('{% if p.highlight and promo %}promo_{{ promo.label }}{% else %}{{ p.key }}{% endif %}', '{{ p.name }}{% if p.highlight and promo %} · promo {{ promo.label }}{% endif %}')" class="btn btn-lg mt-6 w-full {% if p.highlight %}bg-honey text-ink hover:brightness-105{% else %}bg-ink text-white hover:bg-black{% endif %}">{% if p.highlight and promo %}Quiero la promo{% else %}Elegir {{ p.name }}{% endif %}</a>
     </div>
@@ -201,8 +201,8 @@
       <p class="text-sm font-bold uppercase tracking-widest text-white/80">Agenda tu demo</p>
       <h2 class="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">Vamos a tu local y te lo dejamos funcionando.</h2>
       <p class="mt-4 text-lg text-white/85">Te mostramos {{ APP_NAME }} con la tarjeta de tu negocio. Si te gusta, te creamos el acceso y sales con tu póster listo para imprimir.</p>
-      <ul class="mt-6 space-y-2 text-white/90"><li>☕ Visita en tu local o reunión virtual</li><li>🎨 Tu tarjeta diseñada en la demo</li><li>🖨️ Póster con QR listo para el mostrador</li></ul>
-      {% if CONTACT_WHATSAPP %}<a class="btn mt-8 bg-white text-ink hover:bg-cream" data-wa-phone="{{ CONTACT_WHATSAPP }}" data-wa-text="Hola! Quiero una demo de {{ APP_NAME }}" target="_blank" href="https://wa.me/{{ CONTACT_WHATSAPP }}?text={{ 'Hola! Quiero una demo de Vuelvo'|urlencode }}">💬 Prefiero escribir por WhatsApp</a>{% endif %}
+      <ul class="mt-6 space-y-3 text-white/90"><li class="flex items-center gap-3"><span class="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-honey">{% include "partials/icon.html" with name="coffee" cls="h-4 w-4" %}</span>Visita en tu local o reunión virtual</li><li class="flex items-center gap-3"><span class="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-honey">{% include "partials/icon.html" with name="palette" cls="h-4 w-4" %}</span>Tu tarjeta diseñada en la demo</li><li class="flex items-center gap-3"><span class="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-honey">{% include "partials/icon.html" with name="printer" cls="h-4 w-4" %}</span>Póster con QR listo para el mostrador</li></ul>
+      {% if CONTACT_WHATSAPP %}<a class="btn mt-8 bg-white text-ink hover:bg-cream" data-wa-phone="{{ CONTACT_WHATSAPP }}" data-wa-text="Hola! Quiero una demo de {{ APP_NAME }}" target="_blank" href="https://wa.me/{{ CONTACT_WHATSAPP }}?text={{ 'Hola! Quiero una demo de Vuelvo'|urlencode }}">{% include "partials/icon.html" with name="message" cls="h-4 w-4" %}Prefiero escribir por WhatsApp</a>{% endif %}
     </div>
     <form method="post" action="{% url 'public:demo' %}" class="rounded-3xl bg-cream p-5 text-ink sm:p-7" data-reveal="right" novalidate>
       {% csrf_token %}
@@ -249,7 +249,7 @@ function landing() {
       this.demo.n = this.demo.n >= 8 ? 1 : this.demo.n + 1;
       const n = this.demo.n;
       this.$nextTick(() => document.querySelectorAll(`[data-apple="${n}"],[data-google="${n}"]`).forEach((el) => SC.pop(el)));
-      this.notifText = n >= 8 ? '¡Ganaste un pan dulce gratis! Muéstralo en caja 🎁' : `Te falta${8 - n === 1 ? '' : 'n'} ${8 - n} sello${8 - n === 1 ? '' : 's'} para tu pan dulce gratis`;
+      this.notifText = n >= 8 ? '¡Ganaste un pan dulce gratis! Muéstralo en caja.' : `Te falta${8 - n === 1 ? '' : 'n'} ${8 - n} sello${8 - n === 1 ? '' : 's'} para tu pan dulce gratis`;
       this.notif = true; clearTimeout(this._n); this._n = setTimeout(() => (this.notif = false), 2000);
       if (n >= 8 && !auto) SC.confetti(['#C8792B', '#FFFFFF', '#D4AF37']);
       if (!auto) SC.vibrate(30);

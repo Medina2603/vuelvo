@@ -15,7 +15,7 @@
   {% if logo %}<img class="logo" src="{{ logo }}" alt="">{% endif %}
   <div class="biz">{{ business.name }}</div>
   <h1>Únete a nuestro <span class="hl">club</span> de clientes</h1>
-  <p class="goal">Junta <strong>{{ program.stamps_required }} sellos</strong> y gana<br><span class="reward">🎁 {{ program.reward_title }}</span></p>
+  <p class="goal">Junta <strong>{{ program.stamps_required }} sellos</strong> y gana<br><span class="reward">{{ program.reward_title }}</span></p>
   <div class="stamprow">{% for i in stamps %}<span class="st {% if forloop.last %}gift{% elif forloop.counter <= 2 %}on{% endif %}">{% if forloop.last %}{{ gift_svg|safe }}{% elif forloop.counter <= 2 %}{{ stamp_svg|safe }}{% endif %}</span>{% endfor %}</div>
   <div class="qrcard"><div class="qrtag">ESCANÉAME</div><div class="qr">{{ qr_svg|safe }}</div></div>
   <div class="steps"><span><b>1</b> Escanea con tu cámara</span><span><b>2</b> Escribe tu nombre</span><span><b>3</b> ¡Junta sellos!</span></div>

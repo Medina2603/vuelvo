@@ -120,18 +120,18 @@ def promo_days_left() -> int:
 
 FEATURES = [
     {
-        "icon": "🔔",
+        "icon": "bell",
         "title": "Avisos solos",
         "text": "“Te falta 1 sello” en la pantalla de bloqueo.",
     },
-    {"icon": "👥", "title": "Tu equipo", "text": "Invita cajeros; no ven tus números."},
+    {"icon": "users", "title": "Tu equipo", "text": "Invita cajeros; no ven tus números."},
     {
-        "icon": "🎁",
+        "icon": "gift",
         "title": "Premios claros",
         "text": "Canje con confirmación y sobrantes guardados.",
     },
     {
-        "icon": "🔒",
+        "icon": "shield",
         "title": "Tus datos, tuyos",
         "text": "Cada negocio con su base de clientes aparte.",
     },
@@ -192,6 +192,8 @@ NO_WALLET_COPY = {
     ),
     "y guarda la tarjeta en su Wallet. ": "y su tarjeta queda guardada en el celular. ",
     "Tarjeta web y Google Wallet": "Tarjeta digital en el celular",
+    "Avisos solos": "Siempre al día",
+    "“Te falta 1 sello” en la pantalla de bloqueo.": "La tarjeta se actualiza sola con cada sello.",
     "No. La tarjeta se guarda en Apple Wallet o Google Wallet, que ya vienen en el celular, o "
     "se abre en el navegador.": "No. La tarjeta se abre en el navegador del celular y queda guardada ahí.",
 }
