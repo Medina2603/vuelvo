@@ -8,6 +8,7 @@ def business(request):
         "GOOGLE_WALLET_ENABLED": settings.GOOGLE_WALLET_ENABLED,
         "PUBLIC_SIGNUP": settings.PUBLIC_SIGNUP,
         "WALLETS_VISIBLE": settings.WALLETS_VISIBLE,
+        "GOOGLE_WALLET_VISIBLE": settings.WALLETS_VISIBLE or settings.GOOGLE_WALLET_VISIBLE,
         "CONTACT_WHATSAPP": settings.CONTACT_WHATSAPP,
         "BOOKING_URL": settings.BOOKING_URL,
         "PRIVACY": {

@@ -118,8 +118,8 @@
   <!-- Live preview -->
   <aside class="lg:sticky lg:top-24 lg:h-fit" data-animate>
     <div class="mb-3 flex rounded-full bg-sand p-1 text-sm font-semibold">
-      {% if WALLETS_VISIBLE %}<button type="button" class="flex-1 rounded-full py-2 transition" :class="tab==='apple' ? 'bg-white shadow-soft' : 'text-ink-soft'" @click="tab='apple'">Apple</button>
-      <button type="button" class="flex-1 rounded-full py-2 transition" :class="tab==='google' ? 'bg-white shadow-soft' : 'text-ink-soft'" @click="tab='google'">Google</button>{% endif %}
+      {% if WALLETS_VISIBLE %}<button type="button" class="flex-1 rounded-full py-2 transition" :class="tab==='apple' ? 'bg-white shadow-soft' : 'text-ink-soft'" @click="tab='apple'">Apple</button>{% endif %}
+      {% if GOOGLE_WALLET_VISIBLE %}<button type="button" class="flex-1 rounded-full py-2 transition" :class="tab==='google' ? 'bg-white shadow-soft' : 'text-ink-soft'" @click="tab='google'">Google</button>{% endif %}
       <button type="button" class="flex-1 rounded-full py-2 transition" :class="tab==='web' ? 'bg-white shadow-soft' : 'text-ink-soft'" @click="tab='web'">En línea</button>
     </div>
 
@@ -204,7 +204,7 @@ function cardEditor(){
   return {
     s: init,
     svgs: JSON.parse(document.getElementById('stamp-svgs').textContent),
-    tab: '{% if WALLETS_VISIBLE %}apple{% else %}web{% endif %}', auto: true, demo: Math.max(1, Math.round((parseInt(init.stamps_required)||8) * 0.6)),
+    tab: '{% if WALLETS_VISIBLE %}apple{% elif GOOGLE_WALLET_VISIBLE %}google{% else %}web{% endif %}', auto: true, demo: Math.max(1, Math.round((parseInt(init.stamps_required)||8) * 0.6)),
     stripUrl: '', _t: null,
     init(){
       this.refreshStrip();

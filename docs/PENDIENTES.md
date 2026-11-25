@@ -26,7 +26,8 @@ Actualizado: 2026-11-24.
 - [x] Correos de recordatorio de pago (5 días antes y al día siguiente de vencer), vía `/cron/`.
 - [x] Rediseño del panel admin `/plataforma/` (en evaluación).
 - [x] Rediseño del panel de negocios con la paleta de Vuelvo (en evaluación).
-- [ ] Mostrar wallets (`WALLETS_VISIBLE=True`) cuando Google apruebe y haya Apple Developer.
+- [x] Google Wallet visible con `GOOGLE_WALLET_VISIBLE=True` (2026-11-25).
+- [ ] Mostrar todas las wallets (`WALLETS_VISIBLE=True`) cuando haya Apple Developer.
 
 ## Hecho el 2026-11-24
 - Backup diario (30 días), términos para negocios, código de Wompi, límites por IP real detrás de Render,

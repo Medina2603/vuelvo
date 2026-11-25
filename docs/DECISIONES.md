@@ -181,3 +181,9 @@ El backend sigue intacto. Para reactivar: poner `WALLETS_VISIBLE=True` en Render
 - No se envía a negocios gratis, suspendidos o sin pagos registrados.
 - El enlace de bienvenida para dueños nuevos usa su propio generador de tokens (3 días); "olvidé mi
   contraseña" sigue en 2 horas.
+
+## 2026-11-25 — Google Wallet visible antes que Apple (GOOGLE_WALLET_VISIBLE)
+- Google aprobó el acceso de publicación; Apple sigue pendiente. `GOOGLE_WALLET_VISIBLE=True` muestra solo el
+  botón de Google Wallet (tarjeta, pantalla de alta, correo y pestaña "Google" del editor).
+- La landing, el póster y los textos de venta siguen dependiendo de `WALLETS_VISIBLE`, porque mencionan Apple.
+- Por defecto `GOOGLE_WALLET_VISIBLE` toma el valor de `WALLETS_VISIBLE`; sin cambiar variables nada cambia.

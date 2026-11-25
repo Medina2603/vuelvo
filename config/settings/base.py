@@ -262,6 +262,9 @@ GOOGLE_WALLET_ENABLED = bool(GOOGLE_WALLET_ISSUER_ID and GOOGLE_WALLET_SA_JSON)
 GOOGLE_WALLET_API = "https://walletobjects.googleapis.com/walletobjects/v1"
 # Hide every Apple/Google Wallet button and mention in the UI until the providers approve us.
 WALLETS_VISIBLE = env.bool("WALLETS_VISIBLE", default=False)
+# Show only the Google Wallet button (card, join, emails, editor) while Apple is pending.
+# Marketing copy (landing, poster) still follows WALLETS_VISIBLE.
+GOOGLE_WALLET_VISIBLE = env.bool("GOOGLE_WALLET_VISIBLE", default=WALLETS_VISIBLE)
 
 LOGGING = {
     "version": 1,

@@ -210,3 +210,16 @@ def test_wallets_hidden_when_not_approved(client, business, settings):
     assert "Wallet" not in html
     landing = client.get("/").content.decode()
     assert 'id="wallets"' not in landing and "Wallet" not in landing
+
+
+def test_google_only_visible_while_apple_pending(client, business, settings):
+    settings.WALLETS_VISIBLE = False
+    settings.GOOGLE_WALLET_VISIBLE = True
+    settings.GOOGLE_WALLET_ENABLED = True
+    settings.WALLETWALLET_ENABLED = True
+    r = client.post(reverse("members:join", args=[business.slug]), join_data(), follow=True)
+    html = r.content.decode()
+    assert "/wallet/google/" in html or 'data-wallet="google"' in html or "Google Wallet" in html
+    assert "Apple Wallet" not in html
+    landing = client.get("/").content.decode()
+    assert 'id="wallets"' not in landing
