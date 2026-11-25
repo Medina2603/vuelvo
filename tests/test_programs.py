@@ -87,7 +87,7 @@ def test_preview_strip_png(owner_client):
     assert response.content[:8] == b"\x89PNG\r\n\x1a\n"
 
 
-@pytest.mark.parametrize("qs", ["n=2", "n=30", "icon=nope", "bg=red", "n=abc"])
+@pytest.mark.parametrize("qs", ["n=2", "n=30", "icon=nope", "bg=red", "n=abc", "pattern=nope"])
 def test_preview_strip_rejects_bad_params(owner_client, qs):
     assert owner_client.get(reverse("programs:preview_strip") + "?" + qs).status_code == 400
 
@@ -143,3 +143,22 @@ def test_every_pattern_renders_everywhere(program, business):
         assert (css(program) == "") == (p == "none")
         assert social_png(business)[:4] == b"\x89PNG"
     assert poster_pdf(business, "media").startswith(b"%PDF")
+
+
+def test_wallet_strip_includes_card_pattern():
+    from apps.programs.images import strip_key
+
+    base = dict(required=8, filled=3, icon="star", background="#10241F", foreground="#F5E9D3")
+    plain = render_strip(**base, pattern="none")
+    images = {
+        p: render_strip(**base, pattern=p) for p in ["dots", "grid", "stripes", "waves", "icons"]
+    }
+    assert all(png != plain for png in images.values())
+    assert len(set(images.values())) == 5
+    assert strip_key(**base, pattern="dots") != strip_key(**base, pattern="waves")
+
+
+def test_preview_strip_accepts_pattern(owner_client):
+    url = reverse("programs:preview_strip") + "?n=8&filled=2&icon=star&pattern=waves"
+    r = owner_client.get(url)
+    assert r.status_code == 200 and r["Content-Type"] == "image/png"

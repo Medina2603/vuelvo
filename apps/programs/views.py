@@ -14,6 +14,7 @@ from apps.core.colors import HEX_RE
 from .categories import PALETTE, STAMP_ICONS
 from .forms import ProgramForm
 from .images import render_strip
+from .patterns import PATTERNS
 from .services import save_program
 
 
@@ -68,6 +69,9 @@ def preview_strip(request):
     icon = request.GET.get("icon", "star")
     bg = request.GET.get("bg", "#E2572B")
     fg = request.GET.get("fg", "#FFFFFF")
+    pattern = request.GET.get("pattern", "none")
+    if pattern not in PATTERNS:
+        return HttpResponseBadRequest("Parámetros inválidos")
     if not (3 <= required <= 20) or icon not in dict(STAMP_ICONS):
         return HttpResponseBadRequest("Parámetros inválidos")
     if not (HEX_RE.match(bg) and HEX_RE.match(fg)):
@@ -79,6 +83,7 @@ def preview_strip(request):
         background=bg.upper(),
         foreground=fg.upper(),
         scale=2,
+        pattern=pattern,
     )
     response = HttpResponse(png, content_type="image/png")
     response["Cache-Control"] = "private, max-age=3600"

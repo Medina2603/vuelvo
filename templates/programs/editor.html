@@ -209,7 +209,7 @@ function cardEditor(){
     init(){
       this.refreshStrip();
       this.$watch('s.stamps_required', () => { if (this.demo > this.s.stamps_required) this.demo = this.s.stamps_required; this.refreshStrip(); });
-      ['s.stamp_icon','s.background_color','s.foreground_color','demo'].forEach(k => this.$watch(k, () => this.refreshStrip()));
+      ['s.stamp_icon','s.background_color','s.foreground_color','s.pattern','demo'].forEach(k => this.$watch(k, () => this.refreshStrip()));
     },
     filled(){ return Math.min(this.demo, this.s.stamps_required) },
     cols(){ const n=this.s.stamps_required; return n<=6 ? n : (n<=12 ? Math.ceil(n/2) : 5) },
@@ -243,7 +243,7 @@ function cardEditor(){
       this._t = setTimeout(() => {
         const ok = /^#[0-9a-fA-F]{6}$/;
         if(!ok.test(this.s.background_color) || !ok.test(this.s.foreground_color)) return;
-        const p = new URLSearchParams({n:this.s.stamps_required, filled:this.filled(), icon:this.s.stamp_icon, bg:this.s.background_color, fg:this.s.foreground_color});
+        const p = new URLSearchParams({n:this.s.stamps_required, filled:this.filled(), icon:this.s.stamp_icon, bg:this.s.background_color, fg:this.s.foreground_color, pattern:this.s.pattern||'none'});
         this.stripUrl = "{% url 'programs:preview_strip' %}?" + p.toString();
       }, this.stripUrl ? 400 : 0);
     },

@@ -187,3 +187,10 @@ El backend sigue intacto. Para reactivar: poner `WALLETS_VISIBLE=True` en Render
   botón de Google Wallet (tarjeta, pantalla de alta, correo y pestaña "Google" del editor).
 - La landing, el póster y los textos de venta siguen dependiendo de `WALLETS_VISIBLE`, porque mencionan Apple.
 - Por defecto `GOOGLE_WALLET_VISIBLE` toma el valor de `WALLETS_VISIBLE`; sin cambiar variables nada cambia.
+
+## 2026-11-25 — Patrón de la tarjeta en la franja de sellos de los Wallets
+- La franja de sellos (Apple `strip.png`, Google `heroImage`, WalletWallet Pro) se dibuja sobre el mismo
+  patrón que la tarjeta web (pepitas, cuadrícula, rayas, ondas, íconos), con la misma opacidad y escala.
+- Los círculos vacíos llevan relleno del color del panel para que el patrón no los vuelva ilegibles.
+- La clave de la imagen pasa a `v3` e incluye el patrón: las tarjetas viejas se actualizan con el siguiente
+  sello, al guardar el editor o con "Sincronizar Google Wallet" en /plataforma/.

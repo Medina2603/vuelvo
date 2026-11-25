@@ -60,47 +60,64 @@ def opacity(program) -> float:
     return {"icons": 0.16, "grid": 0.10, "stripes": 0.10, "waves": 0.12}.get(program.pattern, 0.13)
 
 
+# Same opacity as the CSS overlay (`opacity()`), as 0-255 alpha for Pillow.
+ALPHA = {"icons": 41, "grid": 26, "stripes": 26, "waves": 31}
+DEFAULT_ALPHA = 33
+
+
 def draw(img, program, alpha: int = 34):
     """Draw the pattern on a Pillow RGBA image (social image, QR sticker)."""
+    return draw_raw(img, program.pattern, program.foreground_color, program.stamp_icon, alpha)
+
+
+def draw_raw(img, pattern, foreground, icon, alpha=None, unit=None):
+    """Draw a pattern from plain values (cacheable). `unit`: px per CSS px, like the web card."""
     from PIL import Image, ImageDraw
 
-    p = program.pattern
-    if p == "none":
+    p = pattern
+    if p == "none" or p not in PATTERNS:
         return img
+    if alpha is None:
+        alpha = ALPHA.get(p, DEFAULT_ALPHA)
     w, h = img.size
-    fg = hex_to_rgb(program.foreground_color)
+    fg = hex_to_rgb(foreground)
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     col = (*fg, alpha)
+    u = unit
+    lw = max(1, round(u)) if u else 2
     if p == "grid":
-        step = max(24, w // 40)
+        step = round(18 * u) if u else max(24, w // 40)
         for x in range(0, w, step):
-            d.line([(x, 0), (x, h)], fill=col, width=2)
+            d.line([(x, 0), (x, h)], fill=col, width=lw)
         for y in range(0, h, step):
-            d.line([(0, y), (w, y)], fill=col, width=2)
+            d.line([(0, y), (w, y)], fill=col, width=lw)
     elif p == "stripes":
-        step = max(22, w // 45)
+        step = round(13 * u) if u else max(22, w // 45)
+        width = max(1, round(2 * u)) if u else 3
         for x in range(-h, w, step):
-            d.line([(x, h), (x + h, 0)], fill=col, width=3)
+            d.line([(x, h), (x + h, 0)], fill=col, width=width)
     elif p == "waves":
-        step = max(60, w // 16)
+        step = round(44 * u) if u else max(60, w // 16)
+        ring = round(13 * u) if u else 18
         for cx in range(0, w + step, step):
             for cy in range(0, h + step, step):
-                for r in range(18, step, 18):
-                    d.arc([cx - r, cy - r, cx + r, cy + r], 0, 90, fill=col, width=2)
+                for r in range(ring, step, ring):
+                    d.arc([cx - r, cy - r, cx + r, cy + r], 0, 90, fill=col, width=lw)
     elif p == "icons":
         from apps.programs.images import _icon_mask
 
-        step = max(80, w // 12)
-        mask = _icon_mask(program.stamp_icon, int(step * 0.45))
-        tint = Image.new("RGBA", mask.size, (*fg, alpha + 20))
+        step = round(56 * u) if u else max(80, w // 12)
+        mask = _icon_mask(icon, int(step * 0.45))
+        tint = Image.new("RGBA", mask.size, (*fg, min(255, alpha + 20)))
         for row, y in enumerate(range(0, h, step)):
             for x in range(0 if row % 2 else step // 2, w, step):
                 layer.paste(tint, (x, y), mask)
     else:  # dots
-        step = max(18, w // 60)
+        step = round(15 * u) if u else max(18, w // 60)
+        dot = max(2, round(2.6 * u)) if u else 3
         for y in range(0, h, step):
             for x in range(0, w, step):
-                d.ellipse([x, y, x + 3, y + 3], fill=col)
+                d.ellipse([x, y, x + dot, y + dot], fill=col)
     img.alpha_composite(layer)
     return img

@@ -33,16 +33,25 @@ def _layout(n: int) -> tuple[int, int]:
     return rows, cols
 
 
-def strip_key(*, required, filled, icon, background, foreground, scale=1) -> str:
-    raw = f"v2|{required}|{filled}|{icon}|{background}|{foreground}|{scale}"
+def strip_key(*, required, filled, icon, background, foreground, scale=1, pattern="none") -> str:
+    raw = f"v3|{required}|{filled}|{icon}|{background}|{foreground}|{scale}|{pattern}"
     return hashlib.sha1(raw.encode()).hexdigest()[:20]
 
 
 @lru_cache(maxsize=512)
 def render_strip(
-    *, required: int, filled: int, icon: str, background: str, foreground: str, scale: int = 1
+    *,
+    required: int,
+    filled: int,
+    icon: str,
+    background: str,
+    foreground: str,
+    scale: int = 1,
+    pattern: str = "none",
 ) -> bytes:
-    """Render the stamp grid as PNG bytes. The last slot shows a gift."""
+    """Render the stamp grid as PNG bytes over the card pattern. The last slot shows a gift."""
+    from .patterns import draw_raw
+
     filled = max(0, min(filled, required))
     w, h = BASE_W * scale, BASE_H * scale
     bg = hex_to_rgb(background)
@@ -53,6 +62,8 @@ def render_strip(
     img = Image.new("RGBA", (w, h), (*bg, 255))
     draw = ImageDraw.Draw(img)
     draw.rectangle([0, 0, w, h], fill=(*panel, 255))
+    draw_raw(img, pattern, foreground, icon, unit=scale)
+    draw = ImageDraw.Draw(img)
 
     rows, cols = _layout(required)
     pad_x, pad_y = 18 * scale, 12 * scale
@@ -80,7 +91,7 @@ def render_strip(
             draw.ellipse(box, fill=(*fg, 255))
             img.paste(Image.new("RGBA", mask.size, (*bg, 255)), (ix, iy), mask)
         else:
-            draw.ellipse(box, outline=(*outline, 255), width=ring)
+            draw.ellipse(box, fill=(*panel, 255), outline=(*outline, 255), width=ring)
             faint = mask.point(lambda a: int(a * 0.35))
             img.paste(Image.new("RGBA", mask.size, (*fg, 255)), (ix, iy), faint)
     out = io.BytesIO()
@@ -97,6 +108,7 @@ def strip_for_member(member, scale=1) -> bytes:
         background=p.background_color,
         foreground=p.foreground_color,
         scale=scale,
+        pattern=p.pattern,
     )
 
 
@@ -112,6 +124,7 @@ def public_strip_url(program, filled: int) -> str:
         "background": program.background_color,
         "foreground": program.foreground_color,
         "scale": 3,
+        "pattern": program.pattern,
     }
     name = f"strips/{strip_key(**params)}.png"
     if not default_storage.exists(name):
