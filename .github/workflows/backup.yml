@@ -1,11 +1,13 @@
-# Daily PostgreSQL backup (Neon) stored as a private GitHub artifact for 30 days.
+# PostgreSQL backup (Neon) twice a day, stored as a private GitHub artifact for 30 days.
 # Setup: GitHub repo → Settings → Secrets and variables → Actions → New repository secret
 #   name: DATABASE_URL   value: the Neon connection string (postgresql://...)
 name: Backup base de datos
 
 on:
   schedule:
-    - cron: "0 8 * * *"   # every day 03:00 Colombia
+    # GitHub skips scheduled runs when busy, so two slots a day: 03:00 and 15:00 Colombia.
+    - cron: "17 8 * * *"
+    - cron: "17 20 * * *"
   workflow_dispatch: {}
 
 jobs:

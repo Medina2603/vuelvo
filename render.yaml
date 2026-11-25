@@ -67,5 +67,9 @@ services:
         sync: false
       - key: PRIVACY_OWNER_ID      # owner's cédula or NIT
         sync: false
+      - key: SENTRY_DSN            # sentry.io -> project (Django) -> Client Keys (DSN); empty = off
+        sync: false
+      - key: GOOGLE_WALLET_VISIBLE # show only the Google Wallet button while Apple is pending
+        value: "True"
       - key: PRIVACY_CITY          # owner's city, e.g. Bogotá
         sync: false

@@ -1,1 +1,2 @@
 -r base.txt
+sentry-sdk[django]>=2.74,<3

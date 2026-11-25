@@ -194,3 +194,9 @@ El backend sigue intacto. Para reactivar: poner `WALLETS_VISIBLE=True` en Render
 - Los círculos vacíos llevan relleno del color del panel para que el patrón no los vuelva ilegibles.
 - La clave de la imagen pasa a `v3` e incluye el patrón: las tarjetas viejas se actualizan con el siguiente
   sello, al guardar el editor o con "Sincronizar Google Wallet" en /plataforma/.
+
+## 2026-11-25 — Sentry y respaldos dos veces al día
+- Sentry (plan gratis Developer) solo se activa si existe `SENTRY_DSN`. `send_default_pii=False` y sin trazas
+  de rendimiento (`SENTRY_TRACES_SAMPLE_RATE=0`) para no mandar datos de clientes ni gastar cuota.
+- El respaldo de Neon en GitHub Actions corre a las 03:17 y 15:17 (Colombia): GitHub se salta horarios
+  programados cuando está cargado y entre el 20 y el 24 de noviembre faltaron días. Se guardan 30 días.
