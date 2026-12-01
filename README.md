@@ -3,6 +3,8 @@
 Tarjetas de lealtad digitales por sellos para cualquier local: cafeterías, panaderías, barberías,
 restaurantes, lavaderos, gimnasios, tiendas…
 
+> **English summary:** Multi-tenant SaaS for digital stamp loyalty cards. Businesses design their card and print a QR poster; customers scan it and save the card to **Apple Wallet**, **Google Wallet** or a PWA, with no app to download; staff scan the customer's QR to add stamps and redeem rewards. Built with Django, HTMX, Alpine.js and Tailwind, PostgreSQL, Redis + Celery (optional), Docker, and deploy configs for Railway and Render. Includes an automated test suite.
+
 - El **negocio** diseña su tarjeta (logo, colores, ícono, meta de sellos, recompensa), imprime un póster con QR
   y ve sus métricas.
 - El **cliente** escanea el QR, escribe nombre y correo y guarda la tarjeta en **Apple Wallet**, **Google
