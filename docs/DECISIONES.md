@@ -200,3 +200,12 @@ El backend sigue intacto. Para reactivar: poner `WALLETS_VISIBLE=True` en Render
   de rendimiento (`SENTRY_TRACES_SAMPLE_RATE=0`) para no mandar datos de clientes ni gastar cuota.
 - El respaldo de Neon en GitHub Actions corre a las 03:17 y 15:17 (Colombia): GitHub se salta horarios
   programados cuando está cargado y entre el 20 y el 24 de noviembre faltaron días. Se guardan 30 días.
+
+## 2026-12-01 — Dominio propio vuelvoclub.com
+- `vuelvo.com`, `.co`, `.app` y `vuelvoapp.com` estaban tomados; se compró `vuelvoclub.com` en Cloudflare
+  Registrar (precio de costo, renueva igual).
+- Render sirve `vuelvoclub.com` (y redirige `www` a la raíz). En Render: `SITE_URL=https://vuelvoclub.com`,
+  `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS` con ambos nombres.
+- `CanonicalHostMiddleware`: con `SITE_URL` en otro host, toda visita a `*.onrender.com` va al dominio con
+  301 (308 si no es GET/HEAD, para que un POST siga siendo POST). `/health/` y `/cron/` quedan exentos.
+- Registros DNS en Cloudflare en modo "solo DNS" (nube gris) para que Render emita el certificado.

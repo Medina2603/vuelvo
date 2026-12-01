@@ -22,6 +22,10 @@ if RENDER_HOST:
 SITE_URL = (
     env("SITE_URL", default="") or env("RENDER_EXTERNAL_URL", default="") or "http://localhost:8000"
 ).rstrip("/")
+# Once SITE_URL points at our own domain, visits to the old *.onrender.com address are
+# redirected there (health checks and cron keep working on both).
+_SITE_HOST = SITE_URL.split("://", 1)[-1].split("/", 1)[0]
+CANONICAL_REDIRECT_HOSTS = [RENDER_HOST] if RENDER_HOST and _SITE_HOST != RENDER_HOST else []
 # Secret for /cron/?key=... (periodic jobs on hosts without a Celery worker).
 CRON_SECRET = env("CRON_SECRET", default="")
 APP_NAME = env("APP_NAME", default="Vuelvo")
@@ -53,6 +57,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "apps.core.middleware.RealClientIPMiddleware",
+    "apps.core.middleware.CanonicalHostMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "apps.core.middleware.SecurityHeadersMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",

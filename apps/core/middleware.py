@@ -1,6 +1,7 @@
 """Edge middleware: real client IP behind the host's proxy, and extra security headers."""
 
 from django.conf import settings
+from django.http import HttpResponsePermanentRedirect
 
 
 def client_ip(meta) -> str:
@@ -33,6 +34,31 @@ class RealClientIPMiddleware:
         ip = client_ip(request.META)
         if ip:
             request.META["REMOTE_ADDR"] = ip
+        return self.get_response(request)
+
+
+class CanonicalHostMiddleware:
+    """Send visits on an old host (e.g. *.onrender.com) to SITE_URL, keeping path and query.
+
+    GET/HEAD get a 301; other methods a 308 so a POST stays a POST. Health checks and
+    cron are left alone because the host pings them on its own address.
+    """
+
+    EXEMPT_PREFIXES = ("/health/", "/cron/")
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        hosts = settings.CANONICAL_REDIRECT_HOSTS
+        if hosts and not request.path.startswith(self.EXEMPT_PREFIXES):
+            host = request.META.get("HTTP_HOST", "").split(":", 1)[0].lower()
+            if host in hosts:
+                url = settings.SITE_URL + request.get_full_path()
+                response = HttpResponsePermanentRedirect(url)
+                if request.method not in ("GET", "HEAD"):
+                    response.status_code = 308
+                return response
         return self.get_response(request)
 
 

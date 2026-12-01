@@ -59,3 +59,33 @@ def test_security_headers(client, db):
     assert "camera=(self)" in r["Permissions-Policy"]
     assert r["X-Content-Type-Options"] == "nosniff"
     assert r["X-Frame-Options"] == "DENY"
+
+
+@pytest.fixture
+def moved_to_own_domain(settings):
+    settings.ALLOWED_HOSTS = ["vuelvo.onrender.com", "vuelvoclub.com"]
+    settings.SITE_URL = "https://vuelvoclub.com"
+    settings.CANONICAL_REDIRECT_HOSTS = ["vuelvo.onrender.com"]
+    return settings
+
+
+def test_old_render_host_redirects_to_own_domain(client, db, moved_to_own_domain):
+    response = client.get("/precios/?ref=x", HTTP_HOST="vuelvo.onrender.com")
+    assert response.status_code == 301
+    assert response["Location"] == "https://vuelvoclub.com/precios/?ref=x"
+
+
+def test_old_render_host_keeps_post_method(client, db, moved_to_own_domain):
+    response = client.post("/pagos/wompi/eventos/", HTTP_HOST="vuelvo.onrender.com")
+    assert response.status_code == 308
+    assert response["Location"] == "https://vuelvoclub.com/pagos/wompi/eventos/"
+
+
+def test_health_and_cron_stay_on_render_host(client, db, moved_to_own_domain):
+    assert client.get("/health/", HTTP_HOST="vuelvo.onrender.com").status_code == 200
+    assert client.get("/cron/", HTTP_HOST="vuelvo.onrender.com").status_code != 301
+
+
+def test_own_domain_is_not_redirected(client, db, moved_to_own_domain):
+    assert client.get("/health/", HTTP_HOST="vuelvoclub.com").status_code == 200
+    assert client.get("/", HTTP_HOST="vuelvoclub.com").status_code == 200
