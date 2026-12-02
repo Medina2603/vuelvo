@@ -18,6 +18,18 @@ STAMP_ICONS = [
     ("check", "Check"),
     ("bone", "Hueso"),
     ("tooth", "Diente"),
+    ("paw", "Huella"),
+    ("shirt", "Camiseta"),
+    ("polish", "Esmalte"),
+    ("lipstick", "Labial"),
+    ("beer", "Cerveza"),
+    ("wine", "Copa"),
+    ("cupcake", "Ponqué"),
+    ("juice", "Jugo"),
+    ("drumstick", "Pollo"),
+    ("leaf", "Hoja"),
+    ("wrench", "Llave"),
+    ("pill", "Pastilla"),
 ]
 
 CATEGORY_DEFAULTS = {
