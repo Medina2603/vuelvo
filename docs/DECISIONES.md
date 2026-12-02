@@ -220,3 +220,13 @@ El backend sigue intacto. Para reactivar: poner `WALLETS_VISIBLE=True` en Render
   de Wompi en un plan anual cubre 12 meses. La promo de noviembre solo aplica a planes mensuales.
 - El "ingreso mensual" (MRR) cuenta los planes anuales como valor ÷ 12. Textos al dueño dicen "anualidad".
 - Botón rápido sugerido: anual $599.000 (10 meses de $59.900, "2 meses gratis"); el valor es editable.
+
+## 2026-12-01 — Control de pagos en el panel
+- `Business.plan_started_on` ("cliente desde"): se fija al crear el cliente o con el primer pago y se puede
+  editar en "Datos de cobro". Migración: primer pago o fecha de registro.
+- `Payment.paid_on` (fecha real del pago, editable, no futura) y `Payment.method` (Nequi, Daviplata,
+  Bancolombia, transferencia, efectivo, Wompi, otro). "Cobrado por mes" usa `paid_on`, no la fecha de registro.
+- Resumen: agenda de cobros a 30 días con valor esperado. Clientes: cliente desde, plan, próximo cobro y total
+  pagado. Pagos: filtros por negocio, mes y medio con total filtrado.
+- Exportación CSV (`;` y BOM UTF-8 para Excel en español). Celdas que empiezan con `= + - @` llevan `'`
+  delante para evitar inyección de fórmulas con nombres escritos por clientes.

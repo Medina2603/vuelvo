@@ -160,7 +160,9 @@ def handle_transaction(tx: dict, expected_business=None):
         return None
     try:
         with transaction.atomic():
-            payment = register_payment(business, amount=amount, note=f"Wompi {tx_id}")
+            payment = register_payment(
+                business, amount=amount, note=f"Wompi {tx_id}", method="wompi"
+            )
             payment.external_id = tx_id
             payment.save(update_fields=["external_id", "updated_at"])
     except IntegrityError:  # the same transaction was registered concurrently

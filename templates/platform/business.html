@@ -27,7 +27,7 @@
       <dl class="grid grid-cols-2 divide-stone-100 sm:grid-cols-4 sm:divide-x">
         <div class="p-4"><dt class="adm-kpi-label">{{ b.period_name|capfirst }}</dt><dd class="adm-num mt-1 text-lg font-semibold">${{ b.monthly_price|intcomma }}<span class="text-sm font-normal text-stone-500">{{ b.period_suffix }}</span></dd></div>
         <div class="p-4"><dt class="adm-kpi-label">Pagado hasta</dt><dd class="adm-num mt-1 text-lg font-semibold {% if b.billing_status == 'vencido' %}text-red-600{% endif %}">{{ b.paid_until|date:"j M Y"|default:"—" }}</dd></div>
-        <div class="p-4"><dt class="adm-kpi-label">Pagos</dt><dd class="adm-num mt-1 text-lg font-semibold">{{ payments|length }}</dd></div>
+        <div class="p-4"><dt class="adm-kpi-label">Cliente desde</dt><dd class="adm-num mt-1 text-lg font-semibold">{{ b.plan_started_on|date:"j M Y"|default:"—" }}</dd></div>
         <div class="p-4"><dt class="adm-kpi-label">Equipo</dt><dd class="adm-num mt-1 text-lg font-semibold">{{ team|length }}</dd></div>
       </dl>
       <div class="space-y-2 border-t border-stone-100 p-4 text-sm">
@@ -46,16 +46,17 @@
     <section class="adm-surface min-w-0 overflow-x-auto">
       <h2 class="adm-h2 px-5 pt-4">Historial de pagos</h2>
       <table class="adm-table mt-2">
-        <thead><tr><th>Fecha</th><th class="text-right">Valor</th><th>Cubre hasta</th><th>Nota</th></tr></thead>
+        <thead><tr><th>Fecha de pago</th><th class="text-right">Valor</th><th>Medio</th><th>Cubre hasta</th><th>Nota</th></tr></thead>
         <tbody>
           {% for p in payments %}
           <tr>
-            <td class="adm-num whitespace-nowrap text-stone-600">{{ p.created_at|date:"j M Y" }}</td>
+            <td class="adm-num whitespace-nowrap text-stone-600">{{ p.paid_on|date:"j M Y" }}</td>
             <td class="adm-num text-right font-medium">${{ p.amount|intcomma }}</td>
+            <td class="whitespace-nowrap text-stone-600">{{ p.get_method_display|default:"—" }}</td>
             <td class="adm-num whitespace-nowrap text-stone-600">{{ p.period_end|date:"j M Y" }}</td>
-            <td class="max-w-48 truncate text-stone-500">{% if p.external_id %}<span class="adm-badge border-sky-200 bg-sky-50 text-sky-700">Wompi</span>{% else %}{{ p.note|default:"—" }}{% endif %}</td>
+            <td class="max-w-48 truncate text-stone-500">{% if p.method != "wompi" %}{{ p.note|default:"—" }}{% endif %}</td>
           </tr>
-          {% empty %}<tr><td colspan="4" class="h-24 text-center text-sm text-stone-500">Sin pagos registrados.</td></tr>{% endfor %}
+          {% empty %}<tr><td colspan="5" class="h-24 text-center text-sm text-stone-500">Sin pagos registrados.</td></tr>{% endfor %}
         </tbody>
       </table>
     </section>
@@ -69,9 +70,9 @@
   </div>
 
   <div class="min-w-0 space-y-3">
-    <form method="post" class="adm-card space-y-3">{% csrf_token %}<input type="hidden" name="action" value="payment">
+    <form method="post" id="registrar-pago" class="adm-card scroll-mt-20 space-y-3">{% csrf_token %}<input type="hidden" name="action" value="payment">
       <div><h2 class="adm-h2">Registrar pago</h2><p class="mt-0.5 text-xs text-stone-500">Extiende «pagado hasta» y reactiva el negocio si estaba suspendido.</p></div>
-      {% field pay_form.amount inputmode="numeric" %}{% field pay_form.months %}{% field pay_form.note placeholder="Ej. Nequi" %}
+      {% field pay_form.amount inputmode="numeric" %}{% field pay_form.paid_on %}{% field pay_form.method %}{% field pay_form.months %}{% field pay_form.note placeholder="Ej. comprobante 1234" %}
       <button class="adm-btn-primary w-full">Registrar pago</button>
     </form>
     <form method="post" class="adm-card space-y-3" x-data="{ gen() { const a='abcdefghjkmnpqrstuvwxyz23456789'; let p=''; for (let i=0;i<10;i++) p+=a[Math.floor(Math.random()*a.length)]; $refs.pwd.value = p; } }">{% csrf_token %}<input type="hidden" name="action" value="password">
@@ -82,7 +83,7 @@
     </form>
     <form method="post" class="adm-card space-y-3">{% csrf_token %}<input type="hidden" name="action" value="billing">
       <h2 class="adm-h2">Datos de cobro</h2>
-      {% field bill_form.owner_whatsapp inputmode="tel" placeholder="300 123 4567" %}{% field bill_form.billing_months %}{% field bill_form.monthly_price inputmode="numeric" %}{% field bill_form.billing_notes placeholder="Ej. paga los 5 de cada mes" %}
+      {% field bill_form.owner_whatsapp inputmode="tel" placeholder="300 123 4567" %}{% field bill_form.billing_months %}{% field bill_form.monthly_price inputmode="numeric" %}{% field bill_form.plan_started_on %}{% field bill_form.billing_notes placeholder="Ej. paga los 5 de cada mes" %}
       <button class="adm-btn-outline w-full">Guardar</button>
     </form>
   </div>

@@ -1,8 +1,10 @@
 from django import forms
 
-from apps.businesses.models import BILLING_PERIODS, MONTHLY
+from apps.businesses.models import BILLING_PERIODS, MONTHLY, PAYMENT_METHODS
 
 from .models import Lead
+
+MANUAL_METHODS = [(k, v) for k, v in PAYMENT_METHODS if k != "wompi"]
 
 
 class LeadForm(forms.ModelForm):
@@ -78,6 +80,9 @@ class NewClientForm(forms.Form):
         help_text="Lo que paga cada mes, o cada año si el plan es anual.",
     )
     first_payment = forms.BooleanField(label="Ya pagó el primer periodo", required=False)
+    first_payment_method = forms.ChoiceField(
+        label="Medio del primer pago", choices=[("", "—")] + MANUAL_METHODS, required=False
+    )
     lead = forms.UUIDField(required=False, widget=forms.HiddenInput)
 
     def clean_monthly_price(self):
@@ -90,7 +95,20 @@ class SetPasswordForm(forms.Form):
 
 class PaymentForm(forms.Form):
     amount = forms.IntegerField(label="Valor pagado (COP)", min_value=0)
-    months = forms.IntegerField(label="Meses", min_value=1, max_value=24, initial=1)
+    paid_on = forms.DateField(
+        label="Fecha del pago", widget=forms.DateInput(attrs={"type": "date"}), required=False
+    )
+    method = forms.ChoiceField(label="Medio", choices=[("", "—")] + MANUAL_METHODS, required=False)
+    months = forms.IntegerField(label="Meses que cubre", min_value=1, max_value=24, initial=1)
+
+    def clean_paid_on(self):
+        from django.utils import timezone
+
+        day = self.cleaned_data.get("paid_on")
+        if day and day > timezone.localdate():
+            raise forms.ValidationError("La fecha del pago no puede ser futura.")
+        return day
+
     note = forms.CharField(label="Nota", max_length=200, required=False)
 
 
@@ -104,4 +122,7 @@ class BillingForm(forms.Form):
         empty_value=MONTHLY,
     )
     monthly_price = forms.IntegerField(label="Valor del plan (COP)", min_value=0)
+    plan_started_on = forms.DateField(
+        label="Cliente desde", widget=forms.DateInput(attrs={"type": "date"}), required=False
+    )
     billing_notes = forms.CharField(label="Notas de cobro", max_length=200, required=False)

@@ -3,7 +3,10 @@
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-3">
   <div><h1 class="adm-title">Clientes</h1><p class="adm-sub">{{ clients|length }} negocio{{ clients|length|pluralize }}{% if estado or q %} con este filtro{% endif %}</p></div>
-  <a href="{% url 'platform:new' %}" class="adm-btn-primary">{% include "partials/icon.html" with name="plus" %}Nuevo cliente</a>
+  <div class="flex gap-2">
+    <a href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}{% if estado %}estado={{ estado }}&amp;{% endif %}formato=csv" class="adm-btn-outline">Descargar Excel</a>
+    <a href="{% url 'platform:new' %}" class="adm-btn-primary">{% include "partials/icon.html" with name="plus" %}Nuevo cliente</a>
+  </div>
 </div>
 
 <form class="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -21,7 +24,7 @@
 
 <div class="adm-surface mt-4 overflow-x-auto">
   <table class="adm-table sm:min-w-[640px]">
-    <thead><tr><th>Negocio</th><th class="hidden sm:table-cell">Ciudad</th><th class="hidden text-right sm:table-cell">Mensualidad</th><th>Estado</th><th class="w-px"></th></tr></thead>
+    <thead><tr><th>Negocio</th><th class="hidden md:table-cell">Cliente desde</th><th class="hidden text-right sm:table-cell">Plan</th><th class="hidden sm:table-cell">Próximo cobro</th><th class="hidden text-right lg:table-cell">Total pagado</th><th>Estado</th><th class="w-px"></th></tr></thead>
     <tbody>
       {% for b in clients %}
       <tr>
@@ -31,8 +34,10 @@
             <span class="min-w-0"><span class="block truncate font-medium">{{ b.name }}</span><span class="block truncate text-xs text-stone-500">{{ b.owner.email }}</span></span>
           </a>
         </td>
-        <td class="hidden text-stone-600 sm:table-cell">{{ b.city|default:"—" }}</td>
-        <td class="adm-num hidden text-right sm:table-cell">${{ b.monthly_price|intcomma }}{% if b.is_annual %}<span class="text-xs text-stone-500">/año</span>{% endif %}</td>
+        <td class="adm-num hidden whitespace-nowrap text-stone-600 md:table-cell">{{ b.plan_started_on|date:"j M Y"|default:"—" }}</td>
+        <td class="adm-num hidden text-right sm:table-cell">${{ b.monthly_price|intcomma }}<span class="text-xs text-stone-500">{{ b.period_suffix }}</span></td>
+        <td class="adm-num hidden whitespace-nowrap sm:table-cell {% if b.billing_status == 'vencido' %}text-red-600{% else %}text-stone-600{% endif %}">{{ b.paid_until|date:"j M Y"|default:"—" }}</td>
+        <td class="adm-num hidden text-right text-stone-600 lg:table-cell">${{ b.total_paid|default:0|intcomma }}</td>
         <td>{% include "platform/_status.html" %}</td>
         <td>
           <div class="flex items-center justify-end gap-1">
@@ -42,7 +47,7 @@
         </td>
       </tr>
       {% empty %}
-      <tr><td colspan="5" class="h-40 text-center text-sm text-stone-500">No hay clientes con ese filtro.</td></tr>
+      <tr><td colspan="7" class="h-40 text-center text-sm text-stone-500">No hay clientes con ese filtro.</td></tr>
       {% endfor %}
     </tbody>
   </table>

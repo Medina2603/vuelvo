@@ -6,13 +6,14 @@ not the end customers who collect stamps.
 
 from django.conf import settings
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Max, Q, Sum
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from apps.businesses.models import Business, Payment
+from apps.businesses.models import PAYMENT_METHODS, Business, Payment
 
 from .forms import BillingForm, NewClientForm, PaymentForm, SetPasswordForm
 from .models import Lead
@@ -23,6 +24,7 @@ from .services import (
     reminder_text,
     revenue_by_month,
     set_owner_password,
+    upcoming_charges,
 )
 
 
@@ -89,6 +91,7 @@ def home(request):
     )
     ctx = {
         "stats": platform_stats(),
+        "upcoming": upcoming_charges(30),
         "revenue": revenue_by_month(6),
         "attention": _with_reminders(attention),
         "leads": Lead.objects.filter(status="nuevo")[:5],
@@ -108,11 +111,47 @@ def clients(request):
     qs = Business.objects.select_related("owner").order_by("-is_active", "paid_until", "name")
     if q:
         qs = qs.filter(Q(name__icontains=q) | Q(owner__email__icontains=q) | Q(city__icontains=q))
+    qs = qs.annotate(total_paid=Sum("payments__amount"), last_paid_on=Max("payments__paid_on"))
     items = list(qs[:500])
     if flt == "suspendido":
         items = [b for b in items if not b.is_active]
     elif flt:
         items = [b for b in items if b.is_active and b.billing_status == flt]
+    if request.GET.get("formato") == "csv":
+        return _csv(
+            "clientes",
+            [
+                "Negocio",
+                "Dueño",
+                "Correo",
+                "WhatsApp",
+                "Ciudad",
+                "Cliente desde",
+                "Periodo",
+                "Valor del plan",
+                "Pagado hasta",
+                "Estado",
+                "Último pago",
+                "Total pagado",
+            ],
+            [
+                [
+                    b.name,
+                    b.owner.first_name,
+                    b.owner.email,
+                    b.owner_whatsapp,
+                    b.city,
+                    b.plan_started_on or "",
+                    b.get_billing_months_display(),
+                    b.monthly_price,
+                    b.paid_until or "",
+                    "Suspendido" if not b.is_active else STATUS_LABELS[b.billing_status],
+                    b.last_paid_on or "",
+                    b.total_paid or 0,
+                ]
+                for b in items
+            ],
+        )
     ctx = {
         "clients": _with_reminders(items),
         "q": q,
@@ -170,13 +209,18 @@ def business_detail(request, business_id):
     pwd_form = SetPasswordForm(request.POST if action == "password" else None)
     pay_form = PaymentForm(
         request.POST if action == "payment" else None,
-        initial={"amount": business.monthly_price or None, "months": business.billing_months},
+        initial={
+            "amount": business.monthly_price or None,
+            "months": business.billing_months,
+            "paid_on": timezone.localdate(),
+        },
     )
     bill_form = BillingForm(
         request.POST if action == "billing" else None,
         initial={
             "monthly_price": business.monthly_price,
             "billing_months": business.billing_months,
+            "plan_started_on": business.plan_started_on,
             "billing_notes": business.billing_notes,
             "owner_whatsapp": business.owner_whatsapp,
         },
@@ -194,12 +238,14 @@ def business_detail(request, business_id):
         elif action == "billing" and bill_form.is_valid():
             business.monthly_price = bill_form.cleaned_data["monthly_price"]
             business.billing_months = bill_form.cleaned_data["billing_months"]
+            business.plan_started_on = bill_form.cleaned_data["plan_started_on"]
             business.billing_notes = bill_form.cleaned_data["billing_notes"]
             business.owner_whatsapp = bill_form.cleaned_data["owner_whatsapp"].strip()
             business.save(
                 update_fields=[
                     "monthly_price",
                     "billing_months",
+                    "plan_started_on",
                     "billing_notes",
                     "owner_whatsapp",
                     "updated_at",
@@ -249,12 +295,79 @@ def leads(request):
 
 @staff_required
 def payments(request):
+    q = request.GET.get("q", "").strip()
+    month = request.GET.get("mes", "")  # "YYYY-MM"
+    method = request.GET.get("medio", "")
+    qs = Payment.objects.select_related("business", "registered_by")
+    if q:
+        qs = qs.filter(business__name__icontains=q)
+    if method:
+        qs = qs.filter(method=method)
+    if month:
+        try:
+            year, mm = (int(x) for x in month.split("-"))
+            qs = qs.filter(paid_on__year=year, paid_on__month=mm)
+        except ValueError:
+            month = ""
+    if request.GET.get("formato") == "csv":
+        return _csv(
+            "pagos",
+            ["Fecha de pago", "Negocio", "Valor", "Medio", "Cubre hasta", "Nota", "Registrado"],
+            [
+                [
+                    p.paid_on,
+                    p.business.name,
+                    p.amount,
+                    p.get_method_display(),
+                    p.period_end,
+                    p.note,
+                    timezone.localtime(p.created_at).strftime("%Y-%m-%d %H:%M"),
+                ]
+                for p in qs[:5000]
+            ],
+        )
+    filtered = bool(q or month or method)
     ctx = {
-        "payments": Payment.objects.select_related("business", "registered_by")[:300],
+        "payments": qs[:300],
+        "filtered_total": qs.aggregate(s=Sum("amount"))["s"] or 0 if filtered else None,
+        "filtered_count": qs.count() if filtered else None,
+        "q": q,
+        "mes": month,
+        "medio": method,
+        "methods": PAYMENT_METHODS,
         "section": "payments",
         "stats": platform_stats(),
     }
     return render(request, "platform/payments.html", ctx)
+
+
+STATUS_LABELS = {
+    "al_dia": "Al día",
+    "por_vencer": "Por vencer",
+    "vencido": "Vencido",
+    "sin_pago": "Sin pagos",
+}
+
+
+def _csv(name: str, header: list, rows: list) -> HttpResponse:
+    """Spreadsheet download (UTF-8 with BOM and ';' so Excel in Spanish opens it right)."""
+    import csv
+
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    stamp = timezone.localdate().isoformat()
+    response["Content-Disposition"] = f'attachment; filename="vuelvo-{name}-{stamp}.csv"'
+    response.write("\ufeff")
+    writer = csv.writer(response, delimiter=";")
+    writer.writerow(header)
+    for row in rows:
+        writer.writerow([_safe_cell(v) for v in row])
+    return response
+
+
+def _safe_cell(value):
+    """Stop spreadsheet formula injection from names typed by clients."""
+    text = str(value)
+    return "'" + text if text[:1] in ("=", "+", "-", "@") else value
 
 
 @staff_required

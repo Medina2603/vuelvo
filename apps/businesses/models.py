@@ -74,6 +74,7 @@ class Business(TimeStampedModel):
     )
     paid_until = models.DateField("pagado hasta", null=True, blank=True)
     billing_notes = models.CharField("notas de cobro", max_length=200, blank=True)
+    plan_started_on = models.DateField("cliente desde", null=True, blank=True)
     owner_whatsapp = models.CharField("WhatsApp del dueño", max_length=20, blank=True)
     # Scheduled price change (e.g. promo: 2 months at $40.000, then $59.900)
     price_after = models.PositiveIntegerField("precio después de la promo", null=True, blank=True)
@@ -152,9 +153,22 @@ class Business(TimeStampedModel):
         return "al_dia"
 
 
+PAYMENT_METHODS = [
+    ("nequi", "Nequi"),
+    ("daviplata", "Daviplata"),
+    ("bancolombia", "Bancolombia"),
+    ("transferencia", "Otra transferencia"),
+    ("efectivo", "Efectivo"),
+    ("wompi", "Wompi"),
+    ("otro", "Otro"),
+]
+
+
 class Payment(TimeStampedModel):
     business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="payments")
     amount = models.PositiveIntegerField("valor (COP)")
+    paid_on = models.DateField("fecha de pago", default=timezone.localdate)
+    method = models.CharField("medio de pago", max_length=20, choices=PAYMENT_METHODS, blank=True)
     period_end = models.DateField("cubre hasta")
     note = models.CharField("nota", max_length=200, blank=True)
     # Payment-gateway transaction id (Wompi). Unique so webhook retries never double-count.
@@ -164,7 +178,7 @@ class Payment(TimeStampedModel):
     )
 
     class Meta:
-        ordering = ["-created_at"]
+        ordering = ["-paid_on", "-created_at"]
 
 
 class PaymentReminder(TimeStampedModel):

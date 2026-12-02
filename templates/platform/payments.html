@@ -1,28 +1,39 @@
 {% extends "platform/base.html" %}{% load humanize %}
 {% block title %}Pagos · Admin {{ APP_NAME }}{% endblock %}
 {% block content %}
-<h1 class="adm-title">Pagos</h1>
-<p class="adm-sub">Se registran desde la ficha de cada cliente o llegan solos por Wompi.</p>
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div><h1 class="adm-title">Pagos</h1><p class="adm-sub">Se registran desde la ficha de cada cliente o llegan solos por Wompi.</p></div>
+  <a href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}{% if mes %}mes={{ mes }}&amp;{% endif %}{% if medio %}medio={{ medio }}&amp;{% endif %}formato=csv" class="adm-btn-outline">Descargar Excel</a>
+</div>
 
 <div class="mt-5 grid grid-cols-2 gap-3 sm:max-w-md">
   <div class="adm-card"><p class="adm-kpi-label">Cobrado este mes</p><p class="adm-kpi-value">${{ stats.collected_month|intcomma }}</p></div>
   <div class="adm-card"><p class="adm-kpi-label">Ingreso esperado</p><p class="adm-kpi-value">${{ stats.mrr|intcomma }}</p></div>
 </div>
 
+<form class="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
+  <label class="block sm:w-64"><span class="label">Negocio</span><input class="adm-input" type="search" name="q" value="{{ q }}" placeholder="Buscar negocio"></label>
+  <label class="block sm:w-44"><span class="label">Mes</span><input class="adm-input" type="month" name="mes" value="{{ mes }}"></label>
+  <label class="block sm:w-48"><span class="label">Medio</span><select class="adm-input" name="medio"><option value="">Todos</option>{% for k, v in methods %}<option value="{{ k }}" {% if medio == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+  <div class="flex gap-2"><button class="adm-btn-primary">Filtrar</button>{% if q or mes or medio %}<a href="{% url 'platform:payments' %}" class="adm-btn-ghost">Quitar filtros</a>{% endif %}</div>
+</form>
+{% if filtered_count is not None %}<p class="mt-3 text-sm text-stone-600">{{ filtered_count }} pago{{ filtered_count|pluralize }} · total <span class="adm-num font-semibold text-stone-900">${{ filtered_total|intcomma }}</span></p>{% endif %}
+
 <div class="adm-surface mt-4 overflow-x-auto">
   <table class="adm-table min-w-[640px]">
-    <thead><tr><th>Fecha</th><th>Negocio</th><th class="text-right">Valor</th><th>Cubre hasta</th><th>Medio / nota</th></tr></thead>
+    <thead><tr><th>Fecha de pago</th><th>Negocio</th><th class="text-right">Valor</th><th>Medio</th><th>Cubre hasta</th><th>Nota</th></tr></thead>
     <tbody>
       {% for p in payments %}
       <tr>
-        <td class="adm-num whitespace-nowrap text-stone-600">{{ p.created_at|date:"j M Y" }}</td>
+        <td class="adm-num whitespace-nowrap text-stone-600">{{ p.paid_on|date:"j M Y" }}</td>
         <td><a href="{% url 'platform:business' p.business_id %}" class="font-medium hover:underline">{{ p.business.name }}</a></td>
         <td class="adm-num text-right font-medium">${{ p.amount|intcomma }}</td>
+        <td class="whitespace-nowrap">{% if p.method == "wompi" %}<span class="adm-badge border-sky-200 bg-sky-50 text-sky-700">Wompi</span>{% elif p.method %}<span class="adm-badge border-stone-200 bg-white text-stone-600">{{ p.get_method_display }}</span>{% else %}<span class="text-stone-400">—</span>{% endif %}</td>
         <td class="adm-num whitespace-nowrap text-stone-600">{{ p.period_end|date:"j M Y" }}</td>
-        <td class="max-w-56 truncate text-stone-500">{% if p.external_id %}<span class="adm-badge mr-1 border-sky-200 bg-sky-50 text-sky-700">Wompi</span>{% elif p.registered_by %}<span class="adm-badge mr-1 border-stone-200 bg-white text-stone-600">Manual</span>{% endif %}{% if not p.external_id %}{{ p.note }}{% endif %}</td>
+        <td class="max-w-56 truncate text-stone-500">{% if p.method != "wompi" %}{{ p.note }}{% endif %}</td>
       </tr>
       {% empty %}
-      <tr><td colspan="5" class="h-40 text-center text-sm text-stone-500">Aún no hay pagos registrados.</td></tr>
+      <tr><td colspan="6" class="h-40 text-center text-sm text-stone-500">{% if q or mes or medio %}No hay pagos con ese filtro.{% else %}Aún no hay pagos registrados.{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

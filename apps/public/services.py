@@ -66,7 +66,16 @@ def set_owner_password(user, password: str) -> None:
 
 
 @transaction.atomic
-def register_payment(business, *, amount: int, months: int | None = None, note: str = "", by=None):
+def register_payment(
+    business,
+    *,
+    amount: int,
+    months: int | None = None,
+    note: str = "",
+    method: str = "",
+    paid_on=None,
+    by=None,
+):
     from django.utils import timezone
 
     from apps.businesses.models import Payment
@@ -76,14 +85,23 @@ def register_payment(business, *, amount: int, months: int | None = None, note: 
     start = business.paid_until if business.paid_until and business.paid_until > today else today
     period_end = add_months(start, months or business.billing_months or 1)
     payment = Payment.objects.create(
-        business=business, amount=amount, period_end=period_end, note=note, registered_by=by
+        business=business,
+        amount=amount,
+        period_end=period_end,
+        note=note,
+        method=method,
+        paid_on=paid_on or today,
+        registered_by=by,
     )
     business.paid_until = period_end
     business.is_active = True
+    if not business.plan_started_on:
+        business.plan_started_on = payment.paid_on
     business.save(
         update_fields=[
             "paid_until",
             "is_active",
+            "plan_started_on",
             "monthly_price",
             "price_after",
             "price_change_on",
@@ -112,7 +130,7 @@ def platform_stats() -> dict:
         "due_soon": active.filter(
             paid_until__gte=today, paid_until__lte=today + timedelta(days=5)
         ).count(),
-        "collected_month": Payment.objects.filter(created_at__date__gte=month_start).aggregate(
+        "collected_month": Payment.objects.filter(paid_on__gte=month_start).aggregate(
             s=Sum("amount")
         )["s"]
         or 0,
@@ -140,10 +158,8 @@ def revenue_by_month(months: int = 6) -> list[dict]:
     starts.reverse()
     first = starts[0]
     rows = (
-        Payment.objects.filter(
-            created_at__date__gte=today.replace(year=first[0], month=first[1], day=1)
-        )
-        .annotate(month=TruncMonth("created_at"))
+        Payment.objects.filter(paid_on__gte=today.replace(year=first[0], month=first[1], day=1))
+        .annotate(month=TruncMonth("paid_on"))
         .values("month")
         .annotate(total=Sum("amount"))
     )
@@ -158,6 +174,31 @@ def revenue_by_month(months: int = 6) -> list[dict]:
         }
         for yy, mm in starts
     ]
+
+
+def upcoming_charges(days: int = 30, today=None) -> dict:
+    """Active paying clients whose plan ends in the next `days` (or is already overdue)."""
+    from django.utils import timezone
+
+    from apps.businesses.models import Business
+    from apps.businesses.wompi import effective_price
+
+    today = today or timezone.localdate()
+    items = list(
+        Business.objects.select_related("owner")
+        .filter(
+            is_active=True,
+            monthly_price__gt=0,
+            paid_until__isnull=False,
+            paid_until__lte=today + timezone.timedelta(days=days),
+        )
+        .order_by("paid_until", "name")
+    )
+    for b in items:
+        b.expected = effective_price(b)
+        b.days_left = (b.paid_until - today).days
+        b.days_overdue = max(0, -b.days_left)
+    return {"items": items, "total": sum(b.expected for b in items), "days": days}
 
 
 def reminder_text(business) -> str:
@@ -185,6 +226,7 @@ def create_client(
     monthly_price=0,
     billing_months=1,
     first_payment=False,
+    first_payment_method="",
     by=None,
 ):
     """Create (or reuse) the owner's user and a new business for them. Returns (business, url).
@@ -207,6 +249,7 @@ def create_client(
 
         business.monthly_price = monthly_price
         business.billing_months = billing_months or 1
+        business.plan_started_on = timezone.localdate()
         if monthly_price == PROMO_PRICE and not business.is_annual:
             business.price_after = REGULAR_PRICE
             business.price_change_on = add_months(timezone.localdate(), PROMO_MONTHS)
@@ -215,6 +258,7 @@ def create_client(
             update_fields=[
                 "monthly_price",
                 "billing_months",
+                "plan_started_on",
                 "price_after",
                 "price_change_on",
                 "billing_notes",
@@ -222,7 +266,9 @@ def create_client(
         )
     if first_payment and monthly_price:
         note = "Primer año" if business.is_annual else "Primer mes"
-        register_payment(business, amount=monthly_price, note=note, by=by)
+        register_payment(
+            business, amount=monthly_price, note=note, method=first_payment_method, by=by
+        )
     url = password_setup_url(user)
     send_templated(
         f"Tu club {business.name} ya está listo",

@@ -30,7 +30,8 @@
       <button type="button" class="adm-badge border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" onclick="document.getElementById('id_monthly_price').value=599000;document.getElementById('id_billing_months').value='12'">Anual $599.000 (2 meses gratis)</button>
     </div>
   </div>
-  <div class="self-end pb-3 sm:col-span-2">{% field form.first_payment %}</div>
+  <div class="self-end pb-3">{% field form.first_payment %}</div>
+  {% field form.first_payment_method %}
   <p class="help sm:col-span-2">Anual: el pago cubre 12 meses y los recordatorios llegan antes de cumplir el año. Promo de noviembre (solo mensual): con $40.000 la app programa sola el cambio a $59.900 a los 2 meses.</p>
   <div class="border-t border-stone-100 pt-4 sm:col-span-2"><button class="adm-btn-primary w-full sm:w-auto">Crear cliente</button></div>
 </form>

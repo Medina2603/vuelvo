@@ -249,3 +249,108 @@ def test_mrr_counts_annual_plans_by_month(client, db):
     c.post(reverse("platform:new"), NEW)  # 50.000 / month
     c.post(reverse("platform:new"), ANNUAL)  # 599.000 / year
     assert platform_stats()["mrr"] == 50000 + 599000 // 12
+
+
+# --- payment tracking ------------------------------------------------------------------
+
+
+def test_new_client_records_start_date_and_first_payment_method(client, db):
+    c = staff_client(client)
+    c.post(reverse("platform:new"), NEW | {"first_payment_method": "nequi"})
+    b = Business.objects.get(name="Café Luna")
+    assert b.plan_started_on == timezone.localdate()
+    p = Payment.objects.get(business=b)
+    assert p.method == "nequi" and p.paid_on == timezone.localdate()
+
+
+def test_register_backdated_payment_with_method(client, db):
+    c = staff_client(client)
+    c.post(reverse("platform:new"), NEW | {"first_payment": ""})
+    b = Business.objects.get(name="Café Luna")
+    yesterday = timezone.localdate() - timedelta(days=1)
+    c.post(
+        reverse("platform:business", args=[b.pk]),
+        {
+            "action": "payment",
+            "amount": "50000",
+            "months": "1",
+            "paid_on": yesterday.isoformat(),
+            "method": "bancolombia",
+        },
+    )
+    p = Payment.objects.get(business=b)
+    assert p.paid_on == yesterday and p.method == "bancolombia"
+    html = c.get(reverse("platform:business", args=[b.pk])).content.decode()
+    assert "Bancolombia" in html
+
+
+def test_future_payment_date_is_rejected(client, db):
+    c = staff_client(client)
+    c.post(reverse("platform:new"), NEW | {"first_payment": ""})
+    b = Business.objects.get(name="Café Luna")
+    tomorrow = timezone.localdate() + timedelta(days=1)
+    c.post(
+        reverse("platform:business", args=[b.pk]),
+        {"action": "payment", "amount": "50000", "months": "1", "paid_on": tomorrow.isoformat()},
+    )
+    assert not Payment.objects.filter(business=b).exists()
+
+
+def test_edit_client_since_date(client, db):
+    c = staff_client(client)
+    c.post(reverse("platform:new"), NEW)
+    b = Business.objects.get(name="Café Luna")
+    c.post(
+        reverse("platform:business", args=[b.pk]),
+        {
+            "action": "billing",
+            "billing_months": "1",
+            "monthly_price": "50000",
+            "plan_started_on": "2026-10-03",
+        },
+    )
+    b.refresh_from_db()
+    assert b.plan_started_on == date(2026, 10, 3)
+
+
+def test_payments_filter_by_month_and_method(client, db):
+    c = staff_client(client)
+    c.post(reverse("platform:new"), NEW | {"first_payment_method": "nequi"})
+    c.post(
+        reverse("platform:new"),
+        NEW | {"owner_email": "otro@example.com", "business_name": "Pan Sol"},
+    )
+    month = timezone.localdate().strftime("%Y-%m")
+    html = c.get(reverse("platform:payments"), {"mes": month, "medio": "nequi"}).content.decode()
+    assert "Café Luna" in html and "Pan Sol" not in html
+    assert "1 pago · total" in html
+
+
+def test_clients_and_payments_csv_export(client, db):
+    c = staff_client(client)
+    c.post(reverse("platform:new"), NEW | {"business_name": "=HYPERLINK(1)"})
+    r = c.get(reverse("platform:clients"), {"formato": "csv"})
+    assert r["Content-Type"].startswith("text/csv")
+    body = r.content.decode("utf-8-sig")
+    assert body.splitlines()[0].startswith("Negocio;Dueño;Correo")
+    assert "'=HYPERLINK(1)" in body  # spreadsheet formulas neutralised
+    r = c.get(reverse("platform:payments"), {"formato": "csv"})
+    assert "50000" in r.content.decode("utf-8-sig")
+
+
+def test_csv_export_is_staff_only(client, db):
+    r = client.get(reverse("platform:payments"), {"formato": "csv"})
+    assert r.status_code in (302, 403)
+
+
+def test_home_agenda_lists_upcoming_charges(client, db):
+    c = staff_client(client)
+    c.post(reverse("platform:new"), NEW)  # paid one month: due in ~30 days
+    c.post(
+        reverse("platform:new"),
+        NEW | {"owner_email": "otro@example.com", "business_name": "Pan Sol", "first_payment": ""},
+    )
+    b = Business.objects.get(name="Pan Sol")
+    Business.objects.filter(pk=b.pk).update(paid_until=timezone.localdate() + timedelta(days=3))
+    html = c.get(reverse("platform:home")).content.decode()
+    assert "Agenda de cobros" in html and "Pan Sol" in html and "en 3 días" in html

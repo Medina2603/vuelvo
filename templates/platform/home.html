@@ -117,4 +117,30 @@
     </section>
   </div>
 </div>
+<section class="adm-surface mt-3 min-w-0">
+  <div class="flex flex-wrap items-baseline justify-between gap-2 px-5 pt-4">
+    <h2 class="adm-h2">Agenda de cobros · próximos {{ upcoming.days }} días</h2>
+    <p class="text-xs text-stone-500">Esperado: <span class="adm-num font-semibold text-stone-900">${{ upcoming.total|intcomma }}</span> · {{ upcoming.items|length }} cobro{{ upcoming.items|length|pluralize }}</p>
+  </div>
+  {% if upcoming.items %}
+  <div class="mt-2 overflow-x-auto">
+    <table class="adm-table sm:min-w-[600px]">
+      <thead><tr><th>Fecha de cobro</th><th>Negocio</th><th class="text-right">Valor</th><th class="hidden sm:table-cell">Cliente desde</th><th class="w-px"></th></tr></thead>
+      <tbody>
+        {% for b in upcoming.items %}
+        <tr>
+          <td class="whitespace-nowrap"><span class="adm-num font-medium {% if b.days_left < 0 %}text-red-600{% endif %}">{{ b.paid_until|date:"D j M" }}</span><span class="block text-xs {% if b.days_left < 0 %}text-red-600{% else %}text-stone-500{% endif %}">{% if b.days_left < 0 %}vencido hace {{ b.days_overdue }} día{{ b.days_overdue|pluralize }}{% elif b.days_left == 0 %}hoy{% elif b.days_left == 1 %}mañana{% else %}en {{ b.days_left }} días{% endif %}</span></td>
+          <td><a href="{% url 'platform:business' b.id %}" class="block min-w-0"><span class="block truncate font-medium">{{ b.name }}</span><span class="block truncate text-xs text-stone-500">{{ b.owner.first_name }} · {{ b.get_billing_months_display }}</span></a></td>
+          <td class="adm-num text-right font-medium">${{ b.expected|intcomma }}</td>
+          <td class="adm-num hidden whitespace-nowrap text-stone-500 sm:table-cell">{{ b.plan_started_on|date:"j M Y"|default:"—" }}</td>
+          <td><a href="{% url 'platform:business' b.id %}#registrar-pago" class="adm-btn-outline adm-btn-sm">Registrar pago</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="px-5 py-10 text-center text-sm text-stone-500">No hay cobros en los próximos {{ upcoming.days }} días.</p>
+  {% endif %}
+</section>
 {% endblock %}
