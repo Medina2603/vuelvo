@@ -97,7 +97,7 @@
       {% if is_owner and current_business.monthly_price %}{% with st=current_business.billing_status %}{% if st == "vencido" or st == "por_vencer" %}
       <a href="{{ plan_url }}" class="mb-5 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm {% if st == 'vencido' %}border-red-200 bg-red-50{% else %}border-honey/40 bg-[#fbf6e4]{% endif %}">
         <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full {% if st == 'vencido' %}bg-red-100 text-red-700{% else %}bg-honey/20 text-[#7a6114]{% endif %}">{% include "partials/icon.html" with name="wallet" %}</span>
-        <span class="flex-1">{% if st == 'vencido' %}<strong class="font-semibold">Tu mensualidad está vencida</strong> desde el {{ current_business.paid_until|date:"j M" }}.{% else %}<strong class="font-semibold">Tu mensualidad vence</strong> el {{ current_business.paid_until|date:"j M" }}.{% endif %} Paga para que tu club siga activo.</span><span class="font-medium text-brand">Pagar</span>
+        <span class="flex-1">{% if st == 'vencido' %}<strong class="font-semibold">Tu {{ current_business.period_name }} está vencida</strong> desde el {{ current_business.paid_until|date:"j M" }}.{% else %}<strong class="font-semibold">Tu {{ current_business.period_name }} vence</strong> el {{ current_business.paid_until|date:"j M" }}.{% endif %} Paga para que tu club siga activo.</span><span class="font-medium text-brand">Pagar</span>
       </a>{% endif %}{% endwith %}{% endif %}
       {% block content %}{% endblock %}
     </div>

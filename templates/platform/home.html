@@ -13,7 +13,7 @@
   <div class="adm-card">
     <p class="adm-kpi-label">Ingreso mensual</p>
     <p class="adm-kpi-value">${{ stats.mrr|intcomma }}</p>
-    <p class="mt-2 text-xs text-stone-500">Suma de mensualidades activas</p>
+    <p class="mt-2 text-xs text-stone-500">Suma de mensualidades activas (los anuales cuentan su valor ÷ 12)</p>
   </div>
   <div class="adm-card">
     <p class="adm-kpi-label">Clientes activos</p>
@@ -79,7 +79,7 @@
           {% for b in attention %}
           <tr>
             <td><a href="{% url 'platform:business' b.id %}" class="block min-w-0"><span class="block truncate font-medium">{{ b.name }}</span><span class="block truncate text-xs text-stone-500">{{ b.owner.first_name }}</span></a></td>
-            <td class="adm-num text-right">${{ b.monthly_price|intcomma }}</td>
+            <td class="adm-num text-right">${{ b.monthly_price|intcomma }}{% if b.is_annual %}<span class="text-xs text-stone-500">/año</span>{% endif %}</td>
             <td>{% include "platform/_status.html" %}</td>
             <td>{% if b.reminder_text %}<a href="#" data-wa-phone="{{ b.owner_whatsapp_digits }}" data-wa-text="{{ b.reminder_text }}" class="adm-btn-outline adm-btn-sm">{% include "partials/icon.html" with name="message" cls="h-3.5 w-3.5" %}Recordar</a>{% endif %}</td>
           </tr>

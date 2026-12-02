@@ -194,3 +194,58 @@ def test_promo_price_switches_after_two_months(client, db):
         register_payment(b, amount=59900)
     b.refresh_from_db()
     assert b.monthly_price == 59900 and b.price_after is None
+
+
+ANNUAL = NEW | {
+    "owner_email": "anual@example.com",
+    "business_name": "Barbería Anual",
+    "billing_months": "12",
+    "monthly_price": "599000",
+}
+
+
+def test_create_annual_client_first_payment_covers_a_year(client, db):
+    c = staff_client(client)
+    c.post(reverse("platform:new"), ANNUAL)
+    b = Business.objects.get(name="Barbería Anual")
+    assert b.is_annual and b.monthly_price == 599000
+    assert b.paid_until == add_months(timezone.localdate(), 12)
+    payment = Payment.objects.get(business=b)
+    assert payment.amount == 599000 and payment.note == "Primer año"
+    assert b.price_change_on is None  # promo never applies to annual plans
+
+
+def test_annual_client_pages_say_anualidad(client, db):
+    c = staff_client(client)
+    c.post(reverse("platform:new"), ANNUAL)
+    b = Business.objects.get(name="Barbería Anual")
+    html = c.get(reverse("platform:business", args=[b.pk])).content.decode()
+    assert "Anualidad" in html and "/año" in html
+
+
+def test_switch_existing_client_to_annual(client, db):
+    c = staff_client(client)
+    c.post(reverse("platform:new"), NEW)
+    b = Business.objects.get(name="Café Luna")
+    c.post(
+        reverse("platform:business", args=[b.pk]),
+        {"action": "billing", "billing_months": "12", "monthly_price": "550000"},
+    )
+    b.refresh_from_db()
+    assert b.is_annual and b.monthly_price == 550000
+    before = b.paid_until
+    c.post(
+        reverse("platform:business", args=[b.pk]),
+        {"action": "payment", "amount": "550000", "months": "12"},
+    )
+    b.refresh_from_db()
+    assert b.paid_until == add_months(before, 12)
+
+
+def test_mrr_counts_annual_plans_by_month(client, db):
+    from apps.public.services import platform_stats
+
+    c = staff_client(client)
+    c.post(reverse("platform:new"), NEW)  # 50.000 / month
+    c.post(reverse("platform:new"), ANNUAL)  # 599.000 / year
+    assert platform_stats()["mrr"] == 50000 + 599000 // 12

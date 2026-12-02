@@ -21,15 +21,17 @@
   <h2 class="adm-h2 mt-2 border-t border-stone-100 pt-4 sm:col-span-2">Negocio</h2>
   {% field form.business_name %}{% field form.category %}{% field form.city %}
   <h2 class="adm-h2 mt-2 border-t border-stone-100 pt-4 sm:col-span-2">Cobro</h2>
+  {% field form.billing_months %}
   <div>
     {% field form.monthly_price inputmode="numeric" placeholder="Ej. 59900" %}
     <div class="mt-2 flex flex-wrap gap-1.5 text-xs">
-      <button type="button" class="adm-badge border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100" onclick="document.getElementById('id_monthly_price').value=40000">Promo noviembre $40.000</button>
-      <button type="button" class="adm-badge border-stone-200 bg-white text-stone-700 hover:bg-stone-50" onclick="document.getElementById('id_monthly_price').value=59900">Mensual $59.900</button>
+      <button type="button" class="adm-badge border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100" onclick="document.getElementById('id_monthly_price').value=40000;document.getElementById('id_billing_months').value='1'">Promo noviembre $40.000</button>
+      <button type="button" class="adm-badge border-stone-200 bg-white text-stone-700 hover:bg-stone-50" onclick="document.getElementById('id_monthly_price').value=59900;document.getElementById('id_billing_months').value='1'">Mensual $59.900</button>
+      <button type="button" class="adm-badge border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" onclick="document.getElementById('id_monthly_price').value=599000;document.getElementById('id_billing_months').value='12'">Anual $599.000 (2 meses gratis)</button>
     </div>
   </div>
-  <div class="self-end pb-3">{% field form.first_payment %}</div>
-  <p class="help sm:col-span-2">Promo de noviembre: con $40.000 la app programa sola el cambio a $59.900 a los 2 meses (lo ves en el Resumen).</p>
+  <div class="self-end pb-3 sm:col-span-2">{% field form.first_payment %}</div>
+  <p class="help sm:col-span-2">Anual: el pago cubre 12 meses y los recordatorios llegan antes de cumplir el año. Promo de noviembre (solo mensual): con $40.000 la app programa sola el cambio a $59.900 a los 2 meses.</p>
   <div class="border-t border-stone-100 pt-4 sm:col-span-2"><button class="adm-btn-primary w-full sm:w-auto">Crear cliente</button></div>
 </form>
 {% endblock %}

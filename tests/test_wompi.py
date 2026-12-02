@@ -227,3 +227,13 @@ def test_fetch_transaction_uses_sandbox_for_test_keys(wompi_on):
         data = wompi.fetch_transaction("t1", client=c)
     assert data["status"] == "APPROVED"
     assert seen["url"] == "https://sandbox.wompi.co/v1/transactions/t1"
+
+
+def test_webhook_on_annual_plan_extends_a_year(client, wompi_on, paying):
+    Business.objects.filter(pk=paying.pk).update(
+        billing_months=12, monthly_price=50000, paid_until=None
+    )
+    paying.refresh_from_db()
+    post_event(client, signed_event(tx_for(paying)))
+    paying.refresh_from_db()
+    assert paying.paid_until > timezone.localdate() + timedelta(days=360)

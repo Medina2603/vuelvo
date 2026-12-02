@@ -170,12 +170,13 @@ def business_detail(request, business_id):
     pwd_form = SetPasswordForm(request.POST if action == "password" else None)
     pay_form = PaymentForm(
         request.POST if action == "payment" else None,
-        initial={"amount": business.monthly_price or None, "months": 1},
+        initial={"amount": business.monthly_price or None, "months": business.billing_months},
     )
     bill_form = BillingForm(
         request.POST if action == "billing" else None,
         initial={
             "monthly_price": business.monthly_price,
+            "billing_months": business.billing_months,
             "billing_notes": business.billing_notes,
             "owner_whatsapp": business.owner_whatsapp,
         },
@@ -192,10 +193,17 @@ def business_detail(request, business_id):
             return redirect("platform:business", business_id=business.pk)
         elif action == "billing" and bill_form.is_valid():
             business.monthly_price = bill_form.cleaned_data["monthly_price"]
+            business.billing_months = bill_form.cleaned_data["billing_months"]
             business.billing_notes = bill_form.cleaned_data["billing_notes"]
             business.owner_whatsapp = bill_form.cleaned_data["owner_whatsapp"].strip()
             business.save(
-                update_fields=["monthly_price", "billing_notes", "owner_whatsapp", "updated_at"]
+                update_fields=[
+                    "monthly_price",
+                    "billing_months",
+                    "billing_notes",
+                    "owner_whatsapp",
+                    "updated_at",
+                ]
             )
             messages.success(request, "Datos de cobro guardados.")
             return redirect("platform:business", business_id=business.pk)

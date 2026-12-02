@@ -66,7 +66,7 @@ def set_owner_password(user, password: str) -> None:
 
 
 @transaction.atomic
-def register_payment(business, *, amount: int, months: int = 1, note: str = "", by=None):
+def register_payment(business, *, amount: int, months: int | None = None, note: str = "", by=None):
     from django.utils import timezone
 
     from apps.businesses.models import Payment
@@ -74,7 +74,7 @@ def register_payment(business, *, amount: int, months: int = 1, note: str = "", 
     today = timezone.localdate()
     apply_scheduled_price(business, today)
     start = business.paid_until if business.paid_until and business.paid_until > today else today
-    period_end = add_months(start, months)
+    period_end = add_months(start, months or business.billing_months or 1)
     payment = Payment.objects.create(
         business=business, amount=amount, period_end=period_end, note=note, registered_by=by
     )
@@ -107,7 +107,7 @@ def platform_stats() -> dict:
     return {
         "clients": active.count(),
         "suspended": Business.objects.filter(is_active=False).count(),
-        "mrr": active.aggregate(s=Sum("monthly_price"))["s"] or 0,
+        "mrr": sum(b.monthly_equivalent for b in active.only("monthly_price", "billing_months")),
         "overdue": active.filter(paid_until__lt=today).count(),
         "due_soon": active.filter(
             paid_until__gte=today, paid_until__lte=today + timedelta(days=5)
@@ -165,7 +165,7 @@ def reminder_text(business) -> str:
     verb = "venció" if business.billing_status == "vencido" else "vence"
     price = f"${business.monthly_price:,}".replace(",", ".")
     return (
-        f"Hola {business.owner.first_name}! Te recordamos que la mensualidad de "
+        f"Hola {business.owner.first_name}! Te recordamos que la {business.period_name} de "
         f"{settings.APP_NAME} para {business.name} ({price}) {verb} el {when}. "
         "¿Te enviamos el link de pago?"
     )
@@ -183,6 +183,7 @@ def create_client(
     password="",
     owner_whatsapp="",
     monthly_price=0,
+    billing_months=1,
     first_payment=False,
     by=None,
 ):
@@ -205,15 +206,23 @@ def create_client(
         from django.utils import timezone
 
         business.monthly_price = monthly_price
-        if monthly_price == PROMO_PRICE:
+        business.billing_months = billing_months or 1
+        if monthly_price == PROMO_PRICE and not business.is_annual:
             business.price_after = REGULAR_PRICE
             business.price_change_on = add_months(timezone.localdate(), PROMO_MONTHS)
             business.billing_notes = f"Promo: {PROMO_MONTHS} meses a $40.000, luego $59.900"
         business.save(
-            update_fields=["monthly_price", "price_after", "price_change_on", "billing_notes"]
+            update_fields=[
+                "monthly_price",
+                "billing_months",
+                "price_after",
+                "price_change_on",
+                "billing_notes",
+            ]
         )
     if first_payment and monthly_price:
-        register_payment(business, amount=monthly_price, months=1, note="Primer mes", by=by)
+        note = "Primer año" if business.is_annual else "Primer mes"
+        register_payment(business, amount=monthly_price, note=note, by=by)
     url = password_setup_url(user)
     send_templated(
         f"Tu club {business.name} ya está listo",

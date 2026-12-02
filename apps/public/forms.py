@@ -1,5 +1,7 @@
 from django import forms
 
+from apps.businesses.models import BILLING_PERIODS, MONTHLY
+
 from .models import Lead
 
 
@@ -60,10 +62,22 @@ class NewClientForm(forms.Form):
         label="Tipo de local", choices=Lead._meta.get_field("category").choices
     )
     city = forms.CharField(label="Ciudad", max_length=80, required=False)
-    monthly_price = forms.IntegerField(
-        label="Mensualidad (COP)", min_value=0, required=False, initial=0
+    billing_months = forms.TypedChoiceField(
+        label="Periodo de cobro",
+        choices=BILLING_PERIODS,
+        coerce=int,
+        initial=MONTHLY,
+        required=False,
+        empty_value=MONTHLY,
     )
-    first_payment = forms.BooleanField(label="Ya pagó el primer mes", required=False)
+    monthly_price = forms.IntegerField(
+        label="Valor del plan (COP)",
+        min_value=0,
+        required=False,
+        initial=0,
+        help_text="Lo que paga cada mes, o cada año si el plan es anual.",
+    )
+    first_payment = forms.BooleanField(label="Ya pagó el primer periodo", required=False)
     lead = forms.UUIDField(required=False, widget=forms.HiddenInput)
 
     def clean_monthly_price(self):
@@ -82,5 +96,12 @@ class PaymentForm(forms.Form):
 
 class BillingForm(forms.Form):
     owner_whatsapp = forms.CharField(label="WhatsApp del dueño", max_length=20, required=False)
-    monthly_price = forms.IntegerField(label="Mensualidad (COP)", min_value=0)
+    billing_months = forms.TypedChoiceField(
+        label="Periodo de cobro",
+        choices=BILLING_PERIODS,
+        coerce=int,
+        required=False,
+        empty_value=MONTHLY,
+    )
+    monthly_price = forms.IntegerField(label="Valor del plan (COP)", min_value=0)
     billing_notes = forms.CharField(label="Notas de cobro", max_length=200, required=False)

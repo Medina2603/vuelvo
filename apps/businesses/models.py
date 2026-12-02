@@ -42,6 +42,11 @@ DEFAULT_CONSENT_TEXT = (
 )
 
 
+MONTHLY = 1
+ANNUAL = 12
+BILLING_PERIODS = [(MONTHLY, "Mensual"), (ANNUAL, "Anual")]
+
+
 class Business(TimeStampedModel):
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="owned_businesses"
@@ -62,7 +67,11 @@ class Business(TimeStampedModel):
     privacy_text = models.TextField("política de privacidad", blank=True)
     is_active = models.BooleanField(default=True)
     # Billing (managed by the platform owner in /plataforma/)
-    monthly_price = models.PositiveIntegerField("mensualidad (COP)", default=0)
+    # Price charged each billing period (a month, or a year for annual plans).
+    monthly_price = models.PositiveIntegerField("valor del plan (COP)", default=0)
+    billing_months = models.PositiveSmallIntegerField(
+        "periodo de cobro", choices=BILLING_PERIODS, default=MONTHLY
+    )
     paid_until = models.DateField("pagado hasta", null=True, blank=True)
     billing_notes = models.CharField("notas de cobro", max_length=200, blank=True)
     owner_whatsapp = models.CharField("WhatsApp del dueño", max_length=20, blank=True)
@@ -110,6 +119,23 @@ class Business(TimeStampedModel):
         if len(digits) == 10 and digits.startswith("3"):
             digits = "57" + digits
         return digits if len(digits) >= 10 else ""
+
+    @property
+    def is_annual(self) -> bool:
+        return self.billing_months == ANNUAL
+
+    @property
+    def period_name(self) -> str:
+        """'anualidad' or 'mensualidad' (Spanish UI copy)."""
+        return "anualidad" if self.is_annual else "mensualidad"
+
+    @property
+    def period_suffix(self) -> str:
+        return "/año" if self.is_annual else "/mes"
+
+    @property
+    def monthly_equivalent(self) -> int:
+        return self.monthly_price // (self.billing_months or 1)
 
     @property
     def billing_status(self) -> str:

@@ -212,3 +212,11 @@ El backend sigue intacto. Para reactivar: poner `WALLETS_VISIBLE=True` en Render
   activo con SSL *Full (strict)* (Flexible causaría bucle de redirección con `SECURE_SSL_REDIRECT`),
   *Always Use HTTPS* y TLS mínimo 1.2. *Bot Fight Mode* apagado: en el plan gratis no se puede exceptuar
   rutas y bloquearía los webhooks de Wompi y el cron.
+
+## 2026-12-01 — Plan anual
+- `Business.billing_months` (1 = mensual, 12 = anual). `monthly_price` se mantiene como nombre de columna pero
+  ahora es "valor del plan": lo que se cobra cada periodo (un mes o un año).
+- `register_payment` extiende `paid_until` por el periodo del negocio si no se indica `months`, así un pago
+  de Wompi en un plan anual cubre 12 meses. La promo de noviembre solo aplica a planes mensuales.
+- El "ingreso mensual" (MRR) cuenta los planes anuales como valor ÷ 12. Textos al dueño dicen "anualidad".
+- Botón rápido sugerido: anual $599.000 (10 meses de $59.900, "2 meses gratis"); el valor es editable.

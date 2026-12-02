@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 def paid_text(business) -> str:
     return (
-        f"Hola! Ya pagué la mensualidad de {settings.APP_NAME} para {business.name}"
+        f"Hola! Ya pagué la {business.period_name} de {settings.APP_NAME} para {business.name}"
         f" (${business.monthly_price:,}).".replace(",", ".")
     )
 
@@ -35,7 +35,7 @@ def whatsapp_paid_url(business) -> str:
 
 def pay_text(business) -> str:
     return (
-        f"Hola! Quiero pagar la mensualidad de {settings.APP_NAME} para {business.name}"
+        f"Hola! Quiero pagar la {business.period_name} de {settings.APP_NAME} para {business.name}"
         f" (${business.monthly_price:,}). ¿Me envían el link de pago?".replace(",", ".")
     )
 

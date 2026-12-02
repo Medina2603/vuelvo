@@ -25,7 +25,7 @@
   <div class="min-w-0 space-y-3 lg:col-span-2">
     <section class="adm-surface">
       <dl class="grid grid-cols-2 divide-stone-100 sm:grid-cols-4 sm:divide-x">
-        <div class="p-4"><dt class="adm-kpi-label">Mensualidad</dt><dd class="adm-num mt-1 text-lg font-semibold">${{ b.monthly_price|intcomma }}</dd></div>
+        <div class="p-4"><dt class="adm-kpi-label">{{ b.period_name|capfirst }}</dt><dd class="adm-num mt-1 text-lg font-semibold">${{ b.monthly_price|intcomma }}<span class="text-sm font-normal text-stone-500">{{ b.period_suffix }}</span></dd></div>
         <div class="p-4"><dt class="adm-kpi-label">Pagado hasta</dt><dd class="adm-num mt-1 text-lg font-semibold {% if b.billing_status == 'vencido' %}text-red-600{% endif %}">{{ b.paid_until|date:"j M Y"|default:"—" }}</dd></div>
         <div class="p-4"><dt class="adm-kpi-label">Pagos</dt><dd class="adm-num mt-1 text-lg font-semibold">{{ payments|length }}</dd></div>
         <div class="p-4"><dt class="adm-kpi-label">Equipo</dt><dd class="adm-num mt-1 text-lg font-semibold">{{ team|length }}</dd></div>
@@ -82,7 +82,7 @@
     </form>
     <form method="post" class="adm-card space-y-3">{% csrf_token %}<input type="hidden" name="action" value="billing">
       <h2 class="adm-h2">Datos de cobro</h2>
-      {% field bill_form.owner_whatsapp inputmode="tel" placeholder="300 123 4567" %}{% field bill_form.monthly_price inputmode="numeric" %}{% field bill_form.billing_notes placeholder="Ej. paga los 5 de cada mes" %}
+      {% field bill_form.owner_whatsapp inputmode="tel" placeholder="300 123 4567" %}{% field bill_form.billing_months %}{% field bill_form.monthly_price inputmode="numeric" %}{% field bill_form.billing_notes placeholder="Ej. paga los 5 de cada mes" %}
       <button class="adm-btn-outline w-full">Guardar</button>
     </form>
   </div>

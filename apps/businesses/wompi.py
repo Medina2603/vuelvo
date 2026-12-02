@@ -130,7 +130,7 @@ def fetch_transaction(transaction_id: str, client: httpx.Client | None = None) -
 
 
 def handle_transaction(tx: dict, expected_business=None):
-    """Register an APPROVED Wompi transaction as one month paid. Returns the Payment or None.
+    """Register an APPROVED Wompi transaction as one billing period paid; returns the Payment.
 
     Safe to call many times for the same transaction (webhook retries, redirect + webhook).
     """

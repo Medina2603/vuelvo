@@ -6,7 +6,7 @@
 <div class="mt-6 grid gap-6 lg:grid-cols-3">
   <div class="card lg:col-span-2" data-animate>
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div><p class="text-sm text-ink-soft">Mensualidad</p><p class="font-display text-4xl font-bold">${{ b.monthly_price|intcomma }}</p></div>
+      <div><p class="text-sm text-ink-soft">{{ b.period_name|capfirst }}</p><p class="font-display text-4xl font-bold">${{ b.monthly_price|intcomma }}<span class="text-base font-normal text-ink-soft">{{ b.period_suffix }}</span></p></div>
       {% if b.billing_status == 'al_dia' %}<span class="chip bg-leaf-soft px-3 py-1.5 text-leaf">Al día</span>
       {% elif b.billing_status == 'por_vencer' %}<span class="chip bg-honey/30 px-3 py-1.5">Vence pronto</span>
       {% elif b.billing_status == 'vencido' %}<span class="chip bg-berry/10 px-3 py-1.5 text-berry">Pago vencido</span>{% endif %}
