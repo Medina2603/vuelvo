@@ -475,3 +475,14 @@ def test_payment_edit_is_staff_only(client, db):
     assert r.status_code == 403
     p.refresh_from_db()
     assert not p.is_voided
+
+
+def test_date_inputs_are_prefilled_in_iso_format(client, db):
+    c = staff_client(client)
+    b = _client_with_payments(c)
+    p = Payment.objects.get(business=b)
+    html = c.get(reverse("platform:payment_edit", args=[p.pk])).content.decode()
+    assert f'value="{p.paid_on.isoformat()}"' in html
+    assert f'value="{p.period_end.isoformat()}"' in html
+    html = c.get(reverse("platform:business", args=[b.pk])).content.decode()
+    assert f'value="{b.paid_until.isoformat()}"' in html

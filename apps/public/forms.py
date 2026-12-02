@@ -96,7 +96,9 @@ class SetPasswordForm(forms.Form):
 class PaymentForm(forms.Form):
     amount = forms.IntegerField(label="Valor pagado (COP)", min_value=0)
     paid_on = forms.DateField(
-        label="Fecha del pago", widget=forms.DateInput(attrs={"type": "date"}), required=False
+        label="Fecha del pago",
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        required=False,
     )
     method = forms.ChoiceField(label="Medio", choices=[("", "—")] + MANUAL_METHODS, required=False)
     months = forms.IntegerField(label="Meses que cubre", min_value=1, max_value=24, initial=1)
@@ -115,11 +117,11 @@ class PaymentForm(forms.Form):
 class EditPaymentForm(forms.Form):
     amount = forms.IntegerField(label="Valor pagado (COP)", min_value=0)
     paid_on = forms.DateField(
-        label="Fecha del pago", widget=forms.DateInput(attrs={"type": "date"})
+        label="Fecha del pago", widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
     )
     method = forms.ChoiceField(label="Medio", choices=[("", "—")] + MANUAL_METHODS, required=False)
     period_end = forms.DateField(
-        label="Cubre hasta", widget=forms.DateInput(attrs={"type": "date"})
+        label="Cubre hasta", widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
     )
     note = forms.CharField(label="Nota", max_length=200, required=False)
 
@@ -149,11 +151,13 @@ class BillingForm(forms.Form):
     )
     monthly_price = forms.IntegerField(label="Valor del plan (COP)", min_value=0)
     plan_started_on = forms.DateField(
-        label="Cliente desde", widget=forms.DateInput(attrs={"type": "date"}), required=False
+        label="Cliente desde",
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        required=False,
     )
     paid_until = forms.DateField(
         label="Pagado hasta",
-        widget=forms.DateInput(attrs={"type": "date"}),
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
         required=False,
         help_text="Normalmente lo calculan los pagos; cámbialo solo para corregir.",
     )
