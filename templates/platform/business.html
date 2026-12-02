@@ -9,7 +9,7 @@
     <span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-brand/10 text-base font-semibold uppercase text-brand">{{ b.name|slice:":1" }}</span>
     <div class="min-w-0">
       <div class="flex flex-wrap items-center gap-2"><h1 class="adm-title truncate">{{ b.name }}</h1>{% include "platform/_status.html" %}</div>
-      <p class="adm-sub">{{ b.get_category_display }}{% if b.city %} · {{ b.city }}{% endif %} · cliente desde {{ b.created_at|date:"j M Y" }}</p>
+      <p class="adm-sub">{{ b.get_category_display }}{% if b.city %} · {{ b.city }}{% endif %} · cliente desde {{ b.plan_started_on|default:b.created_at|date:"j M Y" }}</p>
     </div>
   </div>
   <div class="flex flex-wrap gap-2">
@@ -46,17 +46,18 @@
     <section class="adm-surface min-w-0 overflow-x-auto">
       <h2 class="adm-h2 px-5 pt-4">Historial de pagos</h2>
       <table class="adm-table mt-2">
-        <thead><tr><th>Fecha de pago</th><th class="text-right">Valor</th><th>Medio</th><th>Cubre hasta</th><th>Nota</th></tr></thead>
+        <thead><tr><th>Fecha de pago</th><th class="text-right">Valor</th><th>Medio</th><th>Cubre hasta</th><th>Nota</th><th class="w-px"></th></tr></thead>
         <tbody>
           {% for p in payments %}
-          <tr>
+          <tr class="{% if p.is_voided %}text-stone-400 line-through decoration-stone-300{% endif %}">
             <td class="adm-num whitespace-nowrap text-stone-600">{{ p.paid_on|date:"j M Y" }}</td>
             <td class="adm-num text-right font-medium">${{ p.amount|intcomma }}</td>
             <td class="whitespace-nowrap text-stone-600">{{ p.get_method_display|default:"—" }}</td>
             <td class="adm-num whitespace-nowrap text-stone-600">{{ p.period_end|date:"j M Y" }}</td>
-            <td class="max-w-48 truncate text-stone-500">{% if p.method != "wompi" %}{{ p.note|default:"—" }}{% endif %}</td>
+            <td class="max-w-48 truncate text-stone-500">{% if p.is_voided %}<span class="adm-badge mr-1 border-red-200 bg-red-50 text-red-700 no-underline">Anulado</span>{% endif %}{% if p.method != "wompi" %}{{ p.note|default:"—" }}{% endif %}</td>
+            <td><a href="{% url 'platform:payment_edit' p.id %}" class="adm-btn-ghost adm-btn-sm no-underline">{% if p.is_voided %}Ver{% else %}Editar{% endif %}</a></td>
           </tr>
-          {% empty %}<tr><td colspan="5" class="h-24 text-center text-sm text-stone-500">Sin pagos registrados.</td></tr>{% endfor %}
+          {% empty %}<tr><td colspan="6" class="h-24 text-center text-sm text-stone-500">Sin pagos registrados.</td></tr>{% endfor %}
         </tbody>
       </table>
     </section>
@@ -83,7 +84,7 @@
     </form>
     <form method="post" class="adm-card space-y-3">{% csrf_token %}<input type="hidden" name="action" value="billing">
       <h2 class="adm-h2">Datos de cobro</h2>
-      {% field bill_form.owner_whatsapp inputmode="tel" placeholder="300 123 4567" %}{% field bill_form.billing_months %}{% field bill_form.monthly_price inputmode="numeric" %}{% field bill_form.plan_started_on %}{% field bill_form.billing_notes placeholder="Ej. paga los 5 de cada mes" %}
+      {% field bill_form.owner_whatsapp inputmode="tel" placeholder="300 123 4567" %}{% field bill_form.billing_months %}{% field bill_form.monthly_price inputmode="numeric" %}{% field bill_form.plan_started_on %}{% field bill_form.paid_until %}{% field bill_form.billing_notes placeholder="Ej. paga los 5 de cada mes" %}
       <button class="adm-btn-outline w-full">Guardar</button>
     </form>
   </div>

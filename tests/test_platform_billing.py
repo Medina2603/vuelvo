@@ -323,7 +323,7 @@ def test_payments_filter_by_month_and_method(client, db):
     month = timezone.localdate().strftime("%Y-%m")
     html = c.get(reverse("platform:payments"), {"mes": month, "medio": "nequi"}).content.decode()
     assert "Café Luna" in html and "Pan Sol" not in html
-    assert "1 pago · total" in html
+    assert "1 pago · total válido" in html
 
 
 def test_clients_and_payments_csv_export(client, db):
@@ -354,3 +354,124 @@ def test_home_agenda_lists_upcoming_charges(client, db):
     Business.objects.filter(pk=b.pk).update(paid_until=timezone.localdate() + timedelta(days=3))
     html = c.get(reverse("platform:home")).content.decode()
     assert "Agenda de cobros" in html and "Pan Sol" in html and "en 3 días" in html
+
+
+# --- edit / void payments ------------------------------------------------------------
+
+
+def _client_with_payments(c, n=1):
+    c.post(reverse("platform:new"), NEW | {"first_payment_method": "nequi"})
+    b = Business.objects.get(name="Café Luna")
+    for _ in range(n - 1):
+        c.post(
+            reverse("platform:business", args=[b.pk]),
+            {"action": "payment", "amount": "50000", "months": "1"},
+        )
+    b.refresh_from_db()
+    return b
+
+
+def test_edit_payment_fixes_amount_method_and_latest_end(client, db):
+    c = staff_client(client)
+    b = _client_with_payments(c)
+    p = Payment.objects.get(business=b)
+    new_end = b.paid_until + timedelta(days=10)
+    r = c.post(
+        reverse("platform:payment_edit", args=[p.pk]),
+        {
+            "action": "edit",
+            "amount": "45000",
+            "paid_on": p.paid_on.isoformat(),
+            "method": "daviplata",
+            "period_end": new_end.isoformat(),
+            "note": "corregido",
+        },
+    )
+    assert r.status_code == 302
+    p.refresh_from_db()
+    b.refresh_from_db()
+    assert (p.amount, p.method, p.note) == (45000, "daviplata", "corregido")
+    assert b.paid_until == new_end
+
+
+def test_void_latest_payment_rolls_paid_until_back(client, db):
+    from apps.public.services import platform_stats
+
+    c = staff_client(client)
+    b = _client_with_payments(c, n=2)
+    first_end = add_months(timezone.localdate(), 1)
+    latest = Payment.objects.filter(business=b).order_by("-period_end").first()
+    c.post(
+        reverse("platform:payment_edit", args=[latest.pk]),
+        {"action": "void", "reason": "registrado dos veces"},
+    )
+    latest.refresh_from_db()
+    b.refresh_from_db()
+    assert latest.is_voided and latest.void_reason == "registrado dos veces"
+    assert b.paid_until == first_end
+    assert platform_stats()["collected_month"] == 50000  # voided money does not count
+    html = c.get(reverse("platform:business", args=[b.pk])).content.decode()
+    assert "Anulado" in html
+
+
+def test_void_only_payment_leaves_client_without_payments(client, db):
+    c = staff_client(client)
+    b = _client_with_payments(c)
+    p = Payment.objects.get(business=b)
+    c.post(reverse("platform:payment_edit", args=[p.pk]), {"action": "void", "reason": "error"})
+    b.refresh_from_db()
+    assert b.paid_until is None and b.billing_status == "sin_pago"
+
+
+def test_void_needs_reason_and_voided_payment_is_frozen(client, db):
+    c = staff_client(client)
+    b = _client_with_payments(c)
+    p = Payment.objects.get(business=b)
+    c.post(reverse("platform:payment_edit", args=[p.pk]), {"action": "void", "reason": ""})
+    p.refresh_from_db()
+    assert not p.is_voided
+    c.post(reverse("platform:payment_edit", args=[p.pk]), {"action": "void", "reason": "error"})
+    c.post(
+        reverse("platform:payment_edit", args=[p.pk]),
+        {
+            "action": "edit",
+            "amount": "1",
+            "paid_on": p.paid_on.isoformat(),
+            "period_end": p.period_end.isoformat(),
+        },
+    )
+    p.refresh_from_db()
+    assert p.amount == 50000
+
+
+def test_wompi_payment_amount_cannot_be_edited(client, db):
+    c = staff_client(client)
+    b = _client_with_payments(c)
+    p = Payment.objects.get(business=b)
+    Payment.objects.filter(pk=p.pk).update(method="wompi", external_id="tx-1")
+    c.post(
+        reverse("platform:payment_edit", args=[p.pk]),
+        {
+            "action": "edit",
+            "amount": "1",
+            "paid_on": p.paid_on.isoformat(),
+            "period_end": p.period_end.isoformat(),
+        },
+    )
+    p.refresh_from_db()
+    assert p.amount == 50000
+
+
+def test_payment_edit_is_staff_only(client, db):
+    staff = staff_client(client)
+    b = _client_with_payments(staff)
+    p = Payment.objects.get(business=b)
+    staff.logout()
+    owner = b.owner
+    client.force_login(owner)
+    r = client.post(
+        reverse("platform:payment_edit", args=[p.pk]), {"action": "void", "reason": "x"}
+    )
+    assert r.status_code == 403
+    p.refresh_from_db()
+    assert not p.is_voided

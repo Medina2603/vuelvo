@@ -111,6 +111,47 @@ def register_payment(
     return payment
 
 
+def update_payment(payment, *, amount, paid_on, method, note, period_end) -> None:
+    """Fix a payment typed wrong. If it is the latest one, "pagado hasta" follows its new end."""
+    business = payment.business
+    was_latest = business.paid_until == payment.period_end
+    payment.amount = amount
+    payment.paid_on = paid_on
+    payment.method = method
+    payment.note = note
+    payment.period_end = period_end
+    payment.save(update_fields=["amount", "paid_on", "method", "note", "period_end", "updated_at"])
+    if was_latest:
+        business.paid_until = _latest_period_end(business)
+        business.save(update_fields=["paid_until", "updated_at"])
+
+
+@transaction.atomic
+def void_payment(payment, *, reason: str = "", by=None) -> bool:
+    """Void a payment and roll "pagado hasta" back to the latest payment still valid.
+
+    Returns False when later payments exist: their dates were counted on top of this one,
+    so the admin should check "pagado hasta" by hand.
+    """
+    from django.utils import timezone
+
+    business = payment.business
+    payment.voided_at = timezone.now()
+    payment.voided_by = by
+    payment.void_reason = reason
+    payment.save(update_fields=["voided_at", "voided_by", "void_reason", "updated_at"])
+    was_latest = business.paid_until is None or payment.period_end >= business.paid_until
+    business.paid_until = _latest_period_end(business)
+    business.save(update_fields=["paid_until", "updated_at"])
+    return was_latest
+
+
+def _latest_period_end(business):
+    from django.db.models import Max
+
+    return business.payments.filter(voided_at__isnull=True).aggregate(m=Max("period_end"))["m"]
+
+
 def platform_stats() -> dict:
     from datetime import timedelta
 
@@ -130,9 +171,9 @@ def platform_stats() -> dict:
         "due_soon": active.filter(
             paid_until__gte=today, paid_until__lte=today + timedelta(days=5)
         ).count(),
-        "collected_month": Payment.objects.filter(paid_on__gte=month_start).aggregate(
-            s=Sum("amount")
-        )["s"]
+        "collected_month": Payment.objects.filter(
+            paid_on__gte=month_start, voided_at__isnull=True
+        ).aggregate(s=Sum("amount"))["s"]
         or 0,
         "leads": Lead.objects.filter(status="nuevo").count(),
     }
@@ -158,7 +199,9 @@ def revenue_by_month(months: int = 6) -> list[dict]:
     starts.reverse()
     first = starts[0]
     rows = (
-        Payment.objects.filter(paid_on__gte=today.replace(year=first[0], month=first[1], day=1))
+        Payment.objects.filter(
+            paid_on__gte=today.replace(year=first[0], month=first[1], day=1), voided_at__isnull=True
+        )
         .annotate(month=TruncMonth("paid_on"))
         .values("month")
         .annotate(total=Sum("amount"))

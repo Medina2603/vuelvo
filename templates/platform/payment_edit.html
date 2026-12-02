@@ -1,0 +1,39 @@
+{% extends "platform/base.html" %}{% load ui humanize %}
+{% block title %}Pago de {{ b.name }} · Admin {{ APP_NAME }}{% endblock %}
+{% block content %}
+<a href="{% url 'platform:business' b.id %}" class="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-900">{% include "partials/icon.html" with name="arrow-left" cls="h-3.5 w-3.5" %}{{ b.name }}</a>
+<div class="mt-3">
+  <h1 class="adm-title">Pago de ${{ p.amount|intcomma }}</h1>
+  <p class="adm-sub">Pagado el {{ p.paid_on|date:"j M Y" }}{% if p.method %} · {{ p.get_method_display }}{% endif %} · cubre hasta {{ p.period_end|date:"j M Y" }} · registrado el {{ p.created_at|date:"j M Y, H:i" }}{% if p.registered_by %} por {{ p.registered_by.email }}{% endif %}</p>
+</div>
+
+{% if p.is_voided %}
+<div class="adm-card mt-5 max-w-xl border-red-200 bg-red-50/60">
+  <p class="font-semibold text-red-700">Pago anulado</p>
+  <p class="mt-1 text-sm text-stone-700">El {{ p.voided_at|date:"j M Y, H:i" }}{% if p.voided_by %} por {{ p.voided_by.email }}{% endif %}. Motivo: {{ p.void_reason|default:"—" }}</p>
+  <p class="mt-2 text-xs text-stone-500">No cuenta en lo cobrado ni en «pagado hasta». Se guarda solo como registro.</p>
+</div>
+{% else %}
+<div class="mt-5 grid max-w-4xl gap-3 lg:grid-cols-5">
+  {% if is_wompi %}
+  <div class="adm-card lg:col-span-3">
+    <h2 class="adm-h2">Pago de Wompi</h2>
+    <p class="mt-1 text-sm text-stone-600">Lo registró Wompi automáticamente, así que el valor y la fecha no se editan. Si se devolvió el dinero, anúlalo.</p>
+  </div>
+  {% else %}
+  <form method="post" class="adm-card space-y-3 lg:col-span-3">{% csrf_token %}<input type="hidden" name="action" value="edit">
+    <div><h2 class="adm-h2">Corregir pago</h2><p class="mt-0.5 text-xs text-stone-500">Si es el pago más reciente, «pagado hasta» del cliente se ajusta a la nueva fecha de «cubre hasta».</p></div>
+    <div class="grid gap-3 sm:grid-cols-2">{% field form.amount inputmode="numeric" %}{% field form.paid_on %}{% field form.method %}{% field form.period_end %}</div>
+    {% field form.note %}
+    <button class="adm-btn-primary">Guardar cambios</button>
+  </form>
+  {% endif %}
+  <form method="post" class="adm-card space-y-3 border-red-200 lg:col-span-2" x-data="{ sure: false }">{% csrf_token %}<input type="hidden" name="action" value="void">
+    <div><h2 class="adm-h2 text-red-700">Anular pago</h2><p class="mt-0.5 text-xs text-stone-500">Deja de contar como dinero recibido y «pagado hasta» vuelve al pago anterior. Queda guardado como anulado.</p></div>
+    {% field void_form.reason %}
+    <label class="flex items-center gap-2 text-sm"><input type="checkbox" x-model="sure"> Sí, quiero anular este pago</label>
+    <button class="adm-btn-danger w-full" :disabled="!sure" :class="!sure && 'opacity-50 cursor-not-allowed'">Anular pago</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

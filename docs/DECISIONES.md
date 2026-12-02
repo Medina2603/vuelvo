@@ -230,3 +230,13 @@ El backend sigue intacto. Para reactivar: poner `WALLETS_VISIBLE=True` en Render
   pagado. Pagos: filtros por negocio, mes y medio con total filtrado.
 - Exportación CSV (`;` y BOM UTF-8 para Excel en español). Celdas que empiezan con `= + - @` llevan `'`
   delante para evitar inyección de fórmulas con nombres escritos por clientes.
+
+## 2026-12-01 — Editar y anular pagos
+- Los pagos no se borran: se **anulan** (`voided_at`, `voided_by`, `void_reason` obligatorio). Un pago anulado
+  queda tachado en los historiales, no suma en lo cobrado, la gráfica ni el total pagado, y en el CSV sale
+  como "Anulado: motivo".
+- Al anular, "pagado hasta" vuelve al mayor "cubre hasta" de los pagos válidos. Si había pagos posteriores
+  (sus fechas se sumaron sobre el anulado) se avisa para revisarlo a mano: "Pagado hasta" ahora es editable en
+  "Datos de cobro" (en blanco = no se toca).
+- Editar: valor, fecha, medio, "cubre hasta" y nota. Si es el pago más reciente, "pagado hasta" lo sigue.
+  Los pagos de Wompi no se editan (son transacciones reales); solo se pueden anular, p. ej. por devolución.

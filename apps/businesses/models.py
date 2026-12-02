@@ -176,9 +176,23 @@ class Payment(TimeStampedModel):
     registered_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
     )
+    # Voided payments stay for the record but never count as money received.
+    voided_at = models.DateTimeField("anulado el", null=True, blank=True)
+    voided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    void_reason = models.CharField("motivo de anulación", max_length=200, blank=True)
 
     class Meta:
         ordering = ["-paid_on", "-created_at"]
+
+    @property
+    def is_voided(self) -> bool:
+        return self.voided_at is not None
 
 
 class PaymentReminder(TimeStampedModel):

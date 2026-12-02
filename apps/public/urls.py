@@ -22,6 +22,7 @@ platform_patterns = (
         path("solicitudes/", platform.leads, name="leads"),
         path("solicitudes/<uuid:lead_id>/estado/", platform.lead_status, name="lead_status"),
         path("pagos/", platform.payments, name="payments"),
+        path("pagos/<uuid:payment_id>/", platform.payment_edit, name="payment_edit"),
     ],
     "platform",
 )

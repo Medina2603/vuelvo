@@ -112,6 +112,32 @@ class PaymentForm(forms.Form):
     note = forms.CharField(label="Nota", max_length=200, required=False)
 
 
+class EditPaymentForm(forms.Form):
+    amount = forms.IntegerField(label="Valor pagado (COP)", min_value=0)
+    paid_on = forms.DateField(
+        label="Fecha del pago", widget=forms.DateInput(attrs={"type": "date"})
+    )
+    method = forms.ChoiceField(label="Medio", choices=[("", "—")] + MANUAL_METHODS, required=False)
+    period_end = forms.DateField(
+        label="Cubre hasta", widget=forms.DateInput(attrs={"type": "date"})
+    )
+    note = forms.CharField(label="Nota", max_length=200, required=False)
+
+    def clean_paid_on(self):
+        from django.utils import timezone
+
+        day = self.cleaned_data["paid_on"]
+        if day > timezone.localdate():
+            raise forms.ValidationError("La fecha del pago no puede ser futura.")
+        return day
+
+
+class VoidPaymentForm(forms.Form):
+    reason = forms.CharField(
+        label="Motivo", max_length=200, help_text="Ej. lo registré dos veces, devolución."
+    )
+
+
 class BillingForm(forms.Form):
     owner_whatsapp = forms.CharField(label="WhatsApp del dueño", max_length=20, required=False)
     billing_months = forms.TypedChoiceField(
@@ -124,5 +150,11 @@ class BillingForm(forms.Form):
     monthly_price = forms.IntegerField(label="Valor del plan (COP)", min_value=0)
     plan_started_on = forms.DateField(
         label="Cliente desde", widget=forms.DateInput(attrs={"type": "date"}), required=False
+    )
+    paid_until = forms.DateField(
+        label="Pagado hasta",
+        widget=forms.DateInput(attrs={"type": "date"}),
+        required=False,
+        help_text="Normalmente lo calculan los pagos; cámbialo solo para corregir.",
     )
     billing_notes = forms.CharField(label="Notas de cobro", max_length=200, required=False)

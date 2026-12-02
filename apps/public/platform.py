@@ -15,7 +15,14 @@ from django.views.decorators.http import require_POST
 
 from apps.businesses.models import PAYMENT_METHODS, Business, Payment
 
-from .forms import BillingForm, NewClientForm, PaymentForm, SetPasswordForm
+from .forms import (
+    BillingForm,
+    EditPaymentForm,
+    NewClientForm,
+    PaymentForm,
+    SetPasswordForm,
+    VoidPaymentForm,
+)
 from .models import Lead
 from .services import (
     create_client,
@@ -25,6 +32,8 @@ from .services import (
     revenue_by_month,
     set_owner_password,
     upcoming_charges,
+    update_payment,
+    void_payment,
 )
 
 
@@ -95,7 +104,9 @@ def home(request):
         "revenue": revenue_by_month(6),
         "attention": _with_reminders(attention),
         "leads": Lead.objects.filter(status="nuevo")[:5],
-        "recent_payments": Payment.objects.select_related("business")[:6],
+        "recent_payments": Payment.objects.filter(voided_at__isnull=True).select_related(
+            "business"
+        )[:6],
         "price_changes": Business.objects.filter(price_change_on__isnull=False).order_by(
             "price_change_on"
         )[:8],
@@ -111,7 +122,11 @@ def clients(request):
     qs = Business.objects.select_related("owner").order_by("-is_active", "paid_until", "name")
     if q:
         qs = qs.filter(Q(name__icontains=q) | Q(owner__email__icontains=q) | Q(city__icontains=q))
-    qs = qs.annotate(total_paid=Sum("payments__amount"), last_paid_on=Max("payments__paid_on"))
+    valid = Q(payments__voided_at__isnull=True)
+    qs = qs.annotate(
+        total_paid=Sum("payments__amount", filter=valid),
+        last_paid_on=Max("payments__paid_on", filter=valid),
+    )
     items = list(qs[:500])
     if flt == "suspendido":
         items = [b for b in items if not b.is_active]
@@ -221,6 +236,7 @@ def business_detail(request, business_id):
             "monthly_price": business.monthly_price,
             "billing_months": business.billing_months,
             "plan_started_on": business.plan_started_on,
+            "paid_until": business.paid_until,
             "billing_notes": business.billing_notes,
             "owner_whatsapp": business.owner_whatsapp,
         },
@@ -239,6 +255,8 @@ def business_detail(request, business_id):
             business.monthly_price = bill_form.cleaned_data["monthly_price"]
             business.billing_months = bill_form.cleaned_data["billing_months"]
             business.plan_started_on = bill_form.cleaned_data["plan_started_on"]
+            if bill_form.cleaned_data["paid_until"]:  # blank keeps the date the payments set
+                business.paid_until = bill_form.cleaned_data["paid_until"]
             business.billing_notes = bill_form.cleaned_data["billing_notes"]
             business.owner_whatsapp = bill_form.cleaned_data["owner_whatsapp"].strip()
             business.save(
@@ -246,6 +264,7 @@ def business_detail(request, business_id):
                     "monthly_price",
                     "billing_months",
                     "plan_started_on",
+                    "paid_until",
                     "billing_notes",
                     "owner_whatsapp",
                     "updated_at",
@@ -312,7 +331,16 @@ def payments(request):
     if request.GET.get("formato") == "csv":
         return _csv(
             "pagos",
-            ["Fecha de pago", "Negocio", "Valor", "Medio", "Cubre hasta", "Nota", "Registrado"],
+            [
+                "Fecha de pago",
+                "Negocio",
+                "Valor",
+                "Medio",
+                "Cubre hasta",
+                "Nota",
+                "Registrado",
+                "Estado",
+            ],
             [
                 [
                     p.paid_on,
@@ -322,6 +350,7 @@ def payments(request):
                     p.period_end,
                     p.note,
                     timezone.localtime(p.created_at).strftime("%Y-%m-%d %H:%M"),
+                    f"Anulado: {p.void_reason}" if p.is_voided else "Válido",
                 ]
                 for p in qs[:5000]
             ],
@@ -329,7 +358,11 @@ def payments(request):
     filtered = bool(q or month or method)
     ctx = {
         "payments": qs[:300],
-        "filtered_total": qs.aggregate(s=Sum("amount"))["s"] or 0 if filtered else None,
+        "filtered_total": (
+            qs.filter(voided_at__isnull=True).aggregate(s=Sum("amount"))["s"] or 0
+            if filtered
+            else None
+        ),
         "filtered_count": qs.count() if filtered else None,
         "q": q,
         "mes": month,
@@ -339,6 +372,53 @@ def payments(request):
         "stats": platform_stats(),
     }
     return render(request, "platform/payments.html", ctx)
+
+
+@staff_required
+def payment_edit(request, payment_id):
+    payment = get_object_or_404(Payment.objects.select_related("business"), pk=payment_id)
+    business = payment.business
+    back = reverse("platform:business", args=[business.pk])
+    is_wompi = payment.method == "wompi"
+    action = request.POST.get("action")
+    form = EditPaymentForm(
+        request.POST if action == "edit" else None,
+        initial={
+            "amount": payment.amount,
+            "paid_on": payment.paid_on,
+            "method": payment.method,
+            "period_end": payment.period_end,
+            "note": payment.note,
+        },
+    )
+    void_form = VoidPaymentForm(request.POST if action == "void" else None)
+    if request.method == "POST" and not payment.is_voided:
+        if action == "edit" and not is_wompi and form.is_valid():
+            update_payment(payment, **form.cleaned_data)
+            messages.success(request, "Pago corregido.")
+            return redirect(back)
+        if action == "void" and void_form.is_valid():
+            clean = void_payment(payment, reason=void_form.cleaned_data["reason"], by=request.user)
+            business.refresh_from_db()
+            until = business.paid_until.strftime("%d/%m/%Y") if business.paid_until else "sin pagos"
+            if clean:
+                messages.success(request, f"Pago anulado. Ahora queda pagado hasta: {until}.")
+            else:
+                messages.warning(
+                    request,
+                    f"Pago anulado. Hay pagos posteriores: revisa «Pagado hasta» ({until}) "
+                    "en Datos de cobro.",
+                )
+            return redirect(back)
+    ctx = {
+        "p": payment,
+        "b": business,
+        "form": form,
+        "void_form": void_form,
+        "is_wompi": is_wompi,
+        "section": "payments",
+    }
+    return render(request, "platform/payment_edit.html", ctx)
 
 
 STATUS_LABELS = {
