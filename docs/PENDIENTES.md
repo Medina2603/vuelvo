@@ -12,8 +12,8 @@ Actualizado: 2026-12-01.
 ## Con fondos (próxima semana)
 1. [x] **Dominio:** `vuelvoclub.com` (Cloudflare Registrar, renueva 2027-12-01). Render sirve el dominio,
    `www` y `vuelvo.onrender.com` redirigen a él (los QR impresos siguen funcionando).
-2. [ ] **Proxy de Cloudflare** (nube naranja, DDoS/bots/caché): hoy los registros están en "solo DNS".
-   Al activarlo, SSL/TLS en modo *Full (strict)*.
+2. [x] **Proxy de Cloudflare** activo (nube naranja en `@` y `www`), SSL *Full (strict)*, *Always Use HTTPS*,
+   TLS mínimo 1.2. Sin *Bot Fight Mode*: bloquearía webhooks de Wompi/Google y cron-job.org.
 3. [ ] **Render Starter** (7 USD/mes): sin suspensión por inactividad y más memoria.
 4. [ ] **Apple Developer Program** (99 USD/año).
 

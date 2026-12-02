@@ -208,4 +208,7 @@ El backend sigue intacto. Para reactivar: poner `WALLETS_VISIBLE=True` en Render
   `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS` con ambos nombres.
 - `CanonicalHostMiddleware`: con `SITE_URL` en otro host, toda visita a `*.onrender.com` va al dominio con
   301 (308 si no es GET/HEAD, para que un POST siga siendo POST). `/health/` y `/cron/` quedan exentos.
-- Registros DNS en Cloudflare en modo "solo DNS" (nube gris) para que Render emita el certificado.
+- Registros DNS primero en "solo DNS" para que Render emitiera el certificado; luego proxy de Cloudflare
+  activo con SSL *Full (strict)* (Flexible causaría bucle de redirección con `SECURE_SSL_REDIRECT`),
+  *Always Use HTTPS* y TLS mínimo 1.2. *Bot Fight Mode* apagado: en el plan gratis no se puede exceptuar
+  rutas y bloquearía los webhooks de Wompi y el cron.
