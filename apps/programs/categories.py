@@ -12,6 +12,7 @@ STAMP_ICONS = [
     ("drop", "Gota"),
     ("dumbbell", "Pesa"),
     ("bag", "Bolsa"),
+    ("perfume", "Perfume"),
     ("star", "Estrella"),
     ("heart", "Corazón"),
     ("check", "Check"),
